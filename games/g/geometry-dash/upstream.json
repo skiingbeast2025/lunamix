@@ -1,9 +1,9 @@
 {
   "upstream": "https://github.com/skiingbeast2025/geometry-dash-wasm-proxy",
   "live_url": "https://skiingbeast2025.github.io/geometry-dash-wasm-proxy/",
-  "last_synced_sha": "54f034142687a3ddb758a85306f9369017a8a46f",
-  "commit_message": "feat(network): set primary wisp relay to nightwisp cloudflare endpoint",
-  "commit_author": "skiingbeast2025",
-  "commit_date": "2026-11-19T20:13:16Z",
+  "last_synced_sha": "b275dfb686b3c03dadb77889a0fb35ae62fd7526",
+  "commit_message": "fix(audio,input): fix level music loading/playback failures and spacebar hold interruptions",
+  "commit_author": "Aidric",
+  "commit_date": "2026-11-29T19:02:38Z",
   "auto_sync_method": "Live GitHub Pages iframe proxy with repository_dispatch workflow"
 }
