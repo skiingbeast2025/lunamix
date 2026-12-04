@@ -1,9 +1,9 @@
 {
   "upstream": "https://github.com/skiingbeast2025/geometry-dash-wasm-proxy",
   "live_url": "https://skiingbeast2025.github.io/geometry-dash-wasm-proxy/",
-  "last_synced_sha": "b275dfb686b3c03dadb77889a0fb35ae62fd7526",
-  "commit_message": "fix(audio,input): fix level music loading/playback failures and spacebar hold interruptions",
-  "commit_author": "Aidric",
-  "commit_date": "2026-11-29T19:02:38Z",
+  "last_synced_sha": "0ac5a0a22095704dfbf25ba3c2a83ce7ec841afa",
+  "commit_message": "fix(loader): stream WASM and chunked data to eliminate large ArrayBuffer allocations",
+  "commit_author": "skiingbeast2025",
+  "commit_date": "2026-12-03T13:32:10Z",
   "auto_sync_method": "Live GitHub Pages iframe proxy with repository_dispatch workflow"
 }
