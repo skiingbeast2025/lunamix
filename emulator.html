@@ -229,7 +229,7 @@
     </div>
 
     <div class="header-right">
-      <a href="https://skiingbeast2025.github.io/webretro/" target="_blank" rel="noopener noreferrer" class="nav-btn" title="Open Fullscreen in New Tab">
+      <a id="emu-newtab-link" href="./webretro/index.html" target="_blank" rel="noopener noreferrer" class="nav-btn" title="Open WebRetro in New Tab">
         <i class="fa-solid fa-arrow-up-right-from-square"></i>
         <span>New Tab</span>
       </a>
@@ -262,12 +262,13 @@
   <main id="game-container">
     <iframe
       id="webretro-iframe"
-      src="https://skiingbeast2025.github.io/webretro/"
+      src="about:blank"
       allow="autoplay; fullscreen; gamepad; focus-without-user-activation *"
       sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-downloads allow-modals">
     </iframe>
   </main>
 
+  <script src="./assets/js/lunamix-github-bridge.js"></script>
   <script src="./assets/js/lunamix-core.js"></script>
   <script>
     (function initWebRetroEmbed() {
@@ -300,19 +301,28 @@
         if (titleEl) titleEl.textContent = title;
       }
 
-      if (core || rom) {
-        const forwardParams = new URLSearchParams();
-        if (core) {
-          const mappedCore = CORE_MAP[core] || core;
-          forwardParams.set('core', mappedCore);
-          const badgeEl = document.getElementById('emu-core-badge');
-          if (badgeEl) badgeEl.textContent = mappedCore.toUpperCase();
-        }
-        if (rom) {
-          forwardParams.set('rom', rom);
-        }
-        if (iframe) {
-          iframe.src = 'https://skiingbeast2025.github.io/webretro/?' + forwardParams.toString();
+      const forwardParams = new URLSearchParams();
+      if (core) {
+        const mappedCore = CORE_MAP[core] || core;
+        forwardParams.set('core', mappedCore);
+        const badgeEl = document.getElementById('emu-core-badge');
+        if (badgeEl) badgeEl.textContent = mappedCore.toUpperCase();
+      }
+      if (rom) {
+        forwardParams.set('rom', rom);
+      }
+
+      if (iframe) {
+        const query = forwardParams.toString();
+        const localUrl = './webretro/index.html' + (query ? '?' + query : '');
+        const newTabLink = document.getElementById('emu-newtab-link');
+        if (newTabLink) newTabLink.href = localUrl;
+        if (window.LunamixGitHub) {
+          window.LunamixGitHub.loadHtmlIntoIframe(iframe, localUrl).catch(() => {
+            iframe.src = localUrl;
+          });
+        } else {
+          iframe.src = localUrl;
         }
       }
     })();

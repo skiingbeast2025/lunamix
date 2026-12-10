@@ -350,7 +350,7 @@
     <nav class="desktop_navbar_links">
       <a href="./index.html" class="desktop_navbar_link">Home</a>
       <a href="./games.html" class="desktop_navbar_link" style="color: var(--lx-accent, #6366f1); font-weight: 700;">Games</a>
-      <a href="https://skiingbeast2025.github.io/lunamix-eaglercraft/" target="_blank" rel="noopener noreferrer" class="desktop_navbar_link">Minecraft</a>
+      <a href="./eaglercraft.html" class="desktop_navbar_link">Minecraft</a>
       <a href="./gust.html" class="desktop_navbar_link">Proxy</a>
       <button type="button" onclick="LunamixTheme.openModal()" class="desktop_navbar_link">Themes</button>
       <button type="button" onclick="openSettingsModal()" class="desktop_navbar_link">Settings</button>
@@ -436,7 +436,7 @@
     <div id="mobile_navbar_links">
       <a class="mobile_navbar_link" onclick="mobile_navbar_link_hider()" href="./index.html">Home</a>
       <a class="mobile_navbar_link" onclick="mobile_navbar_link_hider()" href="./games.html" style="color: var(--lx-accent, #6366f1); font-weight: 700;">Games</a>
-      <a class="mobile_navbar_link" href="https://skiingbeast2025.github.io/lunamix-eaglercraft/" target="_blank" rel="noopener noreferrer">Minecraft (Eaglercraft)</a>
+      <a class="mobile_navbar_link" onclick="mobile_navbar_link_hider()" href="./eaglercraft.html">Minecraft (Eaglercraft)</a>
       <a class="mobile_navbar_link" onclick="mobile_navbar_link_hider()" href="./gust.html">Proxy (GUST)</a>
       <button type="button" class="mobile_navbar_link text-left w-full" onclick="LunamixTheme.openModal(); mobile_navbar_link_hider();">Themes</button>
       <button type="button" class="mobile_navbar_link text-left w-full" onclick="openSettingsModal(); mobile_navbar_link_hider();">Settings</button>
@@ -744,6 +744,7 @@
   </footer>
 
   <!-- Core Scripts -->
+  <script src="./assets/js/lunamix-github-bridge.js"></script>
   <script src="./assets/js/lunamix-core.js"></script>
 
   <script>
@@ -754,13 +755,24 @@
       {
         id: 170,
         slug: 'geometry-dash',
-        name: 'Geometry Dash',
+        name: 'Geometry Dash (WASM)',
         category: 'geometry-dash',
         logo: './assets/logos/geometry-dash.png',
         isLocal: true,
         isFeatured: true,
-        openInNewTab: true,
-        targetUrl: 'https://skiingbeast2025.github.io/geometry-dash-wasm-proxy/'
+        openInNewTab: false,
+        targetUrl: './play.html?game=geometry-dash'
+      },
+      {
+        id: 'geometry-dash-web-full',
+        slug: 'geometry-dash-web-full',
+        name: 'Geometry Dash (Web Full)',
+        category: 'geometry-dash',
+        logo: './assets/logos/geometry-dash.png',
+        isLocal: true,
+        isFeatured: true,
+        openInNewTab: false,
+        targetUrl: './play.html?game=geometry-dash-web-full'
       },
       {
         id: 'geometry-dash-scratch',
@@ -787,58 +799,16 @@
         targetUrl: './play.html?game=geodash'
       },
       {
-        id: 'retro-bowl',
-        slug: 'retro-bowl',
-        name: 'Retro Bowl',
-        category: 'sports',
-        logo: './assets/logos/retro-bowl.webp',
-        isLocal: true,
-        isFeatured: true,
-        openInNewTab: false,
-        targetUrl: './play.html?game=retro-bowl'
-      },
-      {
-        id: 'web-dashers',
-        slug: 'web-dashers',
-        name: 'Web-Dashers',
+        id: 'geodash-online',
+        slug: 'geodash-online',
+        name: 'GeoDash Online Hub',
         category: 'geometry-dash',
-        logo: './assets/logos/web-dashers.png',
+        logo: './assets/logos/geometry-dash.png',
         isLocal: true,
         isFeatured: true,
-        openInNewTab: true,
-        targetUrl: 'https://web-dashers.github.io/'
-      },
-      {
-        id: 171,
-        slug: 'geometry-dash-subzero',
-        name: 'Geometry Dash Subzero',
-        category: 'geometry-dash',
-        logo: './assets/logos/geometry-dash-subzero.png',
-        isLocal: true,
-        isFeatured: true,
+        aspectRatio: '16:9',
         openInNewTab: false,
-        targetUrl: './play.html?game=geometry-dash-subzero'
-      },
-      {
-        id: 172,
-        slug: 'geometry-dash-meltdown',
-        name: 'Geometry Dash Meltdown',
-        category: 'geometry-dash',
-        logo: './assets/logos/geometry-dash-meltdown.png',
-        isLocal: true,
-        isFeatured: true,
-        openInNewTab: false,
-        targetUrl: './play.html?game=geometry-dash-meltdown'
-      },
-      {
-        slug: 'slope',
-        name: 'Slope 3D',
-        category: 'platformer',
-        logo: './assets/logos/slope.jpg',
-        isLocal: true,
-        isFeatured: true,
-        openInNewTab: false,
-        targetUrl: './play.html?game=slope'
+        targetUrl: './play.html?game=geodash-online'
       },
       {
         slug: 'ovo',
@@ -847,36 +817,28 @@
         logo: './assets/logos/ovo.jpg',
         isLocal: true,
         isFeatured: true,
-        openInNewTab: true,
-        targetUrl: 'https://arjun99ab.github.io/ovo/'
+        openInNewTab: false,
+        targetUrl: './play.html?game=ovo'
       },
       {
         slug: 'subway-surfers',
-        name: 'Subway Surfers San Francisco',
+        name: 'Subway Surfers Multiverse',
         category: 'platformer',
         logo: './assets/logos/subway-surfers.png',
         isLocal: true,
         isFeatured: true,
+        openInNewTab: false,
         targetUrl: './play.html?game=subway-surfers'
       },
       {
         slug: 'polytrack',
-        name: 'PolyTrack Ranked',
+        name: 'PolyTrack 0.6.3 Ranked',
         category: 'driving',
         logo: './assets/logos/polytrack.png',
         isLocal: true,
         isFeatured: true,
-        targetUrl: './play.html?game=polytrack'
-      },
-      {
-        slug: 'eaglercraft-hbwmc',
-        name: 'HBWMC Eaglercraft Client (Official)',
-        category: 'minecraft',
-        logo: './assets/logos/eaglercraft.png',
-        isLocal: true,
-        isFeatured: true,
         openInNewTab: false,
-        targetUrl: 'https://skiingbeast2025.github.io/lunamix-eaglercraft/downloads/hbwmc.html'
+        targetUrl: './play.html?game=polytrack'
       },
       {
         slug: 'eaglercraft-hub',
@@ -887,36 +849,6 @@
         isFeatured: true,
         openInNewTab: false,
         targetUrl: './eaglercraft.html'
-      },
-      {
-        slug: 'eaglercraft-26-3',
-        name: 'Eaglercraft 26.3 (Latest)',
-        category: 'minecraft',
-        logo: './assets/logos/eaglercraft.png',
-        isLocal: true,
-        isFeatured: true,
-        openInNewTab: false,
-        targetUrl: './play.html?game=eaglercraft-26-3'
-      },
-      {
-        slug: 'eaglercraft-1-8-8',
-        name: 'Eaglercraft 1.8.8 Stable',
-        category: 'minecraft',
-        logo: './assets/logos/eaglercraft.png',
-        isLocal: true,
-        isFeatured: true,
-        openInNewTab: false,
-        targetUrl: './play.html?game=eaglercraft-1-8-8'
-      },
-      {
-        slug: 'eaglercraft-1-12-2',
-        name: 'Eaglercraft 1.12.2',
-        category: 'minecraft',
-        logo: './assets/logos/eaglercraft.png',
-        isLocal: true,
-        isFeatured: true,
-        openInNewTab: false,
-        targetUrl: './play.html?game=eaglercraft-1-12-2'
       },
       {
         id: 2019,
@@ -930,28 +862,6 @@
         targetUrl: './emulator.html'
       },
       {
-        id: 2020,
-        slug: 'sm64',
-        name: 'Super Mario 64 (WASM 60FPS)',
-        category: 'emulator',
-        logo: './assets/logos/super-mario-64.jpg',
-        isLocal: true,
-        isFeatured: true,
-        openInNewTab: false,
-        targetUrl: './play.html?game=sm64'
-      },
-      {
-        id: 2021,
-        slug: 'pokemon-emerald',
-        name: 'Pokémon Emerald (GBA)',
-        category: 'emulator',
-        logo: './assets/logos/pokemon-emerald.png',
-        isLocal: true,
-        isFeatured: true,
-        openInNewTab: false,
-        targetUrl: './emulator.html?core=gba&rom=https://iloveshorty.github.io/strongdog3/html/Pokemon%20Emerald/game/Pokemon%20-%20Emerald%20Version%20(U).gba&title=Pokemon+Emerald'
-      },
-      {
         id: 2022,
         slug: 'super-mario-world',
         name: 'Super Mario World (SNES)',
@@ -960,29 +870,7 @@
         isLocal: true,
         isFeatured: true,
         openInNewTab: false,
-        targetUrl: './emulator.html?core=snes&rom=https://iloveshorty.github.io/strongdog3/html/super%20mario%20world/game/Super%20Mario%20World%20(U)%20%5B!%5D.smc&title=Super+Mario+World'
-      },
-      {
-        id: 2023,
-        slug: 'pokemon-firered',
-        name: 'Pokémon FireRed (GBA)',
-        category: 'emulator',
-        logo: './assets/logos/pokemon-firered.webp',
-        isLocal: true,
-        isFeatured: true,
-        openInNewTab: false,
-        targetUrl: './emulator.html?core=gba&rom=https://iloveshorty.github.io/html/pokemonfirered/game/Pokemon%20-%20FireRed%20Version%20(USA,%20Europe).gba&title=Pokemon+FireRed'
-      },
-      {
-        id: 2024,
-        slug: 'pokemon-unbound',
-        name: 'Pokémon Unbound (GBA)',
-        category: 'emulator',
-        logo: './assets/logos/pokemon-unbound.jpg',
-        isLocal: true,
-        isFeatured: true,
-        openInNewTab: false,
-        targetUrl: './emulator.html?core=gba&rom=https://iloveshorty.github.io/strongdog3/html/pokemon%20unbound/game/Pokemon%20Unbound%20(v2.1.1.1).gba&title=Pokemon+Unbound'
+        targetUrl: './emulator.html?core=snes&rom=./assets/roms/super-mario-world.smc&title=Super+Mario+World'
       },
       {
         id: 2025,
@@ -1004,7 +892,7 @@
         isLocal: true,
         isFeatured: true,
         openInNewTab: false,
-        targetUrl: 'https://skiingbeast2025.github.io/webretro/'
+        targetUrl: './emulator.html'
       },
       {
         id: 2100,
@@ -1015,7 +903,7 @@
         isLocal: true,
         isFeatured: true,
         openInNewTab: false,
-        targetUrl: './sand-game-js/index.html'
+        targetUrl: './play.html?game=sand-game-js'
       },
       {
         id: 2101,
@@ -1071,16 +959,6 @@
         isFeatured: true,
         openInNewTab: false,
         targetUrl: 'https://dan-ball.jp/en/javagame/dust2/'
-      },
-      {
-        slug: 'celeste',
-        name: 'Celeste Classic (WASM)',
-        category: 'platformer',
-        logo: './assets/logos/celeste.webp',
-        isLocal: true,
-        isFeatured: true,
-        openInNewTab: false,
-        targetUrl: './play.html?game=celeste'
       }
     ];
 
@@ -1178,6 +1056,10 @@
       return './assets/logos/lunamix-badge.svg';
     }
 
+    function isBlockedGithubIoUrl(url) {
+      return /github\.io/i.test(String(url || ''));
+    }
+
     /**
      * Initialize catalog
      */
@@ -1185,15 +1067,21 @@
       // 1. Load modular games from games/registry.json
       let localGamesList = [...LOCAL_GAMES];
       try {
-        const regRes = await fetch('./games/registry.json');
+        const regRes = window.LunamixGitHub
+          ? await window.LunamixGitHub.fetchWithFallback('./games/registry.json')
+          : await fetch('./games/registry.json');
         if (regRes.ok) {
           const regData = await regRes.json();
           const localSlugs = new Set(LOCAL_GAMES.map(g => (g.slug || '').toLowerCase()));
           const localIds = new Set(LOCAL_GAMES.filter(g => g.id).map(g => g.id));
-          const filteredReg = regData.filter(g => !localIds.has(g.id) && !localSlugs.has((g.slug || '').toLowerCase()));
+          const filteredReg = regData.filter(g => {
+            if (localIds.has(g.id) || localSlugs.has((g.slug || '').toLowerCase())) return false;
+            if (isBlockedGithubIoUrl(g.entrypoint) || isBlockedGithubIoUrl(g.targetUrl)) return false;
+            return true;
+          });
           const mappedReg = filteredReg.map(g => {
             let logo = g.icon;
-            if ((!logo || logo.endsWith('.svg')) && g.remoteIcon) {
+            if ((!logo || logo.endsWith('.svg')) && g.remoteIcon && !isBlockedGithubIoUrl(g.remoteIcon)) {
               logo = g.remoteIcon;
             }
             return {
@@ -1218,10 +1106,12 @@
       allGames = [...localGamesList];
 
       try {
-        const res = await fetch('./games-data.json');
+        const res = window.LunamixGitHub
+          ? await window.LunamixGitHub.fetchWithFallback('./games-data.json')
+          : await fetch('./games-data.json');
         if (res.ok) {
           const strongDogGames = await res.json();
-          // Filter out duplicate games that are already defined in localGamesList
+          // Filter out duplicate games and blocked *.github.io entries
           const localSlugs = new Set(localGamesList.map(g => (g.slug || '').toLowerCase()));
           const localNames = new Set(localGamesList.map(g => (g.name || '').toLowerCase()));
           const localIds = new Set(localGamesList.filter(g => g.id).map(g => g.id));
@@ -1230,6 +1120,8 @@
             if (localIds.has(g.id)) return false;
             if (g.slug && localSlugs.has(g.slug.toLowerCase())) return false;
             if (g.name && localNames.has(g.name.toLowerCase())) return false;
+            if (isBlockedGithubIoUrl(g.playableUrl) || isBlockedGithubIoUrl(g.targetUrl) || isBlockedGithubIoUrl(g.entrypoint)) return false;
+            if (g.slug === 'slope') return false;
             return true;
           });
 
@@ -1240,13 +1132,17 @@
               target = g.playableUrl;
             } else if (g.targetUrl) {
               target = g.targetUrl;
+            } else if (g.playableUrl && /^https?:\/\//i.test(g.playableUrl)) {
+              target = g.playableUrl;
             }
+            const safeGame = Object.assign({}, g);
+            if (isBlockedGithubIoUrl(safeGame.logoUrl)) delete safeGame.logoUrl;
             return {
               id: g.id,
               slug: g.slug || String(g.id),
               name: g.name,
               category: g.category || 'other',
-              logo: getGameLogo(g),
+              logo: getGameLogo(safeGame),
               isLocal: false,
               isFeatured: !!g.isFeatured,
               targetUrl: target

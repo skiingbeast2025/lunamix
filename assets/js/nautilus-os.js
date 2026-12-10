@@ -272,6 +272,19 @@
       minHeight: 300,
       render: renderAboutApp
     },
+    githubhub: {
+      id: 'githubhub',
+      name: 'GitHub Hub',
+      icon: 'fa-code-branch',
+      color: '#7aa2ff',
+      category: 'System',
+      desc: 'Browse and launch files from your GitHub repositories',
+      width: 1000,
+      height: 660,
+      minWidth: 460,
+      minHeight: 380,
+      render: renderGithubHubApp
+    },
     appstore: {
       id: 'appstore',
       name: 'App Store',
@@ -1343,15 +1356,8 @@
 
   let sbChatInstance = null;
   function getSbClient() {
-    if (!sbChatInstance && window.supabase) {
-      sbChatInstance = window.supabase.createClient(SB_CHAT_URL, SB_CHAT_ANON_KEY, {
-        auth: {
-          persistSession: true,
-          autoRefreshToken: true
-        }
-      });
-    }
-    return sbChatInstance;
+    // Supabase Cloud Chat disabled; Lunamix Chat uses Cinny (/cinny/) only.
+    return null;
   }
 
   function usernameToChatEmail(username) {
@@ -1368,7 +1374,7 @@
     }
   }
 
-  const CINNY_CHAT_URL = 'https://skiingbeast2025.github.io/cinny/';
+  const CINNY_CHAT_URL = './cinny/';
 
   function renderChatApp(container, winObj) {
     if (winObj && typeof winObj.addHeaderButton === 'function') {
@@ -2727,7 +2733,7 @@
   // --------------------------------------------------------------------------
   // App: Proxy Hub (Multi-Tab: Proxy List, Fern Proxy & GUST)
   // --------------------------------------------------------------------------
-  const PROXY_LIST_URL = 'https://yourworstnightmare1.github.io/proxy-list/';
+  const PROXY_LIST_URL = './proxy-tester.html';
   const FERN_PROXY_URL = 'https://s3.amazonaws.com/deaganfern/index.html';
   const GUST_PROXY_URL = './gust.html';
 
@@ -3537,7 +3543,7 @@
   // --------------------------------------------------------------------------
   // App: Retro Emulator Launcher (WebRetro Libretro WASM)
   // --------------------------------------------------------------------------
-  const WEBRETRO_EMULATOR_URL = 'https://skiingbeast2025.github.io/webretro/';
+  const WEBRETRO_EMULATOR_URL = './emulator.html';
 
   function renderEmulatorApp(container, winObj) {
     if (winObj && typeof winObj.addHeaderButton === 'function') {
@@ -3564,6 +3570,21 @@
       <iframe id="emulatorIframe" src="${WEBRETRO_EMULATOR_URL}" style="width: 100%; height: 100%; border: none; background: #000; display: block;"
         allow="autoplay; fullscreen; gamepad; focus-without-user-activation *"
         sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-downloads allow-modals">
+      </iframe>
+    `;
+  }
+
+  function renderGithubHubApp(container, winObj) {
+    if (winObj && typeof winObj.addHeaderButton === 'function') {
+      winObj.addHeaderButton({
+        icon: 'fa-arrow-up-right-from-square',
+        title: 'Open GitHub Hub in New Tab',
+        href: './github-hub.html'
+      });
+    }
+    container.innerHTML = `
+      <iframe id="githubHubIframe" src="./github-hub.html" style="width: 100%; height: 100%; border: none; background: #0b1020; display: block;"
+        sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals">
       </iframe>
     `;
   }
@@ -3787,6 +3808,7 @@
   // App: Settings & Themes & Personalization
   // --------------------------------------------------------------------------
   const WALLPAPER_PRESETS = [
+    { id: 'evil-milo', name: 'Evil Milo (Mathspace)', type: 'image', value: './assets/logos/evil-milo-wallpaper.svg' },
     { id: 'default', name: 'Theme Default', type: 'default', value: '' },
     { id: 'aurora', name: 'Midnight Aurora', type: 'gradient', value: 'linear-gradient(135deg, #0b132b 0%, #1c2541 48%, #2e4a62 100%)' },
     { id: 'nebula', name: 'Nebula Violet', type: 'gradient', value: 'radial-gradient(circle at 22% 18%, #4c1d95 0%, #1e1b4b 48%, #090d16 100%)' },
@@ -3859,7 +3881,7 @@
         }
       }
     } catch (e) {}
-    return { type: 'default', value: '', presetId: 'default', hideWatermark: false };
+    return { type: 'image', value: './assets/logos/evil-milo-wallpaper.svg', presetId: 'evil-milo', hideWatermark: false };
   }
 
   function saveAndApplyWallpaper(cfg) {
@@ -3921,6 +3943,7 @@
         <button class="lm-set-tab" data-tab="behavior" style="padding: 0.28rem 0.65rem; border-radius: 7px; border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.04); color: var(--text-secondary); font-size: 0.76rem; font-weight: 600; cursor: pointer; white-space: nowrap;">Behavior</button>
         <button class="lm-set-tab" data-tab="keybinds" style="padding: 0.28rem 0.65rem; border-radius: 7px; border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.04); color: var(--text-secondary); font-size: 0.76rem; font-weight: 600; cursor: pointer; white-space: nowrap;">Keybinds</button>
         <button class="lm-set-tab" data-tab="stealth" style="padding: 0.28rem 0.65rem; border-radius: 7px; border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.04); color: var(--text-secondary); font-size: 0.76rem; font-weight: 600; cursor: pointer; white-space: nowrap;">Stealth</button>
+        <button class="lm-set-tab" data-tab="sync" style="padding: 0.28rem 0.65rem; border-radius: 7px; border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.04); color: var(--text-secondary); font-size: 0.76rem; font-weight: 600; cursor: pointer; white-space: nowrap;">Sync</button>
       </div>
     `;
     const headerSlot = winObj && typeof winObj.setHeaderContent === 'function'
@@ -3959,7 +3982,9 @@
                     const isActive = (currentWallpaper.presetId || currentWallpaper.type) === p.id;
                     const previewStyle = p.type === 'default'
                       ? 'background: radial-gradient(circle at 50% 20%, #151b2b 0%, #080c16 80%);'
-                      : `background: ${p.value};`;
+                      : p.type === 'image'
+                        ? `background-image: url("${p.value}"); background-size: cover; background-position: center;`
+                        : `background: ${p.value};`;
                     return `
                       <button type="button" class="wallpaper-preset-tile" data-wallpaper-id="${p.id}" style="padding: 0.45rem; border-radius: 9px; border: 1.5px solid ${isActive ? 'var(--accent)' : 'rgba(255,255,255,0.1)'}; background: ${isActive ? 'rgba(255,255,255,0.06)' : 'transparent'}; cursor: pointer; text-align: center; color: var(--text-primary);">
                         <div style="height: 36px; border-radius: 6px; margin-bottom: 0.35rem; ${previewStyle} border: 1px solid rgba(255,255,255,0.08);"></div>
@@ -4178,6 +4203,26 @@
                 </div>
               </div>
             </div>
+
+            <!-- SYNC & PROGRESS TAB -->
+            <div class="lm-set-pane" data-pane="sync" style="display: none;">
+              <div style="${cardStyle}">
+                <h3 style="margin: 0 0 0.45rem 0; font-size: 0.95rem; font-weight: 600;">Cross-Site Progress Sync</h3>
+                <p style="font-size: 0.78rem; color: var(--text-secondary); margin-bottom: 0.9rem;">Keep your accounts, coins, achievements, theme, layout, keybinds, notes, and game progress identical between GitHub Pages and Neocities.</p>
+                <div style="display: flex; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 0.9rem;">
+                  <button type="button" id="lmSyncExportBtn" style="padding: 0.45rem 0.85rem; background: rgba(125,211,192,0.16); border: 1px solid var(--accent); border-radius: 8px; font-size: 0.8rem; font-weight: 600; color: var(--accent); cursor: pointer;"><i class="fa-solid fa-download"></i> Export Backup (.json)</button>
+                  <label for="lmSyncImportFile" style="padding: 0.45rem 0.85rem; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15); border-radius: 8px; font-size: 0.8rem; font-weight: 600; color: var(--text-primary); cursor: pointer;"><i class="fa-solid fa-upload"></i> Import Backup (.json)</label>
+                  <input type="file" id="lmSyncImportFile" accept=".json,application/json" style="display: none;" />
+                  <button type="button" id="lmSyncCopyLinkBtn" style="padding: 0.45rem 0.85rem; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15); border-radius: 8px; font-size: 0.8rem; font-weight: 600; color: var(--text-primary); cursor: pointer;"><i class="fa-solid fa-link"></i> Copy Neocities Transfer Link</button>
+                  <button type="button" id="lmSyncCopyCodeBtn" style="padding: 0.45rem 0.85rem; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15); border-radius: 8px; font-size: 0.8rem; font-weight: 600; color: var(--text-primary); cursor: pointer;"><i class="fa-solid fa-copy"></i> Copy Sync Code</button>
+                </div>
+                <div style="display: flex; gap: 0.5rem; align-items: center;">
+                  <input type="text" id="lmSyncCodeInput" placeholder="Paste Sync Code or #lunamix-sync=... link here" style="flex: 1; padding: 0.48rem 0.7rem; background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.15); border-radius: 8px; color: var(--text-primary); font-size: 0.8rem;" />
+                  <button type="button" id="lmSyncApplyCodeBtn" style="padding: 0.48rem 0.85rem; background: var(--accent); border: none; border-radius: 8px; font-size: 0.8rem; font-weight: 700; color: #0a0e1a; cursor: pointer;">Apply &amp; Reload</button>
+                </div>
+                <div id="lmSyncStatus" style="margin-top: 0.65rem; font-size: 0.78rem; color: var(--text-secondary);"></div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -4201,6 +4246,65 @@
     };
 
     // Tab switching
+    const setSyncStatus = (msg, ok = true) => {
+      const el = container.querySelector('#lmSyncStatus');
+      if (!el) return;
+      el.textContent = msg;
+      el.style.color = ok ? '#4ade80' : '#f87171';
+    };
+
+    container.querySelector('#lmSyncExportBtn')?.addEventListener('click', () => {
+      if (!window.LunamixSync) return;
+      const snap = window.LunamixSync.exportSnapshot();
+      const blob = new Blob([JSON.stringify(snap, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'lunamix-progress-backup.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      setSyncStatus(`Exported ${snap.keyCount} saved settings/progress keys.`);
+    });
+
+    container.querySelector('#lmSyncImportFile')?.addEventListener('change', async (ev) => {
+      const file = ev.target.files?.[0];
+      if (!file || !window.LunamixSync) return;
+      try {
+        const count = window.LunamixSync.importSnapshot(await file.text());
+        setSyncStatus(`Imported ${count} keys! Reloading...`);
+        setTimeout(() => window.location.reload(), 600);
+      } catch (err) {
+        setSyncStatus(`Import failed: ${err.message}`, false);
+      }
+    });
+
+    container.querySelector('#lmSyncCopyLinkBtn')?.addEventListener('click', async () => {
+      if (!window.LunamixSync) return;
+      const url = window.LunamixSync.buildTransferUrl('https://skiingbeast2025.neocities.org/');
+      await navigator.clipboard.writeText(url);
+      setSyncStatus('Copied Neocities transfer link! Open it on Neocities to auto-load your progress.');
+    });
+
+    container.querySelector('#lmSyncCopyCodeBtn')?.addEventListener('click', async () => {
+      if (!window.LunamixSync) return;
+      await navigator.clipboard.writeText(window.LunamixSync.encodeSyncCode());
+      setSyncStatus('Copied Sync Code to clipboard.');
+    });
+
+    container.querySelector('#lmSyncApplyCodeBtn')?.addEventListener('click', () => {
+      const raw = container.querySelector('#lmSyncCodeInput')?.value || '';
+      if (!raw.trim() || !window.LunamixSync) return;
+      try {
+        const hashPart = raw.includes('#lunamix-sync=') ? raw.split('#lunamix-sync=')[1] : raw;
+        const snap = window.LunamixSync.decodeSyncCode(hashPart);
+        const count = window.LunamixSync.importSnapshot(snap);
+        setSyncStatus(`Applied ${count} keys! Reloading...`);
+        setTimeout(() => window.location.reload(), 600);
+      } catch (err) {
+        setSyncStatus(`Invalid Sync Code: ${err.message}`, false);
+      }
+    });
+
     const tabScope = headerSlot || container;
     tabScope.querySelectorAll('.lm-set-tab').forEach(tabBtn => {
       tabBtn.addEventListener('click', () => {

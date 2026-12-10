@@ -7,11 +7,11 @@
 (function (window, document) {
   'use strict';
 
-  const CINNY_CHAT_URL = 'https://skiingbeast2025.github.io/cinny/';
-  const PROXY_LIST_URL = 'https://yourworstnightmare1.github.io/proxy-list/';
+  const CINNY_CHAT_URL = './cinny/';
+  const PROXY_LIST_URL = './proxy-tester.html';
   const FERN_PROXY_URL = 'https://s3.amazonaws.com/deaganfern/index.html';
   const GUST_PROXY_URL = './gust.html';
-  const WEBRETRO_EMULATOR_URL = 'https://skiingbeast2025.github.io/webretro/';
+  const WEBRETRO_EMULATOR_URL = './emulator.html';
 
   const DEFAULT_PINS = ['games', 'chat', 'browser', 'eaglercraft', 'notes', 'appstore'];
 
@@ -26,6 +26,7 @@
       'files',
       'calculator',
       'appstore',
+      'githubhub',
       'cloak',
       'settings',
       'about'
@@ -407,7 +408,8 @@
       fern: FERN_PROXY_URL,
       gust: GUST_PROXY_URL,
       eaglercraft: eaglerUrl,
-      emulator: WEBRETRO_EMULATOR_URL
+      emulator: WEBRETRO_EMULATOR_URL,
+      githubhub: './github-hub.html'
     };
     return directUrls[appId] || './dashboard.html?app=' + encodeURIComponent(appId);
   }

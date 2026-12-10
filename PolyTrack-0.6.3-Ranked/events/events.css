@@ -1,0 +1,578 @@
+.sq-events-overlay{position:fixed;inset:0;z-index:20050;background:#0c1739d9;display:flex;align-items:center;justify-content:center;padding:12px;box-sizing:border-box;color:#fff;font-family:ForcedSquare,Arial,sans-serif}
+.sq-events-dialog{width:min(1050px,100%);max-height:calc(100dvh - 24px);display:flex;flex-direction:column;background:#283b75;border:3px solid #86ddfa;box-shadow:0 12px 45px #0008;box-sizing:border-box}
+.sq-events-dialog header{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;background:#182957;gap:12px}.sq-events-dialog h2{margin:0;font-size:calc(32px * var(--sq-ui-scale,1))}.sq-events-dialog h3{font-size:calc(26px * var(--sq-ui-scale,1));margin:6px 0}.sq-events-dialog nav{display:flex;gap:8px;padding:10px 16px;flex-wrap:wrap}.sq-events-dialog .button{min-height:44px;font:calc(20px * var(--sq-ui-scale,1)) ForcedSquare,Arial,sans-serif;padding:8px 16px;cursor:pointer}.sq-events-dialog main{padding:8px 20px 20px;overflow:auto;font-size:calc(19px * var(--sq-ui-scale,1));line-height:1.35}.sq-event-status{padding:0 20px;margin:4px 0;color:#adebff;font-size:calc(16px * var(--sq-ui-scale,1))}.sq-event-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.sq-event-card{display:flex;align-items:center;gap:14px;background:#1d3065;color:#fff;border:2px solid #5779b9;padding:12px;text-align:left;cursor:pointer;font:calc(19px * var(--sq-ui-scale,1)) ForcedSquare,Arial,sans-serif}.sq-event-card:hover{border-color:#9be6ff;background:#294783}.sq-event-card>span:last-child{display:flex;flex-direction:column;gap:5px;min-width:0}.sq-event-card strong{font-size:calc(24px * var(--sq-ui-scale,1))}.sq-event-card small{font-size:calc(15px * var(--sq-ui-scale,1));color:#b2d8ed}.sq-event-thumb{width:88px;height:88px;flex:0 0 88px;display:flex;align-items:center;justify-content:center;background:#142451;overflow:hidden}.sq-event-thumb .profile-track-image-frame{width:100%!important;height:100%!important;position:static!important;display:flex!important;align-items:center;justify-content:center}.sq-event-thumb img{position:static!important;object-fit:contain!important;max-width:100%!important;width:100%!important;height:100%!important;transform:none!important}.sq-event-heading{display:flex;gap:16px;align-items:center}.sq-event-actions{display:flex;gap:10px;margin:14px 0}.sq-event-results{list-style:none;padding:0;margin:0}.sq-event-results li{display:grid;grid-template-columns:48px minmax(90px,1fr) auto auto;gap:12px;align-items:center;background:#1d3065;margin:6px 0;padding:12px;font-size:calc(20px * var(--sq-ui-scale,1))}.sq-event-results time{font-variant-numeric:tabular-nums}.sq-event-you{color:#11244d;background:#8be5ff;padding:2px 5px}.sq-events-entry{display:flex!important;flex-direction:column;justify-content:center;align-items:center;min-width:170px;min-height:110px;background:#285480!important;border:2px solid #83e6ff!important;color:#fff!important;cursor:pointer;gap:8px}.sq-events-entry span{font-size:calc(16px * var(--sq-ui-scale,1))}.sq-event-active .track-info-ui>.leaderboard-ui:not(.sq-event-inline){display:none!important}.sq-event-active .track-info-ui .personal-best,.sq-event-active .track-info-ui .personal-best-title{display:none!important}.sq-event-inline{color:white;overflow:auto!important;padding:20px;box-sizing:border-box}.sq-event-inline p{font-size:calc(22px * var(--sq-ui-scale,1))}.sq-event-inline small{font-size:calc(16px * var(--sq-ui-scale,1));display:block;margin-top:14px}.sq-events-dialog button:focus-visible,.sq-events-entry:focus-visible{outline:3px solid white;outline-offset:3px}
+@media(max-width:650px){.sq-events-overlay{padding:5px}.sq-events-dialog{max-height:calc(100dvh - 10px)}.sq-event-cards{grid-template-columns:1fr}.sq-event-thumb{width:64px;height:64px;flex-basis:64px}.sq-event-results li{grid-template-columns:34px minmax(0,1fr) auto;gap:8px;font-size:calc(18px * var(--sq-ui-scale,1))}.sq-event-results li>strong{grid-column:2/4;text-align:right}.sq-events-dialog header{padding:10px}.sq-events-dialog main{padding:8px 12px}.sq-events-dialog nav{padding:8px;gap:5px}.sq-events-dialog .button{font-size:calc(17px * var(--sq-ui-scale,1));padding:8px}}
+
+.sq-event-track-buttons{display:flex;gap:12px;flex-wrap:wrap;grid-column:1/-1;margin:10px 0;width:100%}.sq-event-track-buttons .sq-event-card{min-width:250px;max-width:420px;flex:1}.sq-event-track-buttons .sq-event-thumb{width:60px;height:60px;flex-basis:60px}
+
+.sq-events-dialog nav button[aria-pressed="true"]{background:#8be5fb;color:#142451}.sq-event-saved{color:#ffb5a5}.sq-event-results li>span{overflow-wrap:anywhere;min-width:0}.sq-events-dialog .button:disabled{opacity:.5;cursor:not-allowed}
+
+.sq-event-archive-filter{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin:12px 0 18px}.sq-event-archive-filter label{display:flex;align-items:center;gap:8px}.sq-event-archive-filter input{max-width:100%;min-height:44px;background:#142451;color:#fff;border:1px solid #83cfe9;padding:6px;font:inherit;color-scheme:dark}
+/* Event controls stay interactive inside the native pointer-disabled UI layer. */
+.sq-event-card,.sq-event-track-buttons,.sq-events-entry,.sq-event-inline{pointer-events:auto;touch-action:pan-y}
+.sq-events-dialog{border:2px solid #83cfe9;background:#212f62;box-shadow:0 16px 60px #050d28cc}
+.sq-events-dialog header{border-bottom:2px solid #6ea8d6}
+.sq-events-dialog nav{background:#17264e;border-bottom:1px solid #4c699e}
+.sq-events-dialog main{padding-top:18px}
+.sq-event-status:empty{display:none}
+.sq-events-dialog .sq-event-card{border:2px solid #668bc2;border-left:5px solid #91e2ff;box-shadow:0 3px 0 #111c3b}
+.sq-event-heading{background:#17264e;border:1px solid #5d80b6;border-left:5px solid #91e2ff;padding:14px}
+.sq-event-heading p{margin:9px 0;line-height:1.3}
+.sq-event-results li{border-left:3px solid #6086bd}
+.sq-event-actions{flex-wrap:wrap}
+.sq-event-receipt{background:#17264e;padding:12px;border-left:3px solid #9de5ff;line-height:1.4}
+/* Native track row: ordinary tracks left, event cards right. */
+#ui .track-selection-ui .sq-event-track-group .sq-event-track-buttons{margin-left:0!important;align-self:flex-start}
+#ui .track-selection-ui .sq-event-track-group>.group-title{flex-basis:100%;min-width:0}
+#ui .track-selection-ui .sq-event-track-group{display:flex!important;flex-wrap:wrap;align-items:flex-start;gap:0!important}
+.track-selection-ui .sq-event-track-group>.group-title{flex:0 0 calc(100% - 40px)}
+.track-selection-ui .sq-event-track-group>.track{flex:0 0 auto}
+.track-selection-ui .sq-event-track-group>.sq-events-entry{margin:10px 10px 10px auto!important;width:216px!important;min-width:216px;height:241px;align-self:flex-start;clip-path:none;padding:16px;border:2px solid #83cfe9!important;font-size:24px}
+.track-selection-ui .sq-event-track-buttons{margin:0!important;padding:0;gap:0;border:0;width:auto;max-width:100%;display:flex;flex-wrap:wrap;box-sizing:border-box;justify-content:flex-start;align-items:flex-start;position:relative}
+.track-selection-ui .sq-event-track-buttons:before{content:'';position:absolute;left:-1px;top:10px;bottom:10px;border-left:2px solid #7a9dcc;pointer-events:none}
+.track-selection-ui .sq-event-track-buttons .sq-event-card{width:216px;min-width:216px;max-width:216px;height:241px;min-height:241px;flex:0 0 216px;margin:10px;padding:0;display:flex;flex-direction:column;gap:0;overflow:hidden;background:var(--button-color,#112052);border:0;border-top:3px solid #8ddfff;box-shadow:none;text-align:center;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%)}
+.track-selection-ui .sq-event-track-buttons .sq-event-card:hover{background:var(--button-hover-color,#334b77)}
+.track-selection-ui .sq-event-track-buttons .sq-event-card>span:last-child{display:contents}
+.track-selection-ui .sq-event-track-buttons .sq-event-card small{display:none}
+.track-selection-ui .sq-event-track-buttons .sq-event-card small:first-child{display:block;order:0;font-size:14px;letter-spacing:.07em;color:#99e5ff;padding:5px 0 3px;width:100%;background:#212b58}
+.track-selection-ui .sq-event-track-buttons .sq-event-card strong{order:1;font-size:23px;width:100%;padding:3px 14px 7px;box-sizing:border-box;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#212b58}
+.track-selection-ui .sq-event-track-buttons .sq-event-thumb{order:2;width:176px;height:137px;flex:0 0 137px;padding:10px 20px;box-sizing:border-box;background:transparent}
+.track-selection-ui .sq-event-track-buttons .sq-event-card>span:last-child>span{order:3;display:block;width:100%;box-sizing:border-box;padding:8px 4px;background:#212b58;font-size:20px;color:#fff}
+.track-selection-ui .sq-event-track-group:has(.sq-event-track-buttons)>.sq-events-entry{display:none!important}
+@media(max-width:650px){.track-selection-ui .sq-event-track-buttons{margin-left:0!important;padding-left:0}.track-selection-ui .sq-event-track-group>.sq-events-entry{margin-left:10px!important}}
+.sq-events-overlay{touch-action:pan-y;overscroll-behavior:contain}
+.sq-events-dialog main{overscroll-behavior:contain}
+@media(max-width:650px){
+.track-selection-ui .sq-event-track-group>.track{flex:0 0 50%;max-width:50%}
+.track-selection-ui .sq-event-track-group>.track>.button{max-width:calc(100% - 12px)}
+.track-selection-ui .sq-event-track-group>.track>.button>img:not(.environment){width:100%!important;height:128px!important;box-sizing:border-box;padding:12px!important;object-fit:contain}
+.track-selection-ui .sq-event-track-group .track-title>p{width:100%;padding:0 8px}
+.track-selection-ui .sq-event-track-buttons{flex:1 1 50%;width:50%;max-width:50%;padding:0;box-sizing:border-box}
+.track-selection-ui .sq-event-track-buttons .sq-event-card{width:calc(100% - 12px);min-width:0;max-width:none;flex:1 1 auto;height:174px;min-height:174px;margin:6px}
+.track-selection-ui .sq-event-track-buttons .sq-event-card:first-child{margin-top:0}
+.track-selection-ui .sq-event-track-buttons .sq-event-thumb{width:100%;height:96px;flex-basis:96px;padding:8px 16px}
+.track-selection-ui .sq-event-track-buttons .sq-event-card strong{font-size:18px;padding:3px 8px}
+.track-selection-ui .sq-event-track-buttons .sq-event-card small:first-child{font-size:11px;padding:3px 0}
+.track-selection-ui .sq-event-track-buttons .sq-event-card>span:last-child>span{font-size:15px;padding:6px 2px}
+}
+#ui .track-selection-ui .sq-event-track-group{position:relative}
+#ui .track-selection-ui .sq-event-track-group>.group-title{box-sizing:border-box;padding-right:120px}
+#ui .track-selection-ui .sq-event-track-group>.sq-events-entry{position:absolute;right:10px;top:20px;display:flex!important;width:auto!important;min-width:0!important;min-height:36px;height:36px;margin:0!important;padding:6px 14px;font-size:20px;border:1px solid #83cfe9!important;background:#112052!important;clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%)}
+@media(max-width:650px){#ui .track-selection-ui .sq-event-track-group>.sq-events-entry{top:0;right:4px;height:30px;min-height:30px;font-size:16px;padding:5px 10px}#ui .track-selection-ui .sq-event-track-group>.group-title{padding-right:85px}}
+/* Normal-track weight/status must not describe an event-only board. */
+.sq-event-board .image-container{position:relative}
+html.sq-track-leaderboard-loading body.sq-event-active .sq-event-board>.container>button.main{visibility:visible!important}
+html.sq-track-leaderboard-loading body.sq-event-active .sq-event-board>.container::after{display:none!important;content:none!important}
+.sq-event-track-group>.track>button[data-native-weekly-event]{position:relative}
+.sq-event-native-label{position:absolute;left:4px;right:4px;bottom:3px;padding:3px;background:#13234c;color:#b7edff;font-size:12px;line-height:1.1;text-align:center;pointer-events:none}
+.sq-event-board .image-container img[hidden],.sq-event-board .sq-event-car-unavailable[hidden]{display:none!important}
+.sq-event-board .sq-event-car-unavailable{display:flex;align-items:center;justify-content:center;width:100%;height:100%;padding:4px;box-sizing:border-box;font-size:12px;line-height:1.15;text-align:center;opacity:.7}
+body.sq-event-active #polytrackTrackFreshness{display:none!important}
+body.sq-event-active .track-info-ui .side-panel>.sq-event-personal-title{display:block!important}
+@media(max-width:650px){body.sq-event-active .track-info-ui .side-panel>.sq-event-personal-title{display:none!important}.sq-event-board>.button-wrapper{flex-wrap:nowrap!important;gap:6px!important}.sq-event-board>.button-wrapper>.button{white-space:nowrap!important;min-width:0!important;font-size:20px!important}}
+body.sq-event-active .track-info-ui .side-panel>.opponents-container:not(.sq-event-opponents){display:none!important}
+@media(max-width:650px){
+body.sq-event-active .track-info-ui{background:#1b2854}
+.track-info-ui>.sq-event-board{overflow:hidden!important}
+.track-info-ui>.sq-event-board>.container{flex:1 1 auto!important;height:auto!important;min-height:0!important}
+.track-info-ui>.sq-event-board>.pages,.track-info-ui>.sq-event-board>.button-wrapper{flex:0 0 44px!important;min-height:44px!important;height:44px!important;padding:0!important;box-sizing:border-box!important}
+.track-info-ui>.sq-event-board>.pages button,.track-info-ui>.sq-event-board>.button-wrapper button{margin:0!important;box-sizing:border-box!important}
+}
+
+/* 0.6.3: one compact native group, including the separate daily/weekly cards. */
+#ui .track-selection-ui .community-track-group.sq-event-track-group:not(.hidden){display:grid!important;grid-template-columns:repeat(auto-fit,minmax(180px,216px));gap:16px!important;align-items:start;padding-top:56px;position:relative}
+#ui .track-selection-ui .community-track-group.sq-event-track-group.hidden{display:none!important}
+#ui .track-selection-ui .community-track-group.sq-event-track-group>.track{width:100%!important;max-width:none!important;margin:0!important;flex:none}
+#ui .track-selection-ui .community-track-group.sq-event-track-group>.track>.button{width:100%!important;max-width:none!important;margin:0!important}
+#ui .track-selection-ui .community-track-group.sq-event-track-group>.sq-event-track-buttons{display:contents!important}
+#ui .track-selection-ui .community-track-group.sq-event-track-group>.sq-event-track-buttons:before{display:none}
+#ui .track-selection-ui .community-track-group.sq-event-track-group .sq-event-card{width:100%;min-width:0;max-width:none;margin:0;height:241px;min-height:241px}
+#ui .track-selection-ui .community-track-group.sq-event-track-group>.sq-events-entry{top:4px;right:0;height:40px;min-height:40px;font-size:18px}
+#ui .track-selection-ui .community-track-group.sq-event-track-group .sq-event-card:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@media(max-width:650px){
+#ui .track-selection-ui .community-track-group.sq-event-track-group:not(.hidden){grid-template-columns:repeat(2,minmax(0,1fr));gap:12px!important}
+#ui .track-selection-ui .community-track-group.sq-event-track-group .sq-event-card{height:210px;min-height:210px}
+#ui .track-selection-ui .community-track-group.sq-event-track-group .sq-event-thumb{height:120px;flex-basis:120px}
+}
+/* Keep the native image-navigation scale while bounding mobile height. */
+#ui .track-selection-ui .community-track-versions{display:flex!important;flex-wrap:nowrap!important;align-items:stretch!important;flex:0 0 88px!important;height:88px!important;min-height:88px!important;max-height:88px!important;overflow-x:auto;overflow-y:hidden;margin:16px 0!important;scrollbar-width:thin}
+#ui .track-selection-ui .community-track-versions>.button{flex:1 0 auto!important;width:auto!important;min-width:120px!important;max-width:none!important;height:88px!important;min-height:88px!important;margin:0!important;padding:12px 20px!important;font-size:34px!important;white-space:nowrap;box-sizing:border-box}
+@media(max-width:650px){
+#ui .track-selection-ui .community-track-versions{flex-basis:68px!important;height:68px!important;min-height:68px!important;max-height:68px!important;margin:10px 0!important}
+#ui .track-selection-ui .community-track-versions>.button{height:68px!important;min-height:68px!important;font-size:26px!important;min-width:108px!important;padding:10px 16px!important}
+}
+#ui .track-selection-ui .tracks-container>.wrapper:has(>.community-track-versions){display:block!important;width:100%!important;min-width:0;box-sizing:border-box}
+#ui .track-selection-ui .community-track-group.sq-event-track-group{width:100%!important;min-width:0;box-sizing:border-box;margin-top:16px!important}
+
+/* Kodub stays a native, non-event track alongside our separately scored cards. */
+#ui .track-selection-ui .sq-event-track-group>.sq-kodub-weekly{grid-column:span 2;min-width:0}
+#ui .track-selection-ui .sq-event-track-group>.sq-kodub-weekly[hidden]{display:none!important}
+#ui .track-selection-ui .sq-kodub-weekly>.button{position:relative;height:241px!important;min-height:241px;box-sizing:border-box;overflow:hidden;padding-top:30px!important}
+#ui .track-selection-ui .sq-kodub-weekly .sq-kodub-label{position:absolute;top:7px;left:12px;right:12px;font-size:16px;text-align:left;z-index:2;color:#fff}
+#ui .track-selection-ui .sq-kodub-weekly .track-of-the-week-info{min-width:0;max-width:100%;box-sizing:border-box}
+#ui .track-selection-ui .sq-kodub-weekly .title{overflow-wrap:anywhere}
+@media(max-width:650px){#ui .track-selection-ui .sq-kodub-weekly>.button{height:241px!important} }
+#ui .track-selection-ui .track.sq-kodub-weekly>.button{display:flex;flex-direction:column;align-items:stretch;gap:0}
+#ui .track-selection-ui .track.sq-kodub-weekly>.button>img:not(.environment){width:100%!important;height:94px!important;max-height:94px!important;padding:0!important;flex:0 0 94px;object-fit:contain;background:#12204a}
+#ui .track-selection-ui .track.sq-kodub-weekly>.button>.thumbnail-background{display:none}
+#ui .track-selection-ui .track.sq-kodub-weekly>.button>.track-of-the-week-info{padding:5px 12px;flex:1;justify-content:flex-start;gap:1px}
+#ui .track-selection-ui .track.sq-kodub-weekly .track-of-the-week-info>.title{font-size:22px;line-height:24px}
+#ui .track-selection-ui .track.sq-kodub-weekly .track-of-the-week-info>.author{font-size:13px;line-height:15px;opacity:.85}
+#ui .track-selection-ui .track.sq-kodub-weekly .track-of-the-week-info>.time-remaining{font-size:17px;line-height:20px;margin-top:2px}
+#ui .track-selection-ui .track.sq-kodub-weekly .track-of-the-week-info>.date-range{font-size:13px;line-height:15px;opacity:.85}
+#ui .track-selection-ui .track.sq-kodub-weekly .track-of-the-week-info>.personal-best{margin-top:0}
+#ui .track-selection-ui .track.sq-kodub-weekly .track-of-the-week-info>.personal-best>div{font-size:13px;line-height:15px}
+#ui .track-selection-ui .track.sq-kodub-weekly .track-of-the-week-info>.personal-best>div>img{width:14px;height:14px}
+
+/* Independent featured section: version tabs only control the normal tracks below. */
+#ui .track-selection-ui .sq-featured-events{display:grid!important;grid-template-columns:minmax(0,2fr) repeat(2,minmax(0,1fr));gap:16px!important;position:relative;width:100%;min-width:0;box-sizing:border-box;padding:0 0 20px;margin:0 0 20px;border-bottom:2px solid #526b9e;align-items:stretch}
+#ui .track-selection-ui .sq-featured-events>.sq-featured-heading{grid-column:1/-1;margin:0;padding:8px 130px 8px 4px;font-size:26px;line-height:32px;text-align:left;color:#fff}
+#ui .track-selection-ui .sq-featured-events>.sq-events-entry{top:2px;right:0;width:auto!important;min-width:0;height:40px;margin:0!important;font-size:18px}
+#ui .track-selection-ui .sq-featured-events>.sq-event-track-buttons{display:contents!important}
+#ui .track-selection-ui .sq-featured-events>.sq-event-track-buttons:before{display:none}
+#ui .track-selection-ui .sq-featured-events>.sq-kodub-weekly{grid-column:auto;grid-row:2;width:100%!important;max-width:none!important;margin:0!important;min-width:0}
+#ui .track-selection-ui .sq-featured-events>.sq-kodub-weekly>.button{width:100%!important;max-width:none!important;margin:0!important}
+#ui .track-selection-ui .sq-featured-events .sq-event-card{width:100%;min-width:0;max-width:none;height:241px;min-height:241px;margin:0;box-sizing:border-box}
+#ui .track-selection-ui .sq-featured-events .sq-event-card:focus-visible{outline:3px solid white;outline-offset:3px}
+#ui .track-selection-ui .sq-kodub-unavailable{grid-row:2;min-width:0;min-height:241px;box-sizing:border-box;padding:24px;background:#142252;color:#fff;font-size:22px;display:flex;flex-direction:column;justify-content:center;gap:20px;text-align:center}
+#ui .track-selection-ui .sq-kodub-unavailable small{font-size:16px}
+#ui .track-selection-ui .sq-featured-events [hidden]{display:none!important}
+@media(max-width:900px){
+#ui .track-selection-ui .sq-featured-events{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px!important}
+#ui .track-selection-ui .sq-featured-events>.sq-kodub-weekly,#ui .track-selection-ui .sq-featured-events>.sq-kodub-unavailable{grid-column:1/-1}
+}
+@media(min-width:901px){
+#ui .track-selection-ui .sq-featured-events .track.sq-kodub-weekly>.button{flex-direction:row;align-items:center}
+#ui .track-selection-ui .sq-featured-events .track.sq-kodub-weekly>.button>img:not(.environment){width:52%!important;height:200px!important;max-height:200px!important;flex:0 0 52%;object-fit:contain}
+#ui .track-selection-ui .sq-featured-events .track.sq-kodub-weekly>.button>.track-of-the-week-info{width:48%;padding:12px;justify-content:center}
+#ui .track-selection-ui .sq-featured-events .track.sq-kodub-weekly .track-of-the-week-info>.title{white-space:normal}
+}
+
+
+/* Event cards share a readable image area, independent of native thumbnail sizing. */
+#ui .track-selection-ui .sq-featured-events{grid-template-columns:minmax(420px,2fr) repeat(3,minmax(190px,1fr));gap:16px!important;overflow-x:auto;scrollbar-width:thin;padding-bottom:18px;--event-card-height:280px}
+#ui .track-selection-ui .sq-featured-events>.sq-kodub-weekly,#ui .track-selection-ui .sq-featured-events>.sq-kodub-unavailable{grid-column:1;grid-row:2}
+#ui .track-selection-ui .sq-featured-events>.sq-permanent-track{grid-column:2;grid-row:2;width:100%!important;max-width:none!important;margin:0!important}
+#ui .track-selection-ui .sq-featured-events>.sq-event-track-buttons>.sq-event-card{grid-row:2}
+#ui .track-selection-ui .sq-featured-events .sq-event-card,#ui .track-selection-ui .sq-featured-events>.track>.button{height:var(--event-card-height)!important;min-height:var(--event-card-height)!important;box-sizing:border-box;border:0!important;box-shadow:none!important;background:#142252!important;margin:0!important;width:100%!important;max-width:none!important;overflow:hidden}
+#ui .track-selection-ui .sq-featured-events .sq-event-card:hover,#ui .track-selection-ui .sq-featured-events>.track>.button:hover{background:#203465!important}
+#ui .track-selection-ui .sq-featured-events .track.sq-kodub-weekly>.button{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(150px,1fr);grid-template-rows:1fr;align-items:stretch;padding:0!important;gap:0}
+#ui .track-selection-ui .sq-featured-events .track.sq-kodub-weekly>.button>img:not(.environment){position:static!important;width:100%!important;height:280px!important;max-height:280px!important;grid-column:1;grid-row:1;min-width:0;padding:0!important;object-fit:contain;background:transparent}
+#ui .track-selection-ui .sq-featured-events .track.sq-kodub-weekly>.button>.track-of-the-week-info{grid-column:2;grid-row:1;width:100%;padding:16px 12px;justify-content:center;gap:6px;text-align:left}
+#ui .track-selection-ui .sq-kodub-weekly .sq-kodub-label{color:#b9d9ff;letter-spacing:1px;font-size:14px}
+#ui .track-selection-ui .sq-kodub-cycle{font-size:12px;line-height:16px;color:#b9d9ff}
+#ui .track-selection-ui .sq-featured-events>.sq-permanent-track>.button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;padding:12px!important;white-space:normal;font-size:22px}
+#ui .track-selection-ui .sq-permanent-track .track-title{position:static!important;width:100%;height:auto;flex:0 0 auto;background:transparent!important}
+#ui .track-selection-ui .sq-permanent-track .track-title p{white-space:normal!important;text-overflow:clip!important;overflow:visible!important;font-size:19px!important;line-height:22px!important;margin:0!important}
+#ui .track-selection-ui .sq-permanent-track>.button>img.thumbnail{position:static!important;transform:none!important;width:100%!important;max-width:190px!important;height:110px!important;max-height:110px!important;padding:4px!important;box-sizing:border-box;object-fit:contain;flex:1 1 110px;min-height:0}
+#ui .track-selection-ui .sq-permanent-track .environment{display:none}
+#ui .track-selection-ui .sq-permanent-track .record{position:static!important;flex:0 0 auto;width:100%;font-size:19px!important;padding:4px 0!important;background:#212b58}
+#ui .track-selection-ui .sq-permanent-note{font-size:12px;line-height:15px;color:#b9d9ff;white-space:normal;flex:0 0 auto}
+#ui .track-selection-ui .sq-featured-events .sq-event-card{position:relative;padding:12px!important;display:flex!important;flex-direction:column!important;align-items:center;justify-content:flex-start!important;gap:4px!important}
+#ui .track-selection-ui .sq-featured-events .sq-event-card>span:last-child{display:contents!important}
+#ui .track-selection-ui .sq-featured-events .sq-event-card small{display:block!important;position:static!important;order:4;font-size:12px!important;line-height:15px!important;white-space:normal!important;background:transparent;padding:0;text-align:center;width:100%}
+#ui .track-selection-ui .sq-featured-events .sq-event-card small:first-child{order:0;font-size:13px!important;letter-spacing:1px}
+#ui .track-selection-ui .sq-featured-events .sq-event-card strong{position:static!important;order:1;font-size:21px!important;line-height:25px!important;white-space:normal!important;text-align:center;padding:0;background:transparent;flex:0 0 auto}
+#ui .track-selection-ui .sq-featured-events .sq-event-card .sq-event-thumb{position:static!important;order:2;height:100px!important;min-height:70px;max-height:100px;flex:1 1 100px!important;width:170px!important;max-width:100%;padding:4px!important;background:transparent;box-sizing:border-box}
+#ui .track-selection-ui .sq-featured-events .sq-event-thumb .profile-track-image-frame{border:0!important;background:transparent!important;padding:0!important;min-width:0!important;max-width:none!important;max-height:none!important}
+#ui .track-selection-ui .sq-featured-events .sq-event-thumb img{width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;min-width:0!important;min-height:0!important;object-fit:contain!important;padding:0!important;transform:none!important;image-rendering:auto}
+#ui .track-selection-ui .sq-featured-events .sq-event-card>span:last-child>span{order:3;flex:0 0 auto;padding:4px 0;font-size:17px;line-height:20px;text-align:center}
+#ui .track-selection-ui .community-track-versions>.button{flex:1 0 0!important;min-width:90px!important;padding:10px!important}
+#ui .track-selection-ui .community-track-versions>.button[hidden]{display:none!important}
+#ui .track-selection-ui .sq-featured-events,#ui .track-selection-ui .sq-featured-events .sq-event-card,#ui .track-selection-ui .sq-featured-events .sq-event-track-buttons{touch-action:pan-x pan-y}
+
+#ui .track-selection-ui .sq-featured-events .sq-kodub-weekly .track-of-the-week-info>.title{font-size:22px;line-height:25px;white-space:normal}
+#ui .track-selection-ui .sq-featured-events .sq-kodub-unavailable{min-height:252px}
+
+
+/* Shared five-row structure keeps the three supporting cards aligned. */
+#ui .track-selection-ui .sq-featured-events .sq-kodub-label{display:none}
+#ui .track-selection-ui .sq-featured-events .sq-kodub-weekly>.button>img:not(.environment){background:#111d3f;object-fit:contain}
+#ui .track-selection-ui .sq-featured-events>.sq-permanent-track>.button,#ui .track-selection-ui .sq-featured-events .sq-event-card{display:grid!important;grid-template-columns:minmax(0,1fr);grid-template-rows:16px 28px minmax(0,1fr) 28px 34px;gap:6px!important;padding:12px!important;align-items:center;justify-items:center;text-align:center}
+#ui .track-selection-ui .sq-permanent-track>.button:before{content:'PERMANENT';grid-row:1;grid-column:1;color:#b2d8ed;font-size:13px;line-height:16px;letter-spacing:1px}
+#ui .track-selection-ui .sq-featured-events .sq-permanent-track .track-title,#ui .track-selection-ui .sq-featured-events .sq-event-card strong{grid-row:2;grid-column:1;align-self:center;margin:0!important;padding:0!important;width:100%;font-size:20px!important;line-height:24px!important;background:transparent!important}
+#ui .track-selection-ui .sq-featured-events .sq-permanent-track .track-title p{font-size:20px!important;line-height:24px!important}
+#ui .track-selection-ui .sq-featured-events .sq-permanent-track>.button>img.thumbnail,#ui .track-selection-ui .sq-featured-events .sq-event-card .sq-event-thumb{grid-row:3;grid-column:1;position:static!important;width:100%!important;max-width:210px!important;height:100%!important;max-height:126px!important;min-height:0!important;padding:4px!important;box-sizing:border-box;object-fit:contain;align-self:stretch}
+#ui .track-selection-ui .sq-featured-events .sq-permanent-track .record,#ui .track-selection-ui .sq-featured-events .sq-event-card>span:last-child>span{grid-row:4;grid-column:1;width:100%;height:28px;box-sizing:border-box;line-height:22px!important;padding:3px 0!important;font-size:18px!important;background:#212b58}
+#ui .track-selection-ui .sq-featured-events .sq-permanent-note,#ui .track-selection-ui .sq-featured-events .sq-event-card small:last-child{grid-row:5;grid-column:1;font-size:12px!important;line-height:16px!important;align-self:center;margin:0;padding:0}
+#ui .track-selection-ui .sq-featured-events .sq-event-card small:first-child{grid-row:1;grid-column:1;line-height:16px!important}
+#ui .track-selection-ui .sq-featured-events .sq-event-card small:not(:first-child):not(:last-child){display:none!important}
+#ui .track-selection-ui .sq-featured-events .sq-kodub-unavailable{min-height:280px}
+#ui .track-selection-ui .sq-featured-events .sq-permanent-track .track-title p{text-align:center!important;width:100%!important}
+
+/* Event rail: consistent native cards, with a larger horizontal Kodub card. */
+#ui .track-selection-ui .sq-featured-events{--event-card-height:260px;grid-template-columns:minmax(450px,2.2fr) repeat(3,minmax(210px,1fr));gap:14px!important;padding-bottom:18px;align-items:stretch}
+#ui .track-selection-ui .sq-featured-events>.sq-permanent-track{grid-column:4;grid-row:2}
+#ui .track-selection-ui .sq-featured-events .sq-event-card[data-event-kind="weekly"]{grid-column:2}
+#ui .track-selection-ui .sq-featured-events .sq-event-card[data-event-kind="daily"]{grid-column:3}
+#ui .track-selection-ui .sq-featured-events .sq-kodub-weekly>.button{transform:none!important;clip-path:none!important;grid-template-columns:minmax(0,1.25fr) minmax(190px,1fr)}
+#ui .track-selection-ui .sq-featured-events .track.sq-kodub-weekly>.button>img:not(.environment){height:var(--event-card-height)!important;max-height:var(--event-card-height)!important;object-fit:contain;background:transparent}
+#ui .track-selection-ui .sq-featured-events .track.sq-kodub-weekly>.button>.track-of-the-week-info{padding:18px;gap:7px}
+#ui .track-selection-ui .sq-featured-events .sq-kodub-weekly .track-of-the-week-info>.title{font-size:26px;line-height:28px}
+#ui .track-selection-ui .sq-featured-events .sq-kodub-weekly .track-of-the-week-info>.author,#ui .track-selection-ui .sq-featured-events .sq-kodub-weekly .track-of-the-week-info>.date-range{font-size:15px;line-height:18px}
+#ui .track-selection-ui .sq-featured-events .sq-kodub-weekly .track-of-the-week-info>.personal-best>div{font-size:20px;line-height:24px}
+#ui .track-selection-ui .sq-featured-events>.sq-permanent-track>.button,#ui .track-selection-ui .sq-featured-events .sq-event-card{grid-template-rows:18px 28px minmax(70px,1fr) 28px 38px;gap:5px!important;padding:12px!important;transform:none!important;clip-path:none!important}
+#ui .track-selection-ui .sq-featured-events .sq-event-thumb,#ui .track-selection-ui .sq-featured-events .sq-event-thumb .profile-track-image-frame{border:0!important;box-shadow:none!important;background:transparent!important}
+#ui .track-selection-ui .sq-featured-events .sq-event-card .sq-event-thumb,#ui .track-selection-ui .sq-featured-events .sq-permanent-track>.button>img.thumbnail{max-width:190px!important;max-height:112px!important}
+#ui .track-selection-ui .sq-featured-events .sq-event-card .sq-event-record{grid-column:1;grid-row:4;display:flex;align-items:center;justify-content:center;gap:9px;width:100%;font-size:20px;line-height:26px;font-variant-numeric:tabular-nums;background:#212b58}
+#ui .track-selection-ui .sq-featured-events .sq-event-card>span:last-child>span{grid-row:5;background:transparent!important;font-size:16px!important;height:auto;padding:0!important;align-self:start;line-height:18px!important}
+#ui .track-selection-ui .sq-featured-events .sq-event-card small:last-child{grid-row:5;align-self:end;font-size:12px!important;line-height:15px!important}
+#ui .track-selection-ui .sq-featured-events .sq-permanent-note{font-size:14px!important;line-height:17px!important}
+#ui .track-selection-ui .sq-featured-events .sq-kodub-unavailable{min-height:var(--event-card-height)}
+#ui .track-selection-ui .sq-featured-events>.track>.button:focus-visible,#ui .track-selection-ui .sq-featured-events .sq-event-card:focus-visible{outline:2px solid #b9d9ff!important;outline-offset:-2px}
+/* Never display the old, subsequently relocated weekly rail for one frame. */
+#ui .track-selection-ui .tracks-container .wrapper>div:has(>.track-of-the-week):not(.sq-featured-events){display:none!important}
+.sq-event-replay-actions{display:flex;gap:8px;flex-wrap:wrap;padding:8px}
+.sq-event-replay-actions button{min-height:44px;font:20px ForcedSquare,sans-serif}
+@media(max-width:650px){#ui .track-selection-ui .sq-featured-events{grid-template-columns:minmax(350px,2fr) repeat(3,210px)}#ui .track-selection-ui .sq-featured-events .sq-kodub-weekly>.button{grid-template-columns:minmax(0,1fr) minmax(150px,1fr)}#ui .track-selection-ui .sq-featured-events .track.sq-kodub-weekly>.button>.track-of-the-week-info{padding:12px}#ui .track-selection-ui .sq-featured-events .sq-kodub-weekly .track-of-the-week-info>.title{font-size:22px;line-height:24px}}
+
+.sq-event-place{margin-left:8px;font-variant-numeric:tabular-nums;color:#c9dbf7}.sq-event-place.gold{color:#f5cf6b}.sq-event-place.silver{color:#d3dfeb}.sq-event-place.bronze{color:#e8ae85}.sq-kodub-reward{font-size:15px;line-height:19px;color:#c8d9f2}.sq-kodub-weekly .personal-best{display:flex!important;align-items:center;gap:8px}.sq-kodub-weekly .sq-event-place{font-size:20px}
+
+/* Keep the horizontal weekly card legible without pushing its reward below the fold. */
+#ui .track-selection-ui .sq-featured-events .track.sq-kodub-weekly>.button>.track-of-the-week-info{padding:12px 16px;gap:5px;min-width:0;box-sizing:border-box}
+#ui .track-selection-ui .sq-featured-events .sq-kodub-weekly .track-of-the-week-info>.title{font-size:24px;line-height:26px}
+#ui .track-selection-ui .sq-featured-events .sq-kodub-weekly .personal-best,#ui .track-selection-ui .sq-featured-events .sq-kodub-weekly .personal-best>div{font-size:20px!important;line-height:24px!important;white-space:nowrap}
+#ui .track-selection-ui .sq-featured-events .sq-kodub-weekly .personal-best img{width:20px;height:20px}
+#ui .track-selection-ui .sq-featured-events .sq-kodub-cycle{font-size:12px;line-height:15px}
+#ui .track-selection-ui .sq-featured-events .sq-kodub-reward{font-size:14px;line-height:17px}
+@media(max-width:650px){
+ #ui .track-selection-ui .sq-featured-events .track.sq-kodub-weekly>.button{grid-template-columns:minmax(0,1fr) minmax(160px,1fr)}
+ #ui .track-selection-ui .sq-featured-events .track.sq-kodub-weekly>.button>.track-of-the-week-info{padding:10px;gap:5px}
+ #ui .track-selection-ui .sq-featured-events .sq-kodub-weekly .track-of-the-week-info>.title{font-size:21px;line-height:23px}
+ #ui .track-selection-ui .sq-featured-events .sq-kodub-weekly .track-of-the-week-info>.date-range{white-space:normal;font-size:13px;line-height:16px}
+}
+
+/* Final native event presentation. Keep all four cards visible without a desktop rail. */
+#ui .track-selection-ui .sq-featured-events{
+ --event-card-height:288px;
+ grid-template-columns:minmax(430px,2.25fr) repeat(3,minmax(0,1fr));
+ gap:16px!important;
+ overflow:visible;
+ padding-bottom:22px;
+}
+#ui .track-selection-ui .sq-featured-events .sq-event-card,
+#ui .track-selection-ui .sq-featured-events>.track>.button{
+ height:var(--event-card-height)!important;
+ min-height:var(--event-card-height)!important;
+ background:var(--button-color,#142252)!important;
+ box-shadow:none!important;
+}
+#ui .track-selection-ui .sq-featured-events .sq-event-card:hover,
+#ui .track-selection-ui .sq-featured-events>.track>.button:hover{
+ background:var(--button-hover-color,#203465)!important;
+}
+#ui .track-selection-ui .sq-featured-events .track.sq-kodub-weekly>.button{
+ grid-template-columns:minmax(0,1.45fr) minmax(190px,1fr);
+ padding:0!important;
+}
+#ui .track-selection-ui .sq-featured-events .track.sq-kodub-weekly>.button>img:not(.environment){
+ align-self:stretch;
+ width:100%!important;
+ height:var(--event-card-height)!important;
+ max-height:none!important;
+ padding:0!important;
+ object-fit:cover!important;
+ object-position:center;
+ background:transparent;
+}
+#ui .track-selection-ui .sq-featured-events .track.sq-kodub-weekly>.button>.track-of-the-week-info{
+ align-self:stretch;
+ justify-content:center;
+ padding:18px;
+ background:transparent;
+ text-align:left;
+}
+#ui .track-selection-ui .sq-featured-events>.sq-permanent-track>.button,
+#ui .track-selection-ui .sq-featured-events .sq-event-card{
+ grid-template-rows:18px 30px minmax(82px,1fr) 30px 38px;
+ padding:14px!important;
+ background:var(--button-color,#142252)!important;
+}
+#ui .track-selection-ui .sq-featured-events>.sq-permanent-track>.button{
+ background:#183248!important;
+ box-shadow:inset 0 0 0 1px #608b92!important;
+}
+#ui .track-selection-ui .sq-featured-events>.sq-permanent-track>.button:hover{
+ background:#234456!important;
+}
+#ui .track-selection-ui .sq-featured-events .sq-permanent-track .record,
+#ui .track-selection-ui .sq-featured-events .sq-event-card .sq-event-record{
+ background:transparent;
+ border-top:1px solid #6079a5;
+ border-bottom:1px solid #30466f;
+}
+#ui .track-selection-ui .sq-featured-events .sq-permanent-track .record{
+ border-color:#70989c;
+}
+#ui .track-selection-ui .sq-featured-events .sq-event-card small:first-child,
+#ui .track-selection-ui .sq-featured-events .sq-event-card strong,
+#ui .track-selection-ui .sq-featured-events .sq-event-card>span:last-child>span,
+#ui .track-selection-ui .sq-featured-events .sq-permanent-track .track-title{
+ background:transparent!important;
+}
+#ui .track-selection-ui .sq-featured-events .sq-event-card .sq-event-thumb,
+#ui .track-selection-ui .sq-featured-events .sq-permanent-track>.button>img.thumbnail{
+ max-width:205px!important;
+ max-height:128px!important;
+ padding:2px!important;
+}
+
+/* Desktop version tabs use the full native row and never create a scrollbar. */
+@media(min-width:651px){
+ #ui .track-selection-ui .community-track-versions{
+  flex-basis:96px!important;
+  height:96px!important;
+  min-height:96px!important;
+  max-height:96px!important;
+  overflow:hidden!important;
+  scrollbar-width:none;
+ }
+ #ui .track-selection-ui .community-track-versions>.button{
+  flex:1 1 0!important;
+  min-width:0!important;
+  height:96px!important;
+  min-height:96px!important;
+  padding:12px!important;
+  font-size:36px!important;
+ }
+}
+
+@media(max-width:1080px){
+ #ui .track-selection-ui .sq-featured-events{
+  grid-template-columns:repeat(3,minmax(0,1fr));
+ }
+ #ui .track-selection-ui .sq-featured-events>.sq-kodub-weekly,
+ #ui .track-selection-ui .sq-featured-events>.sq-kodub-unavailable{
+  grid-column:1/-1;
+ }
+ #ui .track-selection-ui .sq-featured-events>.sq-permanent-track{grid-column:3;grid-row:3}
+ #ui .track-selection-ui .sq-featured-events .sq-event-card[data-event-kind="weekly"]{grid-column:1;grid-row:3}
+ #ui .track-selection-ui .sq-featured-events .sq-event-card[data-event-kind="daily"]{grid-column:2;grid-row:3}
+}
+
+@media(max-width:650px){
+ #ui .track-selection-ui .sq-featured-events{
+  --event-card-height:240px;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px!important;
+  padding-bottom:16px;
+ }
+ #ui .track-selection-ui .sq-featured-events>.sq-kodub-weekly,
+ #ui .track-selection-ui .sq-featured-events>.sq-kodub-unavailable{
+  grid-column:1/-1;
+ }
+ #ui .track-selection-ui .sq-featured-events>.sq-permanent-track{grid-column:1;grid-row:4}
+ #ui .track-selection-ui .sq-featured-events .sq-event-card[data-event-kind="weekly"],
+ #ui .track-selection-ui .sq-featured-events .sq-event-card[data-event-kind="daily"]{grid-row:3}
+ #ui .track-selection-ui .sq-featured-events .sq-event-card[data-event-kind="weekly"]{grid-column:1}
+ #ui .track-selection-ui .sq-featured-events .sq-event-card[data-event-kind="daily"]{grid-column:2}
+ #ui .track-selection-ui .sq-featured-events .track.sq-kodub-weekly>.button{
+  grid-template-columns:minmax(0,1.35fr) minmax(142px,1fr);
+ }
+ #ui .track-selection-ui .sq-featured-events .track.sq-kodub-weekly>.button>.track-of-the-week-info{
+  padding:12px;
+ }
+ #ui .track-selection-ui .sq-featured-events>.sq-permanent-track>.button,
+ #ui .track-selection-ui .sq-featured-events .sq-event-card{
+  aspect-ratio:1/1.16;
+  height:auto!important;
+  min-height:270px!important;
+  grid-template-rows:16px 42px minmax(72px,1fr) 27px 65px;
+  gap:3px!important;
+  padding:8px!important;
+ }
+ #ui .track-selection-ui .sq-featured-events .sq-event-card strong,
+ #ui .track-selection-ui .sq-featured-events .sq-permanent-track .track-title p{
+  font-size:17px!important;
+  line-height:20px!important;
+ }
+ #ui .track-selection-ui .sq-featured-events .sq-event-card .sq-event-thumb,
+ #ui .track-selection-ui .sq-featured-events .sq-permanent-track>.button>img.thumbnail{
+  max-height:94px!important;
+ }
+ #ui .track-selection-ui .sq-featured-events .sq-event-card .sq-event-record,
+ #ui .track-selection-ui .sq-featured-events .sq-permanent-track .record{
+  font-size:16px!important;
+ }
+ #ui .track-selection-ui .community-track-versions{
+  display:grid!important;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  flex-basis:auto!important;
+  height:auto!important;
+  min-height:116px!important;
+  max-height:none!important;
+  overflow:visible!important;
+ }
+ #ui .track-selection-ui .community-track-versions>.button{
+  width:100%!important;
+  min-width:0!important;
+  height:58px!important;
+  min-height:58px!important;
+  padding:8px 4px!important;
+  font-size:22px!important;
+ }
+}
+
+/* Archive view: compact overview with expandable final standings. */
+.sq-archive-view{display:flex;flex-direction:column;gap:16px;min-width:0}
+.sq-archive-toolbar{display:flex;align-items:end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.sq-archive-toolbar h3,.sq-archive-toolbar p{margin:0}
+.sq-archive-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0}
+.sq-archive-stat{min-width:0;padding:12px;background:#17264e;border-top:2px solid #6485b5}
+.sq-archive-stat dt{font-size:calc(14px * var(--sq-ui-scale,1));color:#b9c8e4}
+.sq-archive-stat dd{margin:4px 0 0;font-size:calc(25px * var(--sq-ui-scale,1));font-variant-numeric:tabular-nums}
+.sq-archive-events{display:flex;flex-direction:column;gap:10px}
+.sq-archive-event{background:#17264e;border-left:4px solid #6485b5}
+.sq-archive-event[open]{border-left-color:#9bdff2}
+.sq-archive-event-summary{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px;cursor:pointer;list-style:none}
+.sq-archive-event-summary::-webkit-details-marker{display:none}
+.sq-archive-event-summary:focus-visible{outline:3px solid #fff;outline-offset:-3px}
+.sq-archive-thumb{display:flex;align-items:center;justify-content:center;width:72px;height:72px;overflow:hidden;background:#101d40}
+.sq-archive-thumb>*{max-width:100%;max-height:100%}
+.sq-archive-title{display:flex;flex-direction:column;gap:4px;min-width:0}
+.sq-archive-title strong{font-size:calc(21px * var(--sq-ui-scale,1));overflow-wrap:anywhere}
+.sq-archive-title small{color:#b9c8e4}
+.sq-archive-count{min-width:92px;text-align:right;font-variant-numeric:tabular-nums;color:#bdeeff}
+.sq-archive-board{padding:0 12px 12px}
+.sq-archive-board .sq-event-results li{background:#203363}
+.sq-archive-empty,.sq-archive-error,.sq-archive-loading{margin:0;padding:16px;background:#203363}
+.sq-archive-error{color:#ffc3b6}
+@media(max-width:650px){
+ .sq-archive-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .sq-archive-event-summary{grid-template-columns:52px minmax(0,1fr);gap:10px;padding:10px}
+ .sq-archive-thumb{width:52px;height:52px}
+ .sq-archive-count{grid-column:2;text-align:left;min-width:0}
+ .sq-archive-board{padding:0 8px 8px}
+}
+
+@media(max-width:650px){
+ #ui .track-selection-ui>.image-button-container:not(.community-track-versions){display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px!important;height:72px!important;min-height:72px!important}
+ #ui .track-selection-ui>.image-button-container:not(.community-track-versions)>.button{min-width:0!important;width:100%!important;padding:8px 4px!important;font-size:18px!important;line-height:22px!important;white-space:normal!important;word-break:normal!important;margin:0!important}
+ #ui .track-selection-ui .sq-featured-events .sq-event-card>span:last-child>span{font-size:13px!important;line-height:16px!important}
+ #ui .track-selection-ui .sq-featured-events .sq-event-card small:last-child{font-size:11px!important;line-height:14px!important;max-height:28px;overflow:hidden}
+}
+
+/* Full-bleed version navigation; content keeps its own native gutters. */
+#ui .track-selection-ui .tracks-container>.wrapper:has(>.community-track-versions){padding-left:0!important;padding-right:0!important;--sq-track-gutter:60px}
+#ui .track-selection-ui .tracks-container>.wrapper>.community-track-versions{width:100%!important;margin-left:0!important;margin-right:0!important}
+#ui .track-selection-ui .tracks-container>.wrapper:has(>.community-track-versions)>.sq-featured-events{width:calc(100% - 2 * var(--sq-track-gutter))!important;margin-left:var(--sq-track-gutter)!important;margin-right:var(--sq-track-gutter)!important}
+#ui .track-selection-ui .tracks-container>.wrapper:has(>.community-track-versions)>.community-track-group{padding-left:var(--sq-track-gutter);padding-right:var(--sq-track-gutter);box-sizing:border-box}
+@media(max-width:650px){#ui .track-selection-ui .tracks-container>.wrapper:has(>.community-track-versions){--sq-track-gutter:16px}}
+
+/* Supporting events use the same artwork-left, details-right reading order. */
+@media(min-width:1081px){
+ #ui .track-selection-ui .sq-featured-events>.sq-permanent-track>.button,
+ #ui .track-selection-ui .sq-featured-events .sq-event-card{grid-template-columns:minmax(0,42fr) minmax(0,58fr);grid-template-rows:24px 64px 38px minmax(0,1fr);gap:8px!important;padding:14px 10px!important;text-align:left}
+ #ui .track-selection-ui .sq-featured-events .sq-permanent-track>.button:before,
+ #ui .track-selection-ui .sq-featured-events .sq-event-card small:first-child{grid-column:2;grid-row:1;text-align:left;font-size:12px!important;letter-spacing:0}
+ #ui .track-selection-ui .sq-featured-events .sq-permanent-track .track-title,
+ #ui .track-selection-ui .sq-featured-events .sq-event-card strong{grid-column:2;grid-row:2;text-align:left;font-size:18px!important;line-height:22px!important}
+ #ui .track-selection-ui .sq-featured-events .sq-permanent-track .track-title p{width:auto!important;padding:0!important;white-space:normal!important;font-size:18px!important;line-height:22px!important}
+ #ui .track-selection-ui .sq-featured-events .sq-permanent-track>.button>img.thumbnail,
+ #ui .track-selection-ui .sq-featured-events .sq-event-card .sq-event-thumb{grid-column:1;grid-row:1/-1;align-self:center;height:160px!important;max-height:160px!important;padding:0!important;width:100%!important;max-width:100%!important}
+ #ui .track-selection-ui .sq-featured-events .sq-permanent-track .record,
+ #ui .track-selection-ui .sq-featured-events .sq-event-card .sq-event-record{grid-column:2;grid-row:3;font-size:16px!important;text-align:left;white-space:normal;height:auto!important}
+ #ui .track-selection-ui .sq-featured-events .sq-permanent-note,
+ #ui .track-selection-ui .sq-featured-events .sq-event-card>span:last-child{grid-column:2;grid-row:4;text-align:left}
+ #ui .track-selection-ui .sq-featured-events .sq-event-card>span:last-child>span{grid-column:2;grid-row:4;font-size:14px!important;line-height:18px!important;text-align:left}
+ #ui .track-selection-ui .sq-featured-events .sq-event-card small:last-child{grid-column:2;grid-row:4;font-size:12px!important;text-align:left}
+}
+@media(min-width:1081px){
+ #ui .track-selection-ui .sq-featured-events>.sq-permanent-track>.button,
+ #ui .track-selection-ui .sq-featured-events .sq-event-card{grid-template-rows:24px 64px 38px 42px minmax(0,1fr)}
+ #ui .track-selection-ui .sq-featured-events .sq-permanent-track .track-title p{text-align:left!important}
+ #ui .track-selection-ui .sq-featured-events .sq-event-card small:last-child{grid-row:5;align-self:start}
+ #ui .track-selection-ui .sq-featured-events .sq-permanent-note{grid-row:4/6;align-self:start;text-align:left!important}
+}
+/* Preserve the complete weekly artwork instead of cropping its title. */
+#ui .track-selection-ui .sq-featured-events .track.sq-kodub-weekly>.button>img:not(.environment){object-fit:contain!important;background:var(--button-color,#142252)}
+#ui .track-selection-ui .sq-featured-events .sq-permanent-track .track-title,
+#ui .track-selection-ui .sq-featured-events .sq-event-card strong{align-self:start}
+#ui .track-selection-ui .sq-featured-events .sq-permanent-track .track-title p{margin:0!important}
+
+/* Stable final event rail. It is hidden only for the frame in which native nodes move. */
+.sq-events-layout-pending{visibility:hidden!important}
+#ui .track-selection-ui .tracks-container>.wrapper:has(>.community-track-versions)>.sq-featured-events{width:calc(100% - 120px)!important;margin:0 60px 22px!important;padding:0 0 22px!important}
+#ui .track-selection-ui .tracks-container>.wrapper:has(>.community-track-versions)>.community-track-group{padding-left:0!important;padding-right:0!important}
+#ui .track-selection-ui .sq-featured-events{--event-card-height:300px;grid-template-columns:minmax(520px,2fr) repeat(3,minmax(180px,1fr))!important;gap:16px!important;overflow:visible!important}
+#ui .track-selection-ui .sq-featured-events .track.sq-kodub-weekly>.button{grid-template-columns:minmax(0,1.55fr) minmax(210px,1fr)!important;height:var(--event-card-height)!important;padding:0!important}
+#ui .track-selection-ui .sq-featured-events .track.sq-kodub-weekly>.button>img:not(.environment){width:100%!important;height:var(--event-card-height)!important;max-height:none!important;object-fit:cover!important;object-position:center!important;background:#101d40!important}
+#ui .track-selection-ui .sq-featured-events .track.sq-kodub-weekly>.button>.track-of-the-week-info{padding:20px!important;justify-content:center!important}
+#ui .track-selection-ui .sq-featured-events>.sq-permanent-track>.button,
+#ui .track-selection-ui .sq-featured-events .sq-event-card{height:var(--event-card-height)!important;min-height:var(--event-card-height)!important;grid-template-columns:1fr!important;grid-template-rows:18px 32px minmax(105px,1fr) 32px 44px!important;padding:14px!important;text-align:center!important}
+#ui .track-selection-ui .sq-featured-events .sq-permanent-track>.button:before,
+#ui .track-selection-ui .sq-featured-events .sq-event-card small:first-child,
+#ui .track-selection-ui .sq-featured-events .sq-permanent-track .track-title,
+#ui .track-selection-ui .sq-featured-events .sq-event-card strong,
+#ui .track-selection-ui .sq-featured-events .sq-permanent-track>.button>img.thumbnail,
+#ui .track-selection-ui .sq-featured-events .sq-event-card .sq-event-thumb,
+#ui .track-selection-ui .sq-featured-events .sq-permanent-track .record,
+#ui .track-selection-ui .sq-featured-events .sq-event-card .sq-event-record,
+#ui .track-selection-ui .sq-featured-events .sq-permanent-note,
+#ui .track-selection-ui .sq-featured-events .sq-event-card>span:last-child{grid-column:1!important;text-align:center!important}
+#ui .track-selection-ui .sq-featured-events .sq-permanent-track>.button>img.thumbnail,
+#ui .track-selection-ui .sq-featured-events .sq-event-card .sq-event-thumb{grid-row:3!important;width:100%!important;height:100%!important;max-width:220px!important;max-height:138px!important}
+#ui .track-selection-ui .sq-featured-events>.sq-permanent-track{grid-column:2!important;grid-row:2!important}
+#ui .track-selection-ui .sq-featured-events .sq-event-card[data-event-kind="weekly"]{grid-column:3!important;grid-row:2!important}
+#ui .track-selection-ui .sq-featured-events .sq-event-card[data-event-kind="daily"]{grid-column:4!important;grid-row:2!important}
+#ui .track-selection-ui .community-track-versions{width:100%!important;height:124px!important;min-height:124px!important;max-height:124px!important;margin:18px 0!important;overflow:hidden!important}
+#ui .track-selection-ui .community-track-versions>.button{height:124px!important;min-height:124px!important;min-width:0!important;font-size:44px!important;padding:16px!important}
+@media(max-width:1200px){
+ #ui .track-selection-ui .sq-featured-events{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ #ui .track-selection-ui .sq-featured-events>.sq-kodub-weekly,#ui .track-selection-ui .sq-featured-events>.sq-kodub-unavailable{grid-column:1/-1!important}
+ #ui .track-selection-ui .sq-featured-events>.sq-permanent-track{grid-column:1!important;grid-row:3!important}
+ #ui .track-selection-ui .sq-featured-events .sq-event-card[data-event-kind="weekly"]{grid-column:2!important;grid-row:3!important}
+ #ui .track-selection-ui .sq-featured-events .sq-event-card[data-event-kind="daily"]{grid-column:3!important;grid-row:3!important}
+}
+@media(max-width:700px){
+ #ui .track-selection-ui .tracks-container>.wrapper:has(>.community-track-versions)>.sq-featured-events{width:calc(100% - 32px)!important;margin-left:16px!important;margin-right:16px!important}
+ #ui .track-selection-ui .sq-featured-events{grid-template-columns:repeat(2,minmax(0,1fr))!important;--event-card-height:260px}
+ #ui .track-selection-ui .sq-featured-events .track.sq-kodub-weekly>.button{grid-template-columns:minmax(0,1.35fr) minmax(150px,1fr)!important}
+ #ui .track-selection-ui .sq-featured-events>.sq-permanent-track{grid-column:1!important;grid-row:3!important}
+ #ui .track-selection-ui .sq-featured-events .sq-event-card[data-event-kind="weekly"]{grid-column:2!important;grid-row:3!important}
+ #ui .track-selection-ui .sq-featured-events .sq-event-card[data-event-kind="daily"]{grid-column:1!important;grid-row:4!important}
+ #ui .track-selection-ui .community-track-versions{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;height:160px!important;min-height:160px!important;max-height:160px!important}
+ #ui .track-selection-ui .community-track-versions>.button{width:100%!important;height:80px!important;min-height:80px!important;font-size:25px!important;padding:8px!important}
+}
+
+/* Keep support cards immune to the older artwork-left desktop layout above. */
+#ui .track-selection-ui .sq-featured-events>.sq-permanent-track>.button,
+#ui .track-selection-ui .sq-featured-events>.sq-event-track-buttons>.sq-event-card{
+ grid-template-columns:minmax(0,1fr)!important;
+ grid-template-rows:18px 32px minmax(105px,1fr) 32px 44px!important;
+ justify-items:stretch!important;
+}
+#ui .track-selection-ui .sq-featured-events>.sq-event-track-buttons>.sq-event-card{
+ grid-template-rows:18px 32px minmax(105px,1fr) 32px 22px 22px!important;
+}
+#ui .track-selection-ui .sq-featured-events>.sq-permanent-track>.button>img.thumbnail,
+#ui .track-selection-ui .sq-featured-events>.sq-event-track-buttons>.sq-event-card>.sq-event-thumb{
+ grid-column:1!important;
+ grid-row:3!important;
+ justify-self:center!important;
+}
+#ui .track-selection-ui .sq-featured-events>.sq-permanent-track>.button>.record,
+#ui .track-selection-ui .sq-featured-events>.sq-event-track-buttons>.sq-event-card>.sq-event-record{
+ grid-column:1!important;
+ grid-row:4!important;
+ width:100%!important;
+ align-self:center!important;
+}
+#ui .track-selection-ui .sq-featured-events>.sq-permanent-track>.button>.sq-permanent-note,
+#ui .track-selection-ui .sq-featured-events>.sq-event-track-buttons>.sq-event-card>span:last-child{
+ grid-column:1!important;
+ grid-row:5!important;
+ align-self:start!important;
+}
+#ui .track-selection-ui .sq-featured-events>.sq-event-track-buttons>.sq-event-card>span:last-child>span{
+ grid-column:1!important;
+ grid-row:5!important;
+ align-self:center!important;
+ text-align:center!important;
+}
+#ui .track-selection-ui .sq-featured-events>.sq-event-track-buttons>.sq-event-card>span:last-child>small:last-child{
+ grid-column:1!important;
+ grid-row:6!important;
+ align-self:center!important;
+ text-align:center!important;
+}

@@ -466,6 +466,7 @@
   </footer>
 
   <!-- Lunamix Core Engine -->
+  <script src="./assets/js/lunamix-github-bridge.js"></script>
   <script src="./assets/js/lunamix-core.js"></script>
 
   <script>
@@ -474,11 +475,19 @@
     // =======================================================================
     const LOCAL_GAMES_DICT = {
       'geometry-dash': {
-        name: 'Geometry Dash',
+        name: 'Geometry Dash (WASM)',
         category: 'Geometry Dash',
-        url: 'https://skiingbeast2025.github.io/geometry-dash-wasm-proxy/',
-        altUrls: [],
-        openInNewTab: true,
+        url: './geometry-dash-wasm-main/index.html',
+        altUrls: ['./geometry-dash-web-full-main/index.html'],
+        openInNewTab: false,
+        isLocal: true
+      },
+      'geometry-dash-web-full': {
+        name: 'Geometry Dash (Web Full)',
+        category: 'Geometry Dash',
+        url: './geometry-dash-web-full-main/index.html',
+        altUrls: ['./geometry-dash-wasm-main/index.html'],
+        openInNewTab: false,
         isLocal: true
       },
       'web-dashers': {
@@ -523,6 +532,23 @@
         openInNewTab: false,
         isLocal: true
       },
+      'geodash-online': {
+        name: 'GeoDash Online Hub',
+        category: 'Geometry Dash',
+        url: './GeoDash/index.html',
+        altUrls: ['./games/g/geodash/index.html'],
+        aspectRatio: '16:9',
+        openInNewTab: false,
+        isLocal: true
+      },
+      'sand-game-js': {
+        name: 'Sand Game JS (Hartrik Engine)',
+        category: 'Sand',
+        url: './sand-game-js/index.html',
+        altUrls: [],
+        openInNewTab: false,
+        isLocal: true
+      },
       'slope': {
         name: 'Slope 3D',
         category: 'Platformer',
@@ -534,16 +560,16 @@
       'ovo': {
         name: 'OvO (Modloader)',
         category: 'Platformer',
-        url: 'https://arjun99ab.github.io/ovo/',
-        altUrls: ['https://arjun99ab.github.io/ovo/1.4.4/index.html'],
-        openInNewTab: true,
+        url: './ovo/index.html',
+        altUrls: ['./ovo/1.4.4/index.html'],
+        openInNewTab: false,
         isLocal: true
       },
       'subway-surfers': {
-        name: 'Subway Surfers San Francisco',
+        name: 'Subway Surfers Multiverse',
         category: 'Platformer',
-        url: 'https://iloveshorty.github.io/html/subwaysurferssanfrancisco/game/index.html',
-        altUrls: ['https://iloveshorty.github.io/html/subwaysurferssanfrancisco/index.html'],
+        url: './Subway-Surfers/index.html',
+        altUrls: [],
         openInNewTab: false,
         isLocal: true
       },
@@ -556,17 +582,17 @@
         isLocal: true
       },
       'polytrack': {
-        name: 'PolyTrack Ranked',
+        name: 'PolyTrack 0.6.3 Ranked',
         category: 'Driving',
-        url: 'https://iloveshorty.github.io/strongdog2/html/polytrack/game/index.html',
-        altUrls: ['https://iloveshorty.github.io/strongdog2/html/polytrack/index.html'],
+        url: './PolyTrack-0.6.3-Ranked/index.html',
+        altUrls: [],
         openInNewTab: false,
         isLocal: true
       },
       'eaglercraft-hbwmc': {
         name: 'HBWMC Eaglercraft Client (Official)',
         category: 'Minecraft',
-        url: 'https://skiingbeast2025.github.io/lunamix-eaglercraft/downloads/hbwmc.html',
+        url: 'https://raw.githubusercontent.com/skiingbeast2025/lunamix-eaglercraft/main/downloads/hbwmc.html',
         altUrls: ['./eaglercraft.html'],
         openInNewTab: false,
         isLocal: false
@@ -575,14 +601,14 @@
         name: 'Eaglercraft GX-Launcher (68-in-1)',
         category: 'Minecraft',
         url: './eaglercraft.html',
-        altUrls: ['https://skiingbeast2025.github.io/lunamix-eaglercraft/'],
+        altUrls: ['./eaglercraft-test.html'],
         openInNewTab: false,
         isLocal: true
       },
       'eaglercraft-26-3': {
         name: 'Eaglercraft 26.3 (Latest)',
         category: 'Minecraft',
-        url: 'https://skiingbeast2025.github.io/lunamix-eaglercraft/downloads/26.3.html',
+        url: 'https://raw.githubusercontent.com/skiingbeast2025/lunamix-eaglercraft/main/downloads/26.3.html',
         altUrls: ['https://minecraftbase.neocities.org/downloads/26.3'],
         openInNewTab: false,
         isLocal: false
@@ -590,7 +616,7 @@
       'eaglercraft-1-8-8': {
         name: 'Eaglercraft 1.8.8 Stable',
         category: 'Minecraft',
-        url: 'https://skiingbeast2025.github.io/lunamix-eaglercraft/downloads/1.8.8.html',
+        url: 'https://raw.githubusercontent.com/skiingbeast2025/lunamix-eaglercraft/main/downloads/1.8.8.html',
         altUrls: ['https://minecraftbase.neocities.org/downloads/1.8.8'],
         openInNewTab: false,
         isLocal: false
@@ -598,7 +624,7 @@
       'eaglercraft-1-12-2': {
         name: 'Eaglercraft 1.12.2',
         category: 'Minecraft',
-        url: 'https://skiingbeast2025.github.io/lunamix-eaglercraft/downloads/1.12.2.html',
+        url: 'https://raw.githubusercontent.com/skiingbeast2025/lunamix-eaglercraft/main/downloads/1.12.2.html',
         altUrls: ['https://minecraftbase.neocities.org/downloads/1.12.2'],
         openInNewTab: false,
         isLocal: false
@@ -622,7 +648,7 @@
       'super-mario-world': {
         name: 'Super Mario World (SNES)',
         category: 'Emulator',
-        url: './emulator.html?core=snes&rom=https://iloveshorty.github.io/strongdog3/html/super%20mario%20world/game/Super%20Mario%20World%20(U)%20%5B!%5D.smc&title=Super+Mario+World',
+        url: './emulator.html?core=snes&rom=./assets/roms/super-mario-world.smc&title=Super+Mario+World',
         openInNewTab: false,
         isLocal: true
       },
@@ -685,8 +711,7 @@
     LOCAL_GAMES_DICT['geometry-dash-wasm'] = LOCAL_GAMES_DICT['geometry-dash'];
     LOCAL_GAMES_DICT['geometry-dash-wasm-proxy'] = LOCAL_GAMES_DICT['geometry-dash'];
     LOCAL_GAMES_DICT['gd-wasm'] = LOCAL_GAMES_DICT['geometry-dash'];
-    LOCAL_GAMES_DICT['geometry-dash-web-full'] = LOCAL_GAMES_DICT['geometry-dash'];
-    LOCAL_GAMES_DICT['gd-full'] = LOCAL_GAMES_DICT['geometry-dash'];
+    LOCAL_GAMES_DICT['gd-full'] = LOCAL_GAMES_DICT['geometry-dash-web-full'];
     LOCAL_GAMES_DICT['geodash-classic'] = LOCAL_GAMES_DICT['geometry-dash-scratch'];
     LOCAL_GAMES_DICT['gd-scratch'] = LOCAL_GAMES_DICT['geometry-dash-scratch'];
     LOCAL_GAMES_DICT['scratch-gd'] = LOCAL_GAMES_DICT['geometry-dash-scratch'];
@@ -701,9 +726,9 @@
     LOCAL_GAMES_DICT['smashkarts'] = LOCAL_GAMES_DICT['smash-karts'];
     LOCAL_GAMES_DICT['1v1'] = LOCAL_GAMES_DICT['1v1lol'];
     LOCAL_GAMES_DICT['1v1-lol'] = LOCAL_GAMES_DICT['1v1lol'];
-    LOCAL_GAMES_DICT['eaglercraft'] = LOCAL_GAMES_DICT['eaglercraft-hbwmc'];
-    LOCAL_GAMES_DICT['minecraft'] = LOCAL_GAMES_DICT['eaglercraft-hbwmc'];
-    LOCAL_GAMES_DICT['eagler'] = LOCAL_GAMES_DICT['eaglercraft-hbwmc'];
+    LOCAL_GAMES_DICT['eaglercraft'] = LOCAL_GAMES_DICT['eaglercraft-hub'];
+    LOCAL_GAMES_DICT['minecraft'] = LOCAL_GAMES_DICT['eaglercraft-hub'];
+    LOCAL_GAMES_DICT['eagler'] = LOCAL_GAMES_DICT['eaglercraft-hub'];
     LOCAL_GAMES_DICT['hbwmc'] = LOCAL_GAMES_DICT['eaglercraft-hbwmc'];
     LOCAL_GAMES_DICT['eagler-launcher'] = LOCAL_GAMES_DICT['eaglercraft-hub'];
     LOCAL_GAMES_DICT['mario64'] = LOCAL_GAMES_DICT['sm64'];
@@ -781,10 +806,16 @@
       return `./gust.html?url=${encodeURIComponent(targetUrl)}&embed=1`;
     }
 
+    let activeRawBlobUrl = null;
     function loadIframeUrl(rawUrl) {
       const iframe = document.getElementById('game-iframe');
       const loader = document.getElementById('player-loading-overlay');
       if (!iframe) return;
+
+      if (activeRawBlobUrl) {
+        URL.revokeObjectURL(activeRawBlobUrl);
+        activeRawBlobUrl = null;
+      }
 
       currentGameRawUrl = rawUrl;
       const effectiveUrl = resolveProxiedUrl(rawUrl);
@@ -797,7 +828,36 @@
         loader.classList.remove('hidden', 'opacity-0');
       }
 
-      iframe.src = effectiveUrl;
+      if (effectiveUrl.startsWith('https://raw.githubusercontent.com/') && window.LunamixGitHub) {
+        window.LunamixGitHub.loadHtmlIntoIframe(iframe, effectiveUrl, { forceRaw: true }).catch((err) => {
+          console.error('Failed to load raw.githubusercontent.com game:', err);
+          if (loader) loader.classList.add('hidden');
+        });
+      } else if (effectiveUrl.startsWith('https://raw.githubusercontent.com/')) {
+        iframe.removeAttribute('srcdoc');
+        iframe.src = 'about:blank';
+        fetch(effectiveUrl)
+          .then((r) => {
+            if (!r.ok) throw new Error('HTTP ' + r.status);
+            return r.text();
+          })
+          .then((html) => {
+            const blob = new Blob([html], { type: 'text/html' });
+            activeRawBlobUrl = URL.createObjectURL(blob);
+            iframe.src = activeRawBlobUrl;
+          })
+          .catch((err) => {
+            console.error('Failed to load raw.githubusercontent.com game:', err);
+            if (loader) loader.classList.add('hidden');
+          });
+      } else if (window.LunamixGitHub && !effectiveUrl.startsWith('./gust.html') && (effectiveUrl.startsWith('./games/') || effectiveUrl.startsWith('games/'))) {
+        window.LunamixGitHub.loadHtmlIntoIframe(iframe, effectiveUrl).catch((err) => {
+          console.error('Failed to load offloaded game:', err);
+          iframe.src = effectiveUrl;
+        });
+      } else {
+        iframe.src = effectiveUrl;
+      }
     }
 
     /**
@@ -884,37 +944,54 @@
       // 1. Check for ?game=<slug>
       if (params.has('game')) {
         const slug = params.get('game').toLowerCase();
+
+        if (LOCAL_GAMES_DICT[slug]) {
+          if (LOCAL_GAMES_DICT[slug].openInNewTab) {
+            window.location.replace(LOCAL_GAMES_DICT[slug].url);
+            return;
+          }
+          gameData = LOCAL_GAMES_DICT[slug];
+        }
+
         const firstChar = slug[0] ? slug[0].toLowerCase() : '';
         const letter = /^[a-z]$/.test(firstChar) ? firstChar : '0-9';
 
-        try {
-          // Check letter folder first, then flat legacy folder
-          let res = await fetch(`./games/${letter}/${slug}/game.json`);
-          if (!res.ok) {
-            res = await fetch(`./games/${slug}/game.json`);
-          }
-          if (res.ok) {
-            const manifest = await res.json();
-            if (manifest.openInNewTab || manifest.standaloneTab || manifest.standalone) {
-              const directUrl = manifest.entrypoint || `./games/${letter}/${slug}/index.html`;
-              window.location.replace(directUrl);
-              return;
+        if (!gameData) {
+          try {
+            // Check letter folder first, then flat legacy folder
+            let res = window.LunamixGitHub
+              ? await window.LunamixGitHub.fetchWithFallback(`./games/${letter}/${slug}/game.json`)
+              : await fetch(`./games/${letter}/${slug}/game.json`);
+            if (!res.ok) {
+              res = window.LunamixGitHub
+                ? await window.LunamixGitHub.fetchWithFallback(`./games/${slug}/game.json`)
+                : await fetch(`./games/${slug}/game.json`);
             }
-            gameData = {
-              name: manifest.name,
-              category: manifest.category || 'Game',
-              url: manifest.entrypoint || `./games/${letter}/${slug}/index.html`,
-              aspectRatio: manifest.aspectRatio || ((slug === 'geodash-classic' || slug === 'geometry-dash-scratch') ? '4:3' : '16:9'),
-              isLocal: true
-            };
+            if (res.ok) {
+              const manifest = await res.json();
+              if (manifest.openInNewTab || manifest.standaloneTab || manifest.standalone) {
+                const directUrl = manifest.entrypoint || `./games/${letter}/${slug}/index.html`;
+                window.location.replace(directUrl);
+                return;
+              }
+              gameData = {
+                name: manifest.name,
+                category: manifest.category || 'Game',
+                url: manifest.entrypoint || `./games/${letter}/${slug}/index.html`,
+                aspectRatio: manifest.aspectRatio || ((slug === 'geodash-classic' || slug === 'geometry-dash-scratch') ? '4:3' : '16:9'),
+                isLocal: true
+              };
+            }
+          } catch (e) {
+            console.warn('Could not load game.json:', letter, slug, e);
           }
-        } catch (e) {
-          console.warn('Could not load game.json:', letter, slug, e);
         }
 
         if (!gameData) {
           try {
-            const regRes = await fetch('./games/registry.json');
+            const regRes = window.LunamixGitHub
+              ? await window.LunamixGitHub.fetchWithFallback('./games/registry.json')
+              : await fetch('./games/registry.json');
             if (regRes.ok) {
               const regList = await regRes.json();
               const found = regList.find(g => (g.slug || '').toLowerCase() === slug);
@@ -934,14 +1011,6 @@
             }
           } catch (e) {}
         }
-
-        if (!gameData && LOCAL_GAMES_DICT[slug]) {
-          if (LOCAL_GAMES_DICT[slug].openInNewTab) {
-            window.location.replace(LOCAL_GAMES_DICT[slug].url);
-            return;
-          }
-          gameData = LOCAL_GAMES_DICT[slug];
-        }
       }
 
       // 2. Check for ?id=<id>
@@ -959,7 +1028,9 @@
         }
         if (!gameData) {
           try {
-            const regRes = await fetch('./games/registry.json');
+            const regRes = window.LunamixGitHub
+              ? await window.LunamixGitHub.fetchWithFallback('./games/registry.json')
+              : await fetch('./games/registry.json');
             if (regRes.ok) {
               const regList = await regRes.json();
               const found = regList.find(g => g.id === idNum);
@@ -981,7 +1052,9 @@
         }
         if (!gameData) {
           try {
-            const res = await fetch('./games-data.json');
+            const res = window.LunamixGitHub
+              ? await window.LunamixGitHub.fetchWithFallback('./games-data.json')
+              : await fetch('./games-data.json');
             if (res.ok) {
               const data = await res.json();
               const found = data.find(g => g.id === idNum);

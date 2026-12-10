@@ -1658,8 +1658,8 @@
       const panicKey = (window.LunamixPanic && window.LunamixPanic.panicKey) || localStorage.getItem('lunamix_panic_key') || '`';
       const panicUrl = (window.LunamixPanic && window.LunamixPanic.panicUrl) || localStorage.getItem('lunamix_panic_url') || 'https://www.apsva.us/parentvue-canvas/#canvas';
       const chatUrl = this.chatMode === 'login'
-        ? 'https://skiingbeast2025.github.io/cinny/#/login/vn-rtmessaging.rtcenter.org'
-        : 'https://skiingbeast2025.github.io/cinny/#/register/vn-rtmessaging.rtcenter.org';
+        ? './cinny/#/login/vn-rtmessaging.rtcenter.org'
+        : './cinny/#/register/vn-rtmessaging.rtcenter.org';
 
       let bodyHtml = '';
       if (this.step === 1) {

@@ -1,0 +1,1429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>Scramjet Proxy Link Tester</title>
+  <style>
+    :root {
+      --bg-light: #f4f6fb;
+      --bg-dark: #0b1020;
+      --surface-light: #ffffff;
+      --surface-dark: #131b31;
+      --surface-2-light: #eef2f9;
+      --surface-2-dark: #1a2440;
+      --border-light: #d5deed;
+      --border-dark: #283558;
+      --text-light: #101828;
+      --text-dark: #edf2ff;
+      --muted-light: #475467;
+      --muted-dark: #9fb0d4;
+      --accent-light: #3558e6;
+      --accent-dark: #7aa2ff;
+      --accent-text-light: #ffffff;
+      --accent-text-dark: #071026;
+      --pass-light: #067647;
+      --pass-dark: #4ade80;
+      --pass-bg-light: #ecfdf3;
+      --pass-bg-dark: #0f2c1f;
+      --warn-light: #b54708;
+      --warn-dark: #fbbf24;
+      --warn-bg-light: #fffaeb;
+      --warn-bg-dark: #2f2309;
+      --fail-light: #b42318;
+      --fail-dark: #f87171;
+      --fail-bg-light: #fef3f2;
+      --fail-bg-dark: #331316;
+      --neutral-light: #475467;
+      --neutral-dark: #94a3b8;
+      --neutral-bg-light: #f2f4f7;
+      --neutral-bg-dark: #1e293b;
+
+      --bg: var(--bg-light);
+      --surface: var(--surface-light);
+      --surface-2: var(--surface-2-light);
+      --border: var(--border-light);
+      --text: var(--text-light);
+      --muted: var(--muted-light);
+      --accent: var(--accent-light);
+      --accent-text: var(--accent-text-light);
+      --pass: var(--pass-light);
+      --pass-bg: var(--pass-bg-light);
+      --warn: var(--warn-light);
+      --warn-bg: var(--warn-bg-light);
+      --fail: var(--fail-light);
+      --fail-bg: var(--fail-bg-light);
+      --neutral: var(--neutral-light);
+      --neutral-bg: var(--neutral-bg-light);
+      --scrollbar-thumb: #6b7280;
+      --scrollbar-track: #e5e7eb;
+
+      color-scheme: light dark;
+      accent-color: var(--accent);
+      scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: var(--bg-dark);
+        --surface: var(--surface-dark);
+        --surface-2: var(--surface-2-dark);
+        --border: var(--border-dark);
+        --text: var(--text-dark);
+        --muted: var(--muted-dark);
+        --accent: var(--accent-dark);
+        --accent-text: var(--accent-text-dark);
+        --pass: var(--pass-dark);
+        --pass-bg: var(--pass-bg-dark);
+        --warn: var(--warn-dark);
+        --warn-bg: var(--warn-bg-dark);
+        --fail: var(--fail-dark);
+        --fail-bg: var(--fail-bg-dark);
+        --neutral: var(--neutral-dark);
+        --neutral-bg: var(--neutral-bg-dark);
+        --scrollbar-thumb: #64748b;
+        --scrollbar-track: #131b31;
+      }
+    }
+
+    @supports (color: light-dark(white, black)) {
+      :root {
+        --bg: light-dark(var(--bg-light), var(--bg-dark));
+        --surface: light-dark(var(--surface-light), var(--surface-dark));
+        --surface-2: light-dark(var(--surface-2-light), var(--surface-2-dark));
+        --border: light-dark(var(--border-light), var(--border-dark));
+        --text: light-dark(var(--text-light), var(--text-dark));
+        --muted: light-dark(var(--muted-light), var(--muted-dark));
+        --accent: light-dark(var(--accent-light), var(--accent-dark));
+        --accent-text: light-dark(var(--accent-text-light), var(--accent-text-dark));
+        --pass: light-dark(var(--pass-light), var(--pass-dark));
+        --pass-bg: light-dark(var(--pass-bg-light), var(--pass-bg-dark));
+        --warn: light-dark(var(--warn-light), var(--warn-dark));
+        --warn-bg: light-dark(var(--warn-bg-light), var(--warn-bg-dark));
+        --fail: light-dark(var(--fail-light), var(--fail-dark));
+        --fail-bg: light-dark(var(--fail-bg-light), var(--fail-bg-dark));
+        --neutral: light-dark(var(--neutral-light), var(--neutral-dark));
+        --neutral-bg: light-dark(var(--neutral-bg-light), var(--neutral-bg-dark));
+        --scrollbar-thumb: light-dark(#6b7280, #64748b);
+        --scrollbar-track: light-dark(#e5e7eb, #131b31);
+      }
+    }
+
+    @supports not (scrollbar-color: auto) {
+      .table-wrapper::-webkit-scrollbar {
+        width: 10px;
+        height: 10px;
+      }
+      .table-wrapper::-webkit-scrollbar-thumb {
+        background: var(--scrollbar-thumb);
+        border-radius: 999px;
+      }
+      .table-wrapper::-webkit-scrollbar-track {
+        background: var(--scrollbar-track);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .page {
+      max-inline-size: 1440px;
+      margin-inline: auto;
+      padding: clamp(1rem, 2.5vw, 1.75rem);
+      display: grid;
+      gap: 1rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1rem 1.25rem;
+    }
+
+    header.card {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+
+    h1 {
+      margin: 0 0 0.25rem;
+      font-size: clamp(1.25rem, 2vw, 1.65rem);
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+      max-inline-size: 76ch;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    button,
+    .btn {
+      font: inherit;
+      font-size: 0.875rem;
+      font-weight: 600;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 0.5rem 0.9rem;
+      min-block-size: 36px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      text-decoration: none;
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: transparent;
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    a:focus-visible,
+    .table-wrapper:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 0.75rem;
+    }
+
+    .stat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.8rem 1rem;
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .stat-value {
+      font-size: 1.45rem;
+      font-weight: 700;
+      margin-top: 0.15rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-value.pass { color: var(--pass); }
+    .stat-value.warn { color: var(--warn); }
+    .stat-value.fail { color: var(--fail); }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 0.85rem;
+      align-items: end;
+    }
+
+    .field {
+      display: grid;
+      gap: 0.3rem;
+    }
+
+    .field label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select {
+      font: inherit;
+      font-size: 0.9rem;
+      padding: 0.45rem 0.7rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      min-block-size: 36px;
+      inline-size: 100%;
+    }
+
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-top: 0.75rem;
+      align-items: center;
+    }
+
+    .presets span {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-inline-end: 0.25rem;
+    }
+
+    .chip {
+      font-size: 0.78rem;
+      padding: 0.25rem 0.6rem;
+      min-block-size: 28px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .check-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      align-items: center;
+      margin-top: 0.85rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.86rem;
+    }
+
+    .check-row label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      cursor: pointer;
+    }
+
+    .progress-wrap {
+      display: grid;
+      gap: 0.4rem;
+    }
+
+    progress {
+      inline-size: 100%;
+      block-size: 10px;
+      border-radius: 999px;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .table-card {
+      padding: 0.75rem 1rem;
+      overflow: hidden;
+    }
+
+    .table-wrapper {
+      overflow: auto;
+      max-inline-size: 100%;
+      max-block-size: min(68vh, 720px);
+      container-type: inline-size;
+    }
+
+    table {
+      width: 100%;
+      min-inline-size: 1020px;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 0.86rem;
+    }
+
+    caption {
+      text-align: left;
+      padding: 0.75rem 0.5rem;
+      font-weight: 700;
+      font-size: 0.95rem;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    thead {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 2;
+      background: var(--surface-2);
+    }
+
+    th,
+    td {
+      padding: 0.65rem 0.8rem;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    th[scope="col"] {
+      font-weight: 700;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--muted);
+      background: var(--surface-2);
+      white-space: nowrap;
+    }
+
+    th:has(> button) {
+      padding: 0;
+    }
+
+    th > button {
+      inline-size: 100%;
+      min-block-size: 38px;
+      padding: 0.55rem 0.8rem;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      text-transform: inherit;
+      letter-spacing: inherit;
+      justify-content: space-between;
+    }
+
+    th > button::after {
+      content: "↕";
+      opacity: 0.4;
+      font-size: 0.8em;
+    }
+
+    th[aria-sort="ascending"] > button::after {
+      content: "↑";
+      opacity: 1;
+      color: var(--accent);
+    }
+
+    th[aria-sort="descending"] > button::after {
+      content: "↓";
+      opacity: 1;
+      color: var(--accent);
+    }
+
+    tbody th {
+      position: sticky;
+      inset-inline-start: 0;
+      z-index: 1;
+      background: var(--surface);
+      font-weight: 600;
+      max-inline-size: 190px;
+    }
+
+    tbody tr:hover td,
+    tbody tr:hover th {
+      background: var(--surface-2);
+    }
+
+    .url-cell {
+      max-inline-size: 310px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.8rem;
+    }
+
+    .url-cell a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .url-cell a:hover {
+      text-decoration: underline;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .badge.pass { background: var(--pass-bg); color: var(--pass); }
+    .badge.warn { background: var(--warn-bg); color: var(--warn); }
+    .badge.fail { background: var(--fail-bg); color: var(--fail); }
+    .badge.neutral { background: var(--neutral-bg); color: var(--neutral); }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .detail-text {
+      font-size: 0.78rem;
+      color: var(--muted);
+      max-inline-size: 280px;
+    }
+
+    .row-actions {
+      display: flex;
+      gap: 0.35rem;
+    }
+
+    .row-actions button {
+      min-block-size: 28px;
+      padding: 0.2rem 0.55rem;
+      font-size: 0.76rem;
+    }
+
+    .sr-only-status {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    .inspector {
+      display: none;
+      gap: 0.75rem;
+    }
+
+    .inspector.open {
+      display: grid;
+    }
+
+    .inspector-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .inspector iframe {
+      inline-size: 100%;
+      block-size: 380px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #ffffff;
+    }
+
+    @container (width < 680px) {
+      table {
+        min-inline-size: 0;
+      }
+
+      table, thead, tbody, tr, th, td {
+        display: block;
+      }
+
+      thead {
+        display: none;
+      }
+
+      tr {
+        margin: 0.75rem;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        overflow: hidden;
+      }
+
+      tbody th {
+        position: static;
+        max-inline-size: none;
+        background: var(--surface-2);
+      }
+
+      td {
+        display: flex;
+        justify-content: space-between;
+        gap: 0.75rem;
+      }
+
+      td::before {
+        content: attr(data-label) ": ";
+        font-weight: 600;
+        color: var(--muted);
+        flex-shrink: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="card">
+      <div style="display:flex; align-items:center; gap:0.85rem;">
+        <img src="./assets/logos/evil-milo.svg" alt="Evil Milo" width="52" height="52" style="border-radius:999px; border:2px solid #ef4444; background:#1a0912; padding:3px; flex-shrink:0;">
+        <div>
+          <h1>Scramjet Proxy Link Tester</h1>
+          <p class="subtitle">
+            Loads all proxies and mirror URLs from <code>scramjet-proxies.json</code> (sorted longest link first) and probes whether a specific resource on each site loads in your browser without redirecting to <code>localhost:6543</code>.
+          </p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <label class="btn" for="jsonFileInput">Load JSON</label>
+        <input id="jsonFileInput" type="file" accept=".json,application/json" hidden>
+        <button type="button" id="exportBtn" disabled>Export Results</button>
+        <button type="button" id="stopBtn" disabled>Stop</button>
+        <button type="button" id="runAllBtn" class="primary">Test All Links</button>
+      </div>
+    </header>
+
+    <section class="stats-grid" aria-label="Test summary">
+      <div class="stat">
+        <div class="stat-label">Total Links</div>
+        <div class="stat-value" id="statTotal">0</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Loaded (No Redirect)</div>
+        <div class="stat-value pass" id="statPass">0</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Redirected / 6543</div>
+        <div class="stat-value warn" id="statRedirect">0</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Blocked / Offline</div>
+        <div class="stat-value fail" id="statFail">0</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Repo Only</div>
+        <div class="stat-value" id="statRepoOnly">0</div>
+      </div>
+    </section>
+
+    <section class="card" aria-label="Test configuration and filters">
+      <div class="controls-grid">
+        <div class="field">
+          <label for="targetPath">Specific resource path to load on each site</label>
+          <input id="targetPath" type="text" value="/favicon.ico" placeholder="/favicon.ico or /scram/scramjet.all.js">
+        </div>
+        <div class="field">
+          <label for="searchInput">Search name, URL, or repo</label>
+          <input id="searchInput" type="text" placeholder="Filter rows...">
+        </div>
+        <div class="field">
+          <label for="statusFilter">Filter by test result</label>
+          <select id="statusFilter">
+            <option value="all">All statuses</option>
+            <option value="pass">Loaded / Reachable (No Redirect)</option>
+            <option value="redirect">Redirected / Possible localhost:6543</option>
+            <option value="fail">Blocked / Unreachable</option>
+            <option value="repo_only">Repo Only (No URL)</option>
+            <option value="pending">Not Tested Yet</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="scramjetFilter">Proxy list scope</label>
+          <select id="scramjetFilter">
+            <option value="all">All proxies (Scramjet + Archive)</option>
+            <option value="scramjet">Confirmed Scramjet only</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="concurrencyInput">Concurrency</label>
+          <input id="concurrencyInput" type="number" min="1" max="20" value="8">
+        </div>
+        <div class="field">
+          <label for="timeoutInput">Timeout (ms)</label>
+          <input id="timeoutInput" type="number" min="1000" max="30000" step="500" value="7000">
+        </div>
+      </div>
+
+      <div class="presets">
+        <span>Quick target presets:</span>
+        <button type="button" class="chip" data-preset="/favicon.ico">/favicon.ico (Image + Redirect)</button>
+        <button type="button" class="chip" data-preset="/">/ (Root Document)</button>
+        <button type="button" class="chip" data-preset="/scram/scramjet.all.js">/scram/scramjet.all.js</button>
+        <button type="button" class="chip" data-preset="/robots.txt">/robots.txt</button>
+      </div>
+
+      <div class="check-row">
+        <label>
+          <input type="checkbox" id="includeMirrors" checked>
+          Include all alternate/mirror URLs from the proxy list
+        </label>
+        <label>
+          <input type="checkbox" id="requireAssetDecode">
+          Require image decode (uncheck so sites without <code>/favicon.ico</code> still pass if reachable with no redirect)
+        </label>
+        <label>
+          <input type="checkbox" id="useFollowProbe" checked>
+          Check redirect target reachability when a 3xx redirect is detected
+        </label>
+      </div>
+    </section>
+
+    <section class="card progress-wrap" aria-label="Progress">
+      <progress id="progressBar" value="0" max="100"></progress>
+      <div class="progress-meta">
+        <span id="progressText">Loading scramjet-proxies.json...</span>
+        <span id="progressElapsed" class="mono">0 / 0</span>
+      </div>
+    </section>
+
+    <section class="card inspector" id="inspectorPanel" aria-label="Sandboxed frame preview">
+      <div class="inspector-head">
+        <div>
+          <strong id="inspectorTitle">Frame Preview</strong>
+          <div class="detail-text mono" id="inspectorUrl"></div>
+        </div>
+        <div class="header-actions">
+          <a id="inspectorOpenLink" class="btn" href="#" target="_blank" rel="noopener noreferrer">Open in New Tab</a>
+          <button type="button" id="closeInspectorBtn">Close</button>
+        </div>
+      </div>
+      <iframe id="inspectorFrame" sandbox="allow-scripts allow-forms" referrerpolicy="no-referrer" title="Sandboxed site preview"></iframe>
+    </section>
+
+    <section class="card table-card">
+      <div id="tableStatus" class="sr-only-status" role="status" aria-live="polite"></div>
+      <div tabindex="0" role="region" aria-labelledby="proxy-table-caption" class="table-wrapper">
+        <table id="proxyTable">
+          <caption id="proxy-table-caption">Scramjet Proxy Link Test Results</caption>
+          <thead>
+            <tr>
+              <th scope="col" data-type="text">
+                <button type="button" commandfor="proxyTable" command="--sort" aria-description="Sortable">Name</button>
+              </th>
+              <th scope="col" data-type="number" aria-sort="descending">
+                <button type="button" commandfor="proxyTable" command="--sort" aria-description="Sortable">Len</button>
+              </th>
+              <th scope="col" data-type="text">
+                <button type="button" commandfor="proxyTable" command="--sort" aria-description="Sortable">URL</button>
+              </th>
+              <th scope="col" data-type="text">
+                <button type="button" commandfor="proxyTable" command="--sort" aria-description="Sortable">Test Result</button>
+              </th>
+              <th scope="col" data-type="text">
+                <button type="button" commandfor="proxyTable" command="--sort" aria-description="Sortable">localhost:6543 / Redirect</button>
+              </th>
+              <th scope="col" data-type="number">
+                <button type="button" commandfor="proxyTable" command="--sort" aria-description="Sortable">Latency</button>
+              </th>
+              <th scope="col" data-type="text">
+                <button type="button" commandfor="proxyTable" command="--sort" aria-description="Sortable">Type</button>
+              </th>
+              <th scope="col">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="proxyTbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const state = {
+        rawProxies: [],
+        rows: [],
+        results: new Map(),
+        running: false,
+        abortController: null,
+        rowsByIndex: new Map()
+      };
+
+      const el = {
+        tbody: document.getElementById('proxyTbody'),
+        table: document.getElementById('proxyTable'),
+        tableStatus: document.getElementById('tableStatus'),
+        targetPath: document.getElementById('targetPath'),
+        searchInput: document.getElementById('searchInput'),
+        statusFilter: document.getElementById('statusFilter'),
+        scramjetFilter: document.getElementById('scramjetFilter'),
+        concurrencyInput: document.getElementById('concurrencyInput'),
+        timeoutInput: document.getElementById('timeoutInput'),
+        includeMirrors: document.getElementById('includeMirrors'),
+        requireAssetDecode: document.getElementById('requireAssetDecode'),
+        useFollowProbe: document.getElementById('useFollowProbe'),
+        runAllBtn: document.getElementById('runAllBtn'),
+        stopBtn: document.getElementById('stopBtn'),
+        exportBtn: document.getElementById('exportBtn'),
+        jsonFileInput: document.getElementById('jsonFileInput'),
+        progressBar: document.getElementById('progressBar'),
+        progressText: document.getElementById('progressText'),
+        progressElapsed: document.getElementById('progressElapsed'),
+        statTotal: document.getElementById('statTotal'),
+        statPass: document.getElementById('statPass'),
+        statRedirect: document.getElementById('statRedirect'),
+        statFail: document.getElementById('statFail'),
+        statRepoOnly: document.getElementById('statRepoOnly'),
+        inspectorPanel: document.getElementById('inspectorPanel'),
+        inspectorTitle: document.getElementById('inspectorTitle'),
+        inspectorUrl: document.getElementById('inspectorUrl'),
+        inspectorOpenLink: document.getElementById('inspectorOpenLink'),
+        inspectorFrame: document.getElementById('inspectorFrame'),
+        closeInspectorBtn: document.getElementById('closeInspectorBtn')
+      };
+
+      const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
+      const IMAGE_EXT_RE = /\.(ico|png|jpe?g|webp|svg|gif)(\?.*)?$/i;
+
+      function normalizeTargetUrl(baseUrl, pathInput) {
+        const cleanPath = (pathInput || '/').trim();
+        const normalizedPath = cleanPath.startsWith('/') ? cleanPath : '/' + cleanPath;
+        const parsed = new URL(baseUrl);
+        if (normalizedPath === '/') {
+          return parsed.href;
+        }
+        return parsed.origin + normalizedPath;
+      }
+
+      function probeImage(url, timeoutMs, signal) {
+        return new Promise((resolve) => {
+          const img = new Image();
+          let settled = false;
+          const started = performance.now();
+          const timer = setTimeout(() => finish({ ok: false, reason: 'image_timeout', ms: Math.round(performance.now() - started) }), timeoutMs);
+
+          function onAbort() {
+            finish({ ok: false, reason: 'aborted', ms: Math.round(performance.now() - started) });
+          }
+
+          function finish(res) {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timer);
+            if (signal) signal.removeEventListener('abort', onAbort);
+            img.onload = null;
+            img.onerror = null;
+            img.src = '';
+            resolve(res);
+          }
+
+          if (signal) {
+            if (signal.aborted) return finish({ ok: false, reason: 'aborted', ms: 0 });
+            signal.addEventListener('abort', onAbort, { once: true });
+          }
+
+          img.referrerPolicy = 'no-referrer';
+          img.onload = () => {
+            const ms = Math.round(performance.now() - started);
+            if (img.naturalWidth > 0) {
+              finish({ ok: true, width: img.naturalWidth, height: img.naturalHeight, ms });
+            } else {
+              finish({ ok: false, reason: 'zero_dimensions', ms });
+            }
+          };
+          img.onerror = () => finish({ ok: false, reason: 'image_decode_error', ms: Math.round(performance.now() - started) });
+          img.src = url;
+        });
+      }
+
+      async function fetchWithTimeout(url, options, timeoutMs, parentSignal) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(new Error('timeout')), timeoutMs);
+        const onParentAbort = () => controller.abort(new Error('stopped'));
+        if (parentSignal) {
+          if (parentSignal.aborted) {
+            clearTimeout(timer);
+            throw new Error('stopped');
+          }
+          parentSignal.addEventListener('abort', onParentAbort, { once: true });
+        }
+
+        try {
+          return await fetch(url, { ...options, signal: controller.signal });
+        } finally {
+          clearTimeout(timer);
+          if (parentSignal) parentSignal.removeEventListener('abort', onParentAbort);
+        }
+      }
+
+      async function testSingleProxy(entry, targetPath, timeoutMs, parentSignal) {
+        if (!entry.url) {
+          return {
+            status: 'repo_only',
+            label: 'Repo Only',
+            redirectNote: 'No live URL',
+            latencyMs: null,
+            testedUrl: null
+          };
+        }
+
+        const testedUrl = normalizeTargetUrl(entry.url, targetPath);
+        const startedAt = performance.now();
+        const isImagePath = IMAGE_EXT_RE.test(targetPath);
+
+        const imgPromise = isImagePath
+          ? probeImage(testedUrl, timeoutMs, parentSignal)
+          : Promise.resolve(null);
+
+        let fetchState = { ok: false, type: null, url: null, err: null, ms: 0 };
+        try {
+          const manualRes = await fetchWithTimeout(
+            testedUrl,
+            { mode: 'no-cors', redirect: 'manual', cache: 'no-store' },
+            timeoutMs,
+            parentSignal
+          );
+          fetchState = {
+            ok: true,
+            type: manualRes.type,
+            url: manualRes.url || null,
+            err: null,
+            ms: Math.round(performance.now() - startedAt)
+          };
+        } catch (err) {
+          fetchState = {
+            ok: false,
+            type: null,
+            url: null,
+            err,
+            ms: Math.round(performance.now() - startedAt)
+          };
+        }
+
+        const imgResult = await imgPromise;
+        const totalLatency = Math.round(performance.now() - startedAt);
+
+        if (parentSignal && parentSignal.aborted) {
+          return {
+            status: 'pending',
+            label: 'Stopped',
+            redirectNote: 'Test cancelled',
+            latencyMs: null,
+            testedUrl
+          };
+        }
+
+        if (fetchState.ok && fetchState.type === 'opaqueredirect') {
+          let redirectNote = '3xx redirect detected (blocked / localhost:6543 filter signature)';
+          if (el.useFollowProbe.checked) {
+            try {
+              await fetchWithTimeout(
+                testedUrl,
+                { mode: 'no-cors', redirect: 'follow', cache: 'no-store' },
+                Math.min(timeoutMs, 3500),
+                parentSignal
+              );
+              redirectNote = '3xx redirect detected; redirect destination responded';
+            } catch {
+              redirectNote = '3xx redirect detected; target blocked/refused (likely localhost:6543)';
+            }
+          }
+          return {
+            status: 'redirect',
+            label: 'Redirected',
+            redirectNote,
+            latencyMs: fetchState.ms,
+            testedUrl
+          };
+        }
+
+        if (fetchState.url && /(?:localhost|127\.0\.0\.1):6543/i.test(fetchState.url)) {
+          return {
+            status: 'redirect',
+            label: 'localhost:6543',
+            redirectNote: `Explicitly directed to ${fetchState.url}`,
+            latencyMs: fetchState.ms,
+            testedUrl
+          };
+        }
+
+        if (imgResult && imgResult.ok) {
+          return {
+            status: 'pass',
+            label: 'Loaded (No Redirect)',
+            redirectNote: fetchState.ok
+              ? `Image decoded (${imgResult.width}x${imgResult.height}), no redirect`
+              : `Image decoded (${imgResult.width}x${imgResult.height}) via <img> probe`,
+            latencyMs: imgResult.ms || totalLatency,
+            testedUrl
+          };
+        }
+
+        if (fetchState.ok) {
+          if (isImagePath && el.requireAssetDecode.checked) {
+            return {
+              status: 'fail',
+              label: 'Asset Failed',
+              redirectNote: `No 3xx redirect, but ${imgResult ? imgResult.reason : 'decode failed'}`,
+              latencyMs: totalLatency,
+              testedUrl
+            };
+          }
+          return {
+            status: 'pass',
+            label: 'Reachable (No Redirect)',
+            redirectNote: isImagePath
+              ? 'Site responded (no 3xx redirect); target icon path missing/non-image'
+              : 'Opaque response with no 3xx redirect',
+            latencyMs: fetchState.ms,
+            testedUrl
+          };
+        }
+
+        const err = fetchState.err;
+        const isTimeout = err && (err.name === 'AbortError' || err.message === 'timeout');
+        return {
+          status: 'fail',
+          label: isTimeout ? 'Timeout' : 'Blocked / Unreachable',
+          redirectNote: isTimeout
+            ? `Timed out after ${timeoutMs}ms`
+            : 'Network error, DNS failure, or filter block (possible localhost:6543 redirect)',
+          latencyMs: totalLatency,
+          testedUrl
+        };
+      }
+
+      function badgeClassFor(status) {
+        if (status === 'pass') return 'pass';
+        if (status === 'redirect') return 'warn';
+        if (status === 'fail') return 'fail';
+        return 'neutral';
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replaceAll('&', '&amp;')
+          .replaceAll('<', '&lt;')
+          .replaceAll('>', '&gt;')
+          .replaceAll('"', '&quot;')
+          .replaceAll("'", '&#39;');
+      }
+
+      function updateRow(idx) {
+        const tr = state.rowsByIndex.get(idx);
+        if (!tr) return;
+        const entry = state.rows[idx];
+        const res = state.results.get(idx) || (entry.url
+          ? { status: 'pending', label: 'Pending', redirectNote: 'Not tested yet', latencyMs: null, testedUrl: entry.url }
+          : { status: 'repo_only', label: 'Repo Only', redirectNote: 'No live URL', latencyMs: null, testedUrl: null });
+
+        tr.dataset.status = res.status;
+
+        const statusCell = tr.cells[3];
+        statusCell.dataset.value = res.label;
+        statusCell.innerHTML = `<span class="badge ${badgeClassFor(res.status)}">${escapeHtml(res.label)}</span>`;
+
+        const redirectCell = tr.cells[4];
+        redirectCell.dataset.value = res.redirectNote;
+        redirectCell.textContent = res.redirectNote;
+
+        const latencyCell = tr.cells[5];
+        latencyCell.dataset.value = res.latencyMs == null ? 999999 : res.latencyMs;
+        latencyCell.textContent = res.latencyMs == null ? '-' : `${res.latencyMs} ms`;
+      }
+
+      function buildRowsFromRaw() {
+        const includeMirrors = el.includeMirrors.checked;
+        const seen = new Set();
+        const expanded = [];
+
+        for (const proxy of state.rawProxies) {
+          const primaryUrl = proxy.url || null;
+          if (!primaryUrl) {
+            expanded.push({
+              name: proxy.name,
+              url: null,
+              urlLength: 0,
+              repo: proxy.repo || null,
+              scramjetConfirmed: Boolean(proxy.scramjetConfirmed),
+              isMirror: false,
+              evidence: proxy.evidence || ''
+            });
+            continue;
+          }
+
+          if (!seen.has(primaryUrl)) {
+            seen.add(primaryUrl);
+            expanded.push({
+              name: proxy.name,
+              url: primaryUrl,
+              urlLength: primaryUrl.length,
+              repo: proxy.repo || null,
+              scramjetConfirmed: Boolean(proxy.scramjetConfirmed),
+              isMirror: false,
+              evidence: proxy.evidence || ''
+            });
+          }
+
+          if (includeMirrors && Array.isArray(proxy.alternateUrls)) {
+            proxy.alternateUrls.forEach((alt, mIdx) => {
+              if (alt && !seen.has(alt)) {
+                seen.add(alt);
+                expanded.push({
+                  name: `${proxy.name} (Mirror ${mIdx + 1})`,
+                  url: alt,
+                  urlLength: alt.length,
+                  repo: proxy.repo || null,
+                  scramjetConfirmed: Boolean(proxy.scramjetConfirmed),
+                  isMirror: true,
+                  evidence: proxy.evidence || ''
+                });
+              }
+            });
+          }
+        }
+
+        expanded.sort((a, b) => (b.urlLength - a.urlLength) || collator.compare(a.name || '', b.name || ''));
+        state.rows = expanded;
+        state.results.clear();
+        renderTable();
+
+        const liveCount = state.rows.filter((r) => Boolean(r.url)).length;
+        el.progressBar.max = liveCount || 1;
+        el.progressBar.value = 0;
+        el.progressText.textContent = `Loaded ${state.rows.length} entries (${liveCount} testable links).`;
+        el.progressElapsed.textContent = `0 / ${liveCount}`;
+        el.exportBtn.disabled = false;
+      }
+
+      function renderTable() {
+        const frag = document.createDocumentFragment();
+        state.rowsByIndex.clear();
+
+        state.rows.forEach((entry, idx) => {
+          const tr = document.createElement('tr');
+          const urlLen = entry.urlLength || 0;
+
+          const thName = document.createElement('th');
+          thName.scope = 'row';
+          thName.dataset.value = entry.name || '';
+          thName.textContent = entry.name || 'Unnamed';
+
+          const tdLen = document.createElement('td');
+          tdLen.className = 'mono';
+          tdLen.dataset.label = 'Len';
+          tdLen.dataset.value = urlLen;
+          tdLen.textContent = String(urlLen);
+
+          const tdUrl = document.createElement('td');
+          tdUrl.className = 'url-cell';
+          tdUrl.dataset.label = 'URL';
+          tdUrl.dataset.value = entry.url || '';
+          if (entry.url) {
+            const a = document.createElement('a');
+            a.href = entry.url;
+            a.target = '_blank';
+            a.rel = 'noopener noreferrer';
+            a.textContent = entry.url;
+            a.title = entry.url;
+            tdUrl.appendChild(a);
+          } else {
+            tdUrl.textContent = entry.repo || 'No URL';
+          }
+
+          const tdResult = document.createElement('td');
+          tdResult.dataset.label = 'Test Result';
+
+          const tdRedirect = document.createElement('td');
+          tdRedirect.className = 'detail-text';
+          tdRedirect.dataset.label = 'localhost:6543 / Redirect';
+
+          const tdLatency = document.createElement('td');
+          tdLatency.className = 'mono';
+          tdLatency.dataset.label = 'Latency';
+
+          const tdType = document.createElement('td');
+          tdType.dataset.label = 'Type';
+          const typeLabel = entry.scramjetConfirmed ? 'Scramjet' : 'Archive';
+          tdType.dataset.value = typeLabel;
+          tdType.textContent = typeLabel;
+
+          const tdActions = document.createElement('td');
+          tdActions.dataset.label = 'Actions';
+          const actionsWrap = document.createElement('div');
+          actionsWrap.className = 'row-actions';
+
+          const btnTest = document.createElement('button');
+          btnTest.type = 'button';
+          btnTest.textContent = 'Test';
+          btnTest.disabled = !entry.url;
+          btnTest.addEventListener('click', async () => {
+            const res = await testSingleProxy(entry, el.targetPath.value, Number(el.timeoutInput.value) || 7000, null);
+            state.results.set(idx, res);
+            updateRow(idx);
+            updateSummary();
+            applyFilters();
+          });
+
+          const btnPreview = document.createElement('button');
+          btnPreview.type = 'button';
+          btnPreview.textContent = 'Preview';
+          btnPreview.disabled = !entry.url;
+          btnPreview.addEventListener('click', () => openInspector(entry));
+
+          actionsWrap.append(btnTest, btnPreview);
+          tdActions.appendChild(actionsWrap);
+
+          tr.append(thName, tdLen, tdUrl, tdResult, tdRedirect, tdLatency, tdType, tdActions);
+          state.rowsByIndex.set(idx, tr);
+          updateRow(idx);
+          frag.appendChild(tr);
+        });
+
+        el.tbody.replaceChildren(frag);
+        updateSummary();
+        applyFilters();
+      }
+
+      function openInspector(entry) {
+        if (!entry.url) return;
+        const targetUrl = normalizeTargetUrl(entry.url, el.targetPath.value);
+        el.inspectorTitle.textContent = `${entry.name} (${el.targetPath.value.trim() || '/'})`;
+        el.inspectorUrl.textContent = targetUrl;
+        el.inspectorOpenLink.href = targetUrl;
+        el.inspectorFrame.src = targetUrl;
+        el.inspectorPanel.classList.add('open');
+      }
+
+      function updateSummary() {
+        let pass = 0;
+        let redirect = 0;
+        let fail = 0;
+        let repoOnly = 0;
+
+        state.rows.forEach((entry, idx) => {
+          const res = state.results.get(idx);
+          if (!entry.url) {
+            repoOnly += 1;
+          } else if (res) {
+            if (res.status === 'pass') pass += 1;
+            else if (res.status === 'redirect') redirect += 1;
+            else if (res.status === 'fail') fail += 1;
+          }
+        });
+
+        el.statTotal.textContent = String(state.rows.length);
+        el.statPass.textContent = String(pass);
+        el.statRedirect.textContent = String(redirect);
+        el.statFail.textContent = String(fail);
+        el.statRepoOnly.textContent = String(repoOnly);
+      }
+
+      function applyFilters() {
+        const query = el.searchInput.value.trim().toLowerCase();
+        const statusFilter = el.statusFilter.value;
+        const scramjetOnly = el.scramjetFilter.value === 'scramjet';
+
+        state.rows.forEach((entry, idx) => {
+          const tr = state.rowsByIndex.get(idx);
+          if (!tr) return;
+          const status = tr.dataset.status || 'pending';
+          const matchesStatus = statusFilter === 'all' || status === statusFilter;
+          const matchesScope = !scramjetOnly || entry.scramjetConfirmed;
+          const haystack = `${entry.name || ''} ${entry.url || ''} ${entry.repo || ''} ${entry.evidence || ''}`.toLowerCase();
+          const matchesQuery = !query || haystack.includes(query);
+          tr.hidden = !(matchesStatus && matchesScope && matchesQuery);
+        });
+      }
+
+      async function runAllTests() {
+        if (state.running || state.rows.length === 0) return;
+
+        const scramjetOnly = el.scramjetFilter.value === 'scramjet';
+        const targetIndices = state.rows
+          .map((r, idx) => (r.url && (!scramjetOnly || r.scramjetConfirmed) ? idx : -1))
+          .filter((idx) => idx !== -1);
+
+        if (targetIndices.length === 0) return;
+
+        state.running = true;
+        state.abortController = new AbortController();
+        el.runAllBtn.disabled = true;
+        el.stopBtn.disabled = false;
+        el.exportBtn.disabled = false;
+
+        const targetPath = el.targetPath.value.trim() || '/favicon.ico';
+        const concurrency = Math.max(1, Math.min(20, Number(el.concurrencyInput.value) || 8));
+        const timeoutMs = Math.max(1000, Math.min(30000, Number(el.timeoutInput.value) || 7000));
+
+        let cursor = 0;
+        let completed = 0;
+        const total = targetIndices.length;
+
+        el.progressBar.max = total;
+        el.progressBar.value = 0;
+        el.progressText.textContent = `Testing ${total} links against ${targetPath}...`;
+        el.progressElapsed.textContent = `0 / ${total}`;
+
+        async function worker() {
+          while (cursor < total && !state.abortController.signal.aborted) {
+            const idx = targetIndices[cursor++];
+            const result = await testSingleProxy(
+              state.rows[idx],
+              targetPath,
+              timeoutMs,
+              state.abortController.signal
+            );
+            state.results.set(idx, result);
+            updateRow(idx);
+            completed += 1;
+            el.progressBar.value = completed;
+            el.progressElapsed.textContent = `${completed} / ${total}`;
+            updateSummary();
+            applyFilters();
+          }
+        }
+
+        await Promise.all(Array.from({ length: Math.min(concurrency, total) }, () => worker()));
+
+        const stopped = state.abortController.signal.aborted;
+        state.running = false;
+        state.abortController = null;
+        el.runAllBtn.disabled = false;
+        el.stopBtn.disabled = true;
+        el.progressText.textContent = stopped
+          ? `Stopped at ${completed} / ${total} links.`
+          : `Completed testing ${total} links against ${targetPath}.`;
+      }
+
+      function sortBy(button) {
+        const th = button.closest('th');
+        if (!th) return;
+        const direction = th.getAttribute('aria-sort') === 'ascending' ? 'descending' : 'ascending';
+        for (const header of el.table.tHead.rows[0].cells) {
+          header.removeAttribute('aria-sort');
+        }
+        th.setAttribute('aria-sort', direction);
+
+        const factor = direction === 'ascending' ? 1 : -1;
+        const type = th.dataset.type || 'text';
+        const index = th.cellIndex;
+        const rows = [...el.tbody.rows];
+        const valueOf = (row) => row.cells[index].dataset.value ?? row.cells[index].textContent.trim();
+
+        rows.sort((a, b) => {
+          const va = valueOf(a);
+          const vb = valueOf(b);
+          if (type === 'number') {
+            return factor * (Number(va) - Number(vb));
+          }
+          return factor * collator.compare(va, vb);
+        });
+
+        const applyOrder = () => {
+          for (const row of rows) {
+            if (typeof el.tbody.moveBefore === 'function') {
+              el.tbody.moveBefore(row, null);
+            } else {
+              el.tbody.appendChild(row);
+            }
+          }
+        };
+
+        if (typeof el.table.startViewTransition === 'function') {
+          el.table.startViewTransition(applyOrder);
+        } else {
+          applyOrder();
+        }
+
+        el.tableStatus.textContent = `Sorted by ${button.textContent.trim()}, ${direction}, ${rows.length} rows`;
+      }
+
+      el.table.addEventListener('command', (event) => {
+        if (event.command === '--sort') sortBy(event.source);
+      });
+
+      if (!('commandForElement' in HTMLButtonElement.prototype)) {
+        for (const button of el.table.tHead.querySelectorAll('button[command="--sort"]')) {
+          button.addEventListener('click', () => sortBy(button));
+        }
+      }
+
+      document.querySelectorAll('[data-preset]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          el.targetPath.value = btn.dataset.preset;
+        });
+      });
+
+      el.searchInput.addEventListener('input', applyFilters);
+      el.statusFilter.addEventListener('change', applyFilters);
+      el.scramjetFilter.addEventListener('change', applyFilters);
+      el.includeMirrors.addEventListener('change', buildRowsFromRaw);
+      el.runAllBtn.addEventListener('click', runAllTests);
+      el.stopBtn.addEventListener('click', () => {
+        if (state.abortController) state.abortController.abort();
+      });
+
+      el.closeInspectorBtn.addEventListener('click', () => {
+        el.inspectorPanel.classList.remove('open');
+        el.inspectorFrame.src = 'about:blank';
+      });
+
+      el.exportBtn.addEventListener('click', () => {
+        const report = {
+          generatedAt: new Date().toISOString(),
+          targetPath: el.targetPath.value.trim() || '/favicon.ico',
+          results: state.rows.map((entry, idx) => ({
+            name: entry.name,
+            url: entry.url,
+            urlLength: entry.urlLength,
+            repo: entry.repo,
+            scramjetConfirmed: entry.scramjetConfirmed,
+            test: state.results.get(idx) || null
+          }))
+        };
+        const blob = new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' });
+        const downloadUrl = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = downloadUrl;
+        a.download = 'scramjet-proxy-test-results.json';
+        a.click();
+        URL.revokeObjectURL(downloadUrl);
+      });
+
+      function loadProxyData(data) {
+        state.rawProxies = Array.isArray(data) ? data : (Array.isArray(data.proxies) ? data.proxies : []);
+        buildRowsFromRaw();
+      }
+
+      el.jsonFileInput.addEventListener('change', async (event) => {
+        const file = event.target.files && event.target.files[0];
+        if (!file) return;
+        try {
+          const text = await file.text();
+          loadProxyData(JSON.parse(text));
+        } catch (err) {
+          el.progressText.textContent = `Failed to parse ${file.name}: ${err.message}`;
+        }
+      });
+
+      const RAW_JSON_FALLBACK = 'https://raw.githubusercontent.com/skiingbeast2025/scramjet-proxy-tester/main/scramjet-proxies.json';
+
+      (async () => {
+        for (const sourceUrl of ['./scramjet-proxies.json', RAW_JSON_FALLBACK]) {
+          try {
+            const res = await fetch(sourceUrl);
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const data = await res.json();
+            loadProxyData(data);
+            return;
+          } catch {
+            // try next source
+          }
+        }
+        el.progressText.textContent = 'Could not auto-fetch scramjet-proxies.json. Use "Load JSON" to select scramjet-proxies.json.';
+      })();
+    })();
+  </script>
+</body>
+</html>

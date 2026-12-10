@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>GitHub Hub - Lunamix</title>
+  <link rel="shortcut icon" href="./assets/logos/favicon.svg" type="image/svg+xml">
+  <style>
+    :root {
+      --bg-light: #f4f6fb;
+      --bg-dark: #0b1020;
+      --surface-light: #ffffff;
+      --surface-dark: #131b31;
+      --surface-2-light: #eef2f9;
+      --surface-2-dark: #1a2440;
+      --border-light: #d5deed;
+      --border-dark: #283558;
+      --text-light: #101828;
+      --text-dark: #edf2ff;
+      --muted-light: #475467;
+      --muted-dark: #9fb0d4;
+      --accent-light: #3558e6;
+      --accent-dark: #7aa2ff;
+      --accent-text-light: #ffffff;
+      --accent-text-dark: #071026;
+      --bg: var(--bg-light);
+      --surface: var(--surface-light);
+      --surface-2: var(--surface-2-light);
+      --border: var(--border-light);
+      --text: var(--text-light);
+      --muted: var(--muted-light);
+      --accent: var(--accent-light);
+      --accent-text: var(--accent-text-light);
+      color-scheme: light dark;
+      accent-color: var(--accent);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: var(--bg-dark);
+        --surface: var(--surface-dark);
+        --surface-2: var(--surface-2-dark);
+        --border: var(--border-dark);
+        --text: var(--text-dark);
+        --muted: var(--muted-dark);
+        --accent: var(--accent-dark);
+        --accent-text: var(--accent-text-dark);
+      }
+    }
+
+    @supports (color: light-dark(white, black)) {
+      :root {
+        --bg: light-dark(var(--bg-light), var(--bg-dark));
+        --surface: light-dark(var(--surface-light), var(--surface-dark));
+        --surface-2: light-dark(var(--surface-2-light), var(--surface-2-dark));
+        --border: light-dark(var(--border-light), var(--border-dark));
+        --text: light-dark(var(--text-light), var(--text-dark));
+        --muted: light-dark(var(--muted-light), var(--muted-dark));
+        --accent: light-dark(var(--accent-light), var(--accent-dark));
+        --accent-text: light-dark(var(--accent-text-light), var(--accent-text-dark));
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .shell {
+      max-inline-size: 1400px;
+      margin-inline: auto;
+      padding: clamp(0.85rem, 2vw, 1.5rem);
+      display: grid;
+      gap: 1rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1rem 1.2rem;
+    }
+
+    header.card {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    h1 {
+      margin: 0 0 0.2rem;
+      font-size: clamp(1.2rem, 2vw, 1.5rem);
+    }
+
+    .sub {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    input[type="text"],
+    button,
+    a.btn {
+      font: inherit;
+      font-size: 0.875rem;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 0.45rem 0.8rem;
+      min-block-size: 36px;
+    }
+
+    button,
+    a.btn {
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: transparent;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(250px, 320px) minmax(260px, 360px) 1fr;
+      gap: 1rem;
+      align-items: start;
+    }
+
+    @media (max-width: 1024px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel-title {
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin: 0 0 0.65rem;
+    }
+
+    .list {
+      display: grid;
+      gap: 0.4rem;
+      max-block-size: 64vh;
+      overflow: auto;
+    }
+
+    .item-btn {
+      width: 100%;
+      text-align: left;
+      justify-content: space-between;
+      padding: 0.55rem 0.7rem;
+      font-weight: 500;
+    }
+
+    .item-btn.active {
+      border-color: var(--accent);
+      background: color-mix(in srgb, var(--accent) 14%, var(--surface-2));
+    }
+
+    .meta {
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .viewer-frame {
+      width: 100%;
+      block-size: 62vh;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #ffffff;
+    }
+
+    pre.code-view {
+      margin: 0;
+      padding: 0.85rem;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      max-block-size: 62vh;
+      overflow: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.8rem;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    img.img-view {
+      max-width: 100%;
+      max-block-size: 60vh;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="card">
+      <div style="display:flex; align-items:center; gap:0.85rem;">
+        <img src="./assets/logos/evil-milo.svg" alt="Evil Milo" width="50" height="50" style="border-radius:999px; border:2px solid #ef4444; background:#1a0912; padding:3px; flex-shrink:0;">
+        <div>
+          <h1>GitHub Hub (Raw Bridge)</h1>
+          <p class="sub">Browse and launch files from your GitHub repositories directly via <code>raw.githubusercontent.com</code>.</p>
+        </div>
+      </div>
+      <div class="toolbar">
+        <input id="ownerInput" type="text" value="skiingbeast2025" aria-label="GitHub username">
+        <button type="button" id="refreshReposBtn" class="primary">Load Repos</button>
+        <a class="btn" href="./index.html">Back to OS</a>
+      </div>
+    </header>
+
+    <section class="workspace">
+      <div class="card">
+        <h2 class="panel-title">Repositories</h2>
+        <div id="repoList" class="list">Loading repositories...</div>
+      </div>
+
+      <div class="card">
+        <h2 class="panel-title" id="filesHeading">Files</h2>
+        <input id="fileFilter" type="text" placeholder="Filter files..." style="width:100%; margin-bottom:0.65rem;">
+        <div id="fileList" class="list">Select a repository to view files.</div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.75rem;">
+          <div>
+            <strong id="previewTitle">Preview</strong>
+            <div id="previewUrl" class="meta"></div>
+          </div>
+          <div class="toolbar">
+            <button type="button" id="copyRawBtn" disabled>Copy Raw URL</button>
+            <a id="openRawLink" class="btn" href="#" target="_blank" rel="noopener noreferrer">Open Raw</a>
+          </div>
+        </div>
+        <div id="previewBody" class="meta">Select any file to preview or launch it.</div>
+      </div>
+    </section>
+  </main>
+
+  <script src="./assets/js/lunamix-github-bridge.js"></script>
+  <script>
+    (() => {
+      const el = {
+        ownerInput: document.getElementById('ownerInput'),
+        refreshReposBtn: document.getElementById('refreshReposBtn'),
+        repoList: document.getElementById('repoList'),
+        filesHeading: document.getElementById('filesHeading'),
+        fileFilter: document.getElementById('fileFilter'),
+        fileList: document.getElementById('fileList'),
+        previewTitle: document.getElementById('previewTitle'),
+        previewUrl: document.getElementById('previewUrl'),
+        copyRawBtn: document.getElementById('copyRawBtn'),
+        openRawLink: document.getElementById('openRawLink'),
+        previewBody: document.getElementById('previewBody')
+      };
+
+      const state = {
+        owner: 'skiingbeast2025',
+        repos: [],
+        activeRepo: null,
+        files: [],
+        activeRawUrl: ''
+      };
+
+      async function loadRepos(forceRefresh = false) {
+        state.owner = el.ownerInput.value.trim() || 'skiingbeast2025';
+        el.repoList.textContent = 'Loading repositories...';
+        try {
+          state.repos = await window.LunamixGitHub.listRepos(state.owner, forceRefresh);
+          renderRepos();
+        } catch (err) {
+          el.repoList.textContent = `Error: ${err.message}`;
+        }
+      }
+
+      function renderRepos() {
+        const frag = document.createDocumentFragment();
+        state.repos.forEach((repo) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'item-btn' + (state.activeRepo && state.activeRepo.name === repo.name ? ' active' : '');
+          btn.innerHTML = `<span>${escapeHtml(repo.name)}</span><span class="meta">${escapeHtml(repo.defaultBranch)}</span>`;
+          btn.addEventListener('click', () => selectRepo(repo));
+          frag.appendChild(btn);
+        });
+        el.repoList.replaceChildren(frag);
+      }
+
+      async function selectRepo(repo) {
+        state.activeRepo = repo;
+        renderRepos();
+        el.filesHeading.textContent = `Files (${repo.name})`;
+        el.fileList.textContent = 'Loading file tree...';
+        try {
+          state.files = await window.LunamixGitHub.listRepoTree(repo.name, repo.defaultBranch, state.owner);
+          renderFiles();
+        } catch (err) {
+          el.fileList.textContent = `Error: ${err.message}`;
+        }
+      }
+
+      function renderFiles() {
+        const q = el.fileFilter.value.trim().toLowerCase();
+        const filtered = state.files.filter((f) => !q || f.path.toLowerCase().includes(q)).slice(0, 400);
+        const frag = document.createDocumentFragment();
+        filtered.forEach((file) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'item-btn';
+          const kb = Math.max(1, Math.round(file.size / 1024));
+          btn.innerHTML = `<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(file.path)}</span><span class="meta">${kb} KB</span>`;
+          btn.addEventListener('click', () => previewFile(file));
+          frag.appendChild(btn);
+        });
+        el.fileList.replaceChildren(frag);
+      }
+
+      async function previewFile(file) {
+        state.activeRawUrl = file.rawUrl;
+        el.previewTitle.textContent = file.path;
+        el.previewUrl.textContent = file.rawUrl;
+        el.openRawLink.href = file.rawUrl;
+        el.copyRawBtn.disabled = false;
+
+        if (/\.(html?|htm)$/i.test(file.path)) {
+          const iframe = document.createElement('iframe');
+          iframe.className = 'viewer-frame';
+          iframe.sandbox = 'allow-scripts allow-forms allow-popups allow-modals';
+          el.previewBody.replaceChildren(iframe);
+          try {
+            await window.LunamixGitHub.loadHtmlIntoIframe(iframe, file.rawUrl, { forceRaw: true });
+          } catch (err) {
+            el.previewBody.textContent = `Failed to load HTML: ${err.message}`;
+          }
+          return;
+        }
+
+        if (/\.(png|jpe?g|gif|webp|svg|ico)$/i.test(file.path)) {
+          const img = document.createElement('img');
+          img.className = 'img-view';
+          img.src = file.rawUrl;
+          img.alt = file.path;
+          el.previewBody.replaceChildren(img);
+          return;
+        }
+
+        if (file.size > 512 * 1024) {
+          el.previewBody.textContent = `File is ${Math.round(file.size / 1024)} KB (too large for inline text preview). Use "Open Raw" or "Copy Raw URL".`;
+          return;
+        }
+
+        el.previewBody.textContent = 'Fetching raw file...';
+        try {
+          const res = await fetch(file.rawUrl);
+          const text = await res.text();
+          const pre = document.createElement('pre');
+          pre.className = 'code-view';
+          pre.textContent = text;
+          el.previewBody.replaceChildren(pre);
+        } catch (err) {
+          el.previewBody.textContent = `Error fetching file: ${err.message}`;
+        }
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replaceAll('&', '&amp;')
+          .replaceAll('<', '&lt;')
+          .replaceAll('>', '&gt;')
+          .replaceAll('"', '&quot;')
+          .replaceAll("'", '&#39;');
+      }
+
+      el.refreshReposBtn.addEventListener('click', () => loadRepos(true));
+      el.fileFilter.addEventListener('input', renderFiles);
+      el.copyRawBtn.addEventListener('click', async () => {
+        if (!state.activeRawUrl) return;
+        await navigator.clipboard.writeText(state.activeRawUrl);
+        el.copyRawBtn.textContent = 'Copied';
+        setTimeout(() => { el.copyRawBtn.textContent = 'Copy Raw URL'; }, 1200);
+      });
+
+      loadRepos(false);
+    })();
+  </script>
+</body>
+</html>

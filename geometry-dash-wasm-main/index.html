@@ -1,0 +1,4035 @@
+<!DOCTYPE html>
+<html>
+<head>
+<script src="music-loader.js"></script>
+<script src="libcurl_full.js" defer></script>
+
+<script>
+// --- Wisp (libcurl.js) Configuration ---
+window.__gdWispServers = (function() {
+  var defaults = [
+    "wss://8080.testserver.vanilliaruntime.portal-network.com/wisp/",
+    "wss://arsenic.smartfoloo.space/wisp/",
+    "wss://mages.io/wisp/",
+    "wss://definitelyscience.com/wisp/",
+    "wss://anura.pro/",
+    "wss://wisp.mercurywork.shop/"
+  ];
+  try {
+    var q = new URLSearchParams(location.search).get("wisp");
+    if (q) {
+      try { localStorage.setItem("gdWispUrl", q); } catch (e) {}
+      return [q].concat(defaults.filter(function(x) { return x !== q; }));
+    }
+    var s = localStorage.getItem("gdWispUrl");
+    if (s && (s.includes("ruby.sh") || s.includes("mercurywork.shop/ruby") || s.includes("nightwisp") || s.includes("metallic.eu.org") || s.includes("terbiumon"))) {
+      localStorage.removeItem("gdWispUrl");
+      s = null;
+    }
+    if (s && defaults.indexOf(s) >= 0) {
+      return [s].concat(defaults.filter(function(x) { return x !== s; }));
+    }
+  } catch (e) {}
+  return defaults;
+})();
+
+window.__gdActiveWispIdx = 0;
+window.__gdPreferEdgeProxy = false;
+
+window.__gdProbeWorkingRelay = function() {
+  if (window.__gdProbePromise) return window.__gdProbePromise;
+  window.__gdProbePromise = new Promise(function(resolve) {
+    var servers = window.__gdWispServers;
+    var resolved = false;
+    var pending = servers.length;
+    servers.forEach(function(url, idx) {
+      try {
+        var ws = new WebSocket(url);
+        var timer = setTimeout(function() {
+          try { ws.close(); } catch (e) {}
+          if (!resolved && --pending === 0) resolve(0);
+        }, 1800);
+        ws.addEventListener("open", function() {
+          clearTimeout(timer);
+          try { ws.close(); } catch (e) {}
+          if (!resolved) {
+            resolved = true;
+            resolve(idx);
+          }
+        }, { once: true });
+        ws.addEventListener("error", function() {
+          clearTimeout(timer);
+          try { ws.close(); } catch (e) {}
+          if (!resolved && --pending === 0) resolve(0);
+        }, { once: true });
+      } catch (e) {
+        if (!resolved && --pending === 0) resolve(0);
+      }
+    });
+  });
+  return window.__gdProbePromise;
+};
+
+window.__gdSwitchWisp = function(idx) {
+  if (!window.libcurl) return null;
+  window.__gdActiveWispIdx = (idx % window.__gdWispServers.length + window.__gdWispServers.length) % window.__gdWispServers.length;
+  var nextServer = window.__gdWispServers[window.__gdActiveWispIdx];
+  window.libcurl.set_websocket(nextServer);
+  console.log("[GD libcurl] Switched to Wisp relay [" + window.__gdActiveWispIdx + "]: " + nextServer);
+  return nextServer;
+};
+
+window.__gdInitLibcurl = function() {
+  if (window.__gdLibcurlPromise) return window.__gdLibcurlPromise;
+  window.__gdLibcurlPromise = (async function() {
+    var start = Date.now();
+    while (typeof libcurl === "undefined" && Date.now() - start < 25000) {
+      await new Promise(function(r) { setTimeout(r, 60); });
+    }
+    if (typeof libcurl === "undefined") {
+      console.warn("[GD libcurl] libcurl_full.js not loaded or unavailable");
+      return null;
+    }
+    window.libcurl = libcurl;
+    if (!libcurl.ready) {
+      await libcurl.load_wasm();
+    }
+    try {
+      var probedIdx = await Promise.race([
+        window.__gdProbeWorkingRelay(),
+        new Promise(function(r) { setTimeout(function() { r(0); }, 1500); })
+      ]);
+      if (typeof probedIdx === "number") {
+        window.__gdActiveWispIdx = probedIdx;
+      }
+    } catch (e) {}
+    var activeWisp = window.__gdWispServers[window.__gdActiveWispIdx || 0];
+    libcurl.set_websocket(activeWisp);
+    console.log("[GD libcurl] Ready with Wisp server:", activeWisp);
+    return libcurl;
+  })().catch(function(err) {
+    console.warn("[GD libcurl] Initialization error:", err);
+    return null;
+  });
+  return window.__gdLibcurlPromise;
+};
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", function() { window.__gdInitLibcurl(); });
+} else {
+  window.__gdInitLibcurl();
+}
+
+// --- Multi-Proxy Pool Configuration ---
+window.__gdProxyBases = (function() {
+  var defaults = [
+    "https://boomlings.ivan-makarov12341.workers.dev/?url="
+  ];
+  try {
+    var s = localStorage.getItem("gdProxyBase");
+    if (s && (s.includes("sngdu.com") || s.includes("ixl.college") || s.includes("corsproxy.io"))) {
+      localStorage.removeItem("gdProxyBase");
+      s = null;
+    }
+    var q = new URLSearchParams(location.search).get("proxy");
+    if (q) {
+      try { localStorage.setItem("gdProxyBase", q); } catch (e) {}
+      return [q].concat(defaults.filter(function(x) { return x !== q; }));
+    }
+    if (s && defaults.indexOf(s) >= 0) {
+      return [s].concat(defaults.filter(function(x) { return x !== s; }));
+    }
+  } catch (e) {}
+  return defaults;
+})();
+
+window.__gdProxyBase = window.__gdProxyBases[0];
+window.__gdProxyPass = [
+  "googletagmanager", "google-analytics", "analytics.google", "cloudflareinsights", "jsdelivr", "gstatic", "googleapis",
+  "workers.dev"
+];
+
+window.__gdProxyTarget = function(u) {
+  if (typeof u !== "string") return null;
+
+  for (var b = 0; b < window.__gdProxyBases.length; b++) {
+    if (u.indexOf(window.__gdProxyBases[b]) === 0) return null;
+  }
+
+  var k = "/__proxy?url=";
+  var i = u.indexOf(k);
+  if (i >= 0) {
+    var s = u.slice(i + k.length);
+    try { return decodeURIComponent(s); } catch (e) { return s; }
+  }
+
+  // Bypass proxies for same-origin static assets (payload/*.gz, gd_assets.*, gd_input.js, etc.)
+  if (
+    u.indexOf("payload/") >= 0 ||
+    u.indexOf("gd_assets.") >= 0 ||
+    u.indexOf("gd_input.js") >= 0
+  ) {
+    return null;
+  }
+  if (/^https?:\/\//i.test(u)) {
+    try {
+      if (new URL(u).origin === location.origin) return null;
+    } catch (e) {}
+  }
+
+  if (
+    u.includes("boomlings.com") ||
+    u.includes("robtopgames.com") ||
+    u.includes("robtopgames.org") ||
+    u.includes("audio.ngfiles.com") ||
+    u.includes("ngfiles.com") ||
+    u.includes("newgrounds.com") ||
+    u.includes("geometrydashfiles.b-cdn.net") ||
+    u.includes("geometrydashcontent.b-cdn.net") ||
+    u.includes("b-cdn.net")
+  ) {
+    return u;
+  }
+
+  return null;
+};
+
+window.__gdProxyBuild = function(base, target) {
+  if (!target) return null;
+  if (target.startsWith("http://www.boomlings.com")) {
+    target = target.replace("http://", "https://");
+  }
+  return base + encodeURIComponent(target);
+};
+
+window.__gdSameOriginProxySupported = (function() {
+  try {
+    if (typeof location !== "undefined" && (location.protocol === "file:" || location.hostname.endsWith("github.io"))) {
+      return false;
+    }
+  } catch (e) {}
+  return null;
+})();
+window.__gdActiveTransport = "Testing...";
+
+window.__gdOnHttpStreamError = function(url, err) {
+  try {
+    if (window.__gdActiveTransport === "Wisp Tunnel") {
+      console.warn("[GD Network] Wisp stream failed for " + url + " (" + err + "); rotating relay and preferring Edge Proxy fallback");
+      if (typeof window.__gdSwitchWisp === "function") {
+        window.__gdSwitchWisp(window.__gdActiveWispIdx + 1);
+      }
+      window.__gdPreferEdgeProxy = true;
+    }
+  } catch (e) {}
+};
+
+window.__gdUpdateNetBadge = function() {
+  var btn = document.getElementById("netBtn");
+  if (!btn) return;
+  var relayName = "";
+  try {
+    if (window.__gdWispServers && typeof window.__gdActiveWispIdx === "number") {
+      var u = new URL(window.__gdWispServers[window.__gdActiveWispIdx]);
+      relayName = u.hostname;
+    }
+  } catch (e) {}
+  if (window.__gdActiveTransport && window.__gdActiveTransport !== "Failed" && window.__gdActiveTransport !== "Testing...") {
+    btn.textContent = "Online: " + window.__gdActiveTransport;
+    btn.title = "Connected via " + (relayName || window.__gdActiveTransport) + ". Click to test connection.";
+    btn.className = "ok";
+  } else if (window.__gdActiveTransport === "Failed") {
+    btn.textContent = "Offline (Retry)";
+    btn.title = "Current relay (" + (relayName || "unknown") + ") unreachable or blocked. Click to retry with next relay.";
+    btn.className = "err";
+  }
+};
+
+window.__gdTestConnection = async function(interactive) {
+  var btn = document.getElementById("netBtn");
+  if (interactive && typeof window.__gdSwitchWisp === "function" && window.__gdActiveTransport === "Failed") {
+    window.__gdSwitchWisp(window.__gdActiveWispIdx + 1);
+    window.__gdPreferEdgeProxy = false;
+  }
+  var relayHost = "";
+  try {
+    if (window.__gdWispServers && typeof window.__gdActiveWispIdx === "number") {
+      relayHost = new URL(window.__gdWispServers[window.__gdActiveWispIdx]).hostname;
+    }
+  } catch(e) {}
+  if (btn) {
+    btn.textContent = relayHost ? ("Testing " + relayHost + "...") : "Testing...";
+    btn.className = "";
+  }
+  try {
+    var target = "http://www.boomlings.com/database/getGJLevels21.php";
+    var params = new URLSearchParams({
+      type: "0",
+      str: "retray",
+      page: "0",
+      secret: "Wmfd2893gb7"
+    });
+    var res = await window.fetch(target, {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: params.toString()
+    });
+    if (res.status === 200) {
+      var txt = await res.text();
+      if (txt && (txt.includes("1:6508283") || txt.includes("ReTraY") || txt.indexOf("#") !== -1 || txt.length > 20)) {
+        window.__gdUpdateNetBadge();
+        return true;
+      }
+    }
+    throw new Error("Server returned " + res.status);
+  } catch (err) {
+    console.warn("[GD Network Test] Test failed:", err);
+    if (typeof window.__gdSwitchWisp === "function") {
+      window.__gdSwitchWisp(window.__gdActiveWispIdx + 1);
+    }
+    window.__gdActiveTransport = "Failed";
+    window.__gdUpdateNetBadge();
+    return false;
+  }
+};
+
+(function() {
+  var nativeFetch = window.fetch.bind(window);
+
+  function isRetryableProxyStatus(st) {
+    return st === 401 || st === 403 || st === 405 || st === 429 || st >= 500 || st === 0;
+  }
+
+  function attemptLibcurlFetch(target, init, wispAttempt) {
+    wispAttempt = wispAttempt || 0;
+    var maxWispAttempts = Math.min(3, window.__gdWispServers.length);
+    return window.__gdInitLibcurl().then(function(curl) {
+      if (!curl || !curl.ready) {
+        throw new Error("libcurl not ready");
+      }
+      var curlOpts = {};
+      if (init) {
+        if (init.method) curlOpts.method = init.method;
+        if (init.headers) {
+          if (init.headers instanceof Headers) {
+            curlOpts.headers = Object.fromEntries(init.headers.entries());
+          } else if (Array.isArray(init.headers)) {
+            curlOpts.headers = Object.fromEntries(init.headers);
+          } else {
+            curlOpts.headers = Object.assign({}, init.headers);
+          }
+        } else {
+          curlOpts.headers = {};
+        }
+        if (init.body) curlOpts.body = init.body;
+        if (init.signal) curlOpts.signal = init.signal;
+      } else {
+        curlOpts.headers = {};
+      }
+
+      // Explicitly set single space User-Agent so Cloudflare WAF on Boomlings doesn't challenge browser UA
+      if (!curlOpts.headers["User-Agent"] && !curlOpts.headers["user-agent"]) {
+        curlOpts.headers["User-Agent"] = " ";
+      }
+
+      var usedIdx = window.__gdActiveWispIdx;
+      var timeoutId = null;
+      var fetchPromise = window.libcurl.fetch(target, curlOpts);
+      var timeoutPromise = new Promise(function(_, reject) {
+        timeoutId = setTimeout(function() {
+          reject(new Error("Wisp relay header timeout (5000ms)"));
+        }, 5000);
+      });
+
+      return Promise.race([fetchPromise, timeoutPromise]).then(function(res) {
+        if (timeoutId) clearTimeout(timeoutId);
+        if (isRetryableProxyStatus(res.status) && wispAttempt < maxWispAttempts - 1) {
+          var failedRelay = window.__gdWispServers[usedIdx];
+          console.warn("[GD libcurl] Relay " + failedRelay + " returned status " + res.status + ", failing over to next relay...");
+          if (res.body && res.body.cancel) res.body.cancel().catch(function() {});
+          if (usedIdx === window.__gdActiveWispIdx) {
+            window.__gdSwitchWisp(usedIdx + 1);
+          }
+          return attemptLibcurlFetch(target, init, wispAttempt + 1);
+        }
+        return res;
+      }).catch(function(err) {
+        if (timeoutId) clearTimeout(timeoutId);
+        if (init && init.signal && init.signal.aborted) {
+          throw err;
+        }
+        if (wispAttempt < maxWispAttempts - 1) {
+          var failedRelay = window.__gdWispServers[usedIdx];
+          console.warn("[GD libcurl] Relay " + failedRelay + " error (" + err + "), failing over to next relay...");
+          if (usedIdx === window.__gdActiveWispIdx) {
+            window.__gdSwitchWisp(usedIdx + 1);
+          }
+          return attemptLibcurlFetch(target, init, wispAttempt + 1);
+        }
+        throw err;
+      });
+    });
+  }
+
+  function attemptEdgeProxy(input, init, target, idx, allowWispFallback) {
+    if (idx >= window.__gdProxyBases.length) {
+      if (allowWispFallback) {
+        window.__gdPreferEdgeProxy = false;
+        return attemptFetch(input, init, target, 0, true, false);
+      }
+      window.__gdActiveTransport = "Failed";
+      window.__gdUpdateNetBadge();
+      throw new Error("All Geometry Dash proxies failed");
+    }
+
+    var base = window.__gdProxyBases[idx];
+    var proxiedUrl = window.__gdProxyBuild(base, target);
+    if (!proxiedUrl) {
+      return attemptEdgeProxy(input, init, target, idx + 1, allowWispFallback);
+    }
+
+    return nativeFetch(proxiedUrl, init).then(function(res) {
+      if (isRetryableProxyStatus(res.status)) {
+        if (idx < window.__gdProxyBases.length - 1) {
+          console.warn("[GD Proxy] " + base + " returned status " + res.status + ", failing over to " + window.__gdProxyBases[idx + 1]);
+          if (res.body && res.body.cancel) res.body.cancel().catch(function() {});
+          return attemptEdgeProxy(input, init, target, idx + 1, allowWispFallback);
+        }
+        if (allowWispFallback) {
+          if (res.body && res.body.cancel) res.body.cancel().catch(function() {});
+          window.__gdPreferEdgeProxy = false;
+          return attemptFetch(input, init, target, 0, true, false);
+        }
+        return res;
+      }
+      if (res.status === 200) {
+        window.__gdProxyBase = base;
+        try { localStorage.setItem("gdProxyBase", base); } catch (e) {}
+        window.__gdActiveTransport = "Edge Proxy";
+        window.__gdUpdateNetBadge();
+      }
+      return res;
+    }, function(err) {
+      if (idx < window.__gdProxyBases.length - 1) {
+        console.warn("[GD Proxy] " + base + " network failure, failing over to " + window.__gdProxyBases[idx + 1]);
+        return attemptEdgeProxy(input, init, target, idx + 1, allowWispFallback);
+      }
+      if (allowWispFallback) {
+        window.__gdPreferEdgeProxy = false;
+        return attemptFetch(input, init, target, 0, true, false);
+      }
+      throw err;
+    });
+  }
+
+  function attemptFetch(input, init, target, idx, allowLibcurl, allowEdgeFallback) {
+    if (typeof allowEdgeFallback === "undefined") allowEdgeFallback = true;
+
+    // 1. Check if same-origin /__proxy is supported (e.g. server.py or Cloudflare Pages functions)
+    // Note: GitHub Pages (*.github.io) is pure static hosting and rejects POST with 405; skip same-origin on github.io.
+    if (window.__gdSameOriginProxySupported !== false && location.protocol.startsWith("http") && !location.hostname.endsWith("github.io")) {
+      var sameOriginUrl = location.origin + "/__proxy?url=" + encodeURIComponent(target);
+      return nativeFetch(sameOriginUrl, init).then(function(res) {
+        if (res.status === 404 || res.status === 405 || res.status === 501) {
+          window.__gdSameOriginProxySupported = false;
+          return attemptFetch(input, init, target, 0, allowLibcurl, allowEdgeFallback);
+        }
+        if (res.status === 200) {
+          window.__gdSameOriginProxySupported = true;
+          window.__gdActiveTransport = "Local Proxy";
+          window.__gdUpdateNetBadge();
+          return res;
+        }
+        if (isRetryableProxyStatus(res.status)) {
+          return attemptFetch(input, init, target, 0, allowLibcurl, allowEdgeFallback);
+        }
+        return res;
+      }).catch(function() {
+        window.__gdSameOriginProxySupported = false;
+        return attemptFetch(input, init, target, 0, allowLibcurl, allowEdgeFallback);
+      });
+    }
+
+    // 2. If Wisp previously dropped a stream mid-body, try Edge Proxy first (with Wisp fallback if blocked)
+    if (window.__gdPreferEdgeProxy && allowEdgeFallback) {
+      return attemptEdgeProxy(input, init, target, idx, allowLibcurl);
+    }
+
+    // 3. Try Wisp multiplexed tunneling
+    if (allowLibcurl) {
+      return attemptLibcurlFetch(target, init, 0).then(function(res) {
+        if (isRetryableProxyStatus(res.status) && allowEdgeFallback) {
+          console.warn("[GD libcurl] Wisp relays returned retryable status " + res.status + ", failing over to HTTP proxy pool");
+          if (res.body && res.body.cancel) res.body.cancel().catch(function() {});
+          return attemptEdgeProxy(input, init, target, 0, false);
+        }
+        window.__gdActiveTransport = "Wisp Tunnel";
+        window.__gdUpdateNetBadge();
+        return res;
+      }).catch(function(err) {
+        if (init && init.signal && init.signal.aborted) {
+          throw err;
+        }
+        if (allowEdgeFallback) {
+          console.warn("[GD libcurl] Wisp relays failed (" + err + "), failing over to HTTP proxy pool");
+          return attemptEdgeProxy(input, init, target, 0, false);
+        }
+        throw err;
+      });
+    }
+
+    // 4. Fallback to Cloudflare Worker proxy
+    return attemptEdgeProxy(input, init, target, idx, false);
+  }
+
+  window.fetch = function(input, init) {
+    var u = (typeof input === "string") ? input : (input && input.url);
+    var target = window.__gdProxyTarget(u);
+    if (target === null) {
+      return nativeFetch(input, init);
+    }
+    return attemptFetch(input, init, target, 0, true, true);
+  };
+
+  var proto = XMLHttpRequest.prototype;
+  var nativeOpen = proto.open;
+  var nativeSend = proto.send;
+  var nativeHeader = proto.setRequestHeader;
+
+  proto.open = function(method, url) {
+    var args = Array.prototype.slice.call(arguments);
+    var target = window.__gdProxyTarget(String(url));
+    if (target !== null) {
+      if (window.__gdSameOriginProxySupported === true) {
+        args[1] = location.origin + "/__proxy?url=" + encodeURIComponent(target);
+      } else {
+        var proxied = window.__gdProxyBuild(window.__gdProxyBase || window.__gdProxyBases[0], target);
+        if (proxied) args[1] = proxied;
+      }
+      this.__gdTarget = target;
+    }
+    return nativeOpen.apply(this, args);
+  };
+
+  proto.setRequestHeader = function(name, value) {
+    return nativeHeader.apply(this, arguments);
+  };
+
+  proto.send = function(body) {
+    return nativeSend.apply(this, arguments);
+  };
+})();
+</script>
+
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-PXHK7Q7G3Z"></script>
+
+<script>
+window.dataLayer=window.dataLayer||[];
+
+function gtag(){
+dataLayer.push(arguments);
+}
+
+gtag("js",new Date());
+gtag("config","G-PXHK7Q7G3Z");
+</script>
+
+<script>
+window.__framed=window.self!==window.top;
+
+window.addEventListener("message",function(e){
+
+if(e.data==="gd-focus"){
+window.focus();
+
+var c=document.getElementById("canvas");
+
+if(c)
+try{
+c.focus({preventScroll:true});
+}catch(t){}
+}
+
+if(e.data==="gd-fullscreen"){
+
+if(window.__gdToggleFullscreen){
+window.__gdToggleFullscreen();
+}else{
+var c2=document.getElementById("canvas");
+
+try{
+
+if(document.fullscreenElement){
+document.exitFullscreen();
+if(navigator.keyboard&&navigator.keyboard.unlock)navigator.keyboard.unlock();
+}else if(c2){
+
+var r=c2.requestFullscreen||c2.webkitRequestFullscreen;
+
+if(r){
+var p2=r.call(c2);
+if(p2&&p2.then&&navigator.keyboard&&navigator.keyboard.lock){
+p2.then(function(){navigator.keyboard.lock(['Escape']).catch(function(){});});
+}
+}
+}
+
+}catch(t){}
+}
+}
+});
+
+document.addEventListener("click",function(){
+
+try{
+
+if(window.parent!==window)
+window.parent.postMessage("gd-click","*");
+
+}catch(t){}
+
+});
+</script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#000000">
+
+<link rel="icon" href="ref/logo.png">
+
+<title>Geometry Dash WASM</title>
+
+<script>
+// Hide mouse cursor while actively playing a level (Ale7208 2026-11-27)
+(function () {
+  window.gdInLevel = false;
+  window.gdLevelComplete = false;
+  var soundNames = new WeakMap();
+  function setInLevel(value) {
+    if (window.gdInLevel === value) return;
+    window.gdInLevel = value;
+    window.dispatchEvent(new Event('gd-inlevel'));
+  }
+  function setLevelComplete(value) {
+    if (window.gdLevelComplete === value) return;
+    window.gdLevelComplete = value;
+    if (value) window.dispatchEvent(new Event('gd-levelcomplete'));
+    else window.dispatchEvent(new Event('gd-levelcomplete-exit'));
+  }
+  var prototype = window.AudioBufferSourceNode && window.AudioBufferSourceNode.prototype;
+  if (!prototype || typeof prototype.start !== 'function') return;
+  var original = prototype.start;
+  if (original.__gdInLevelInstrumented) return;
+  var wrapped = function () {
+    try {
+      var buffer = this.buffer;
+      if (buffer) {
+        var name;
+        if (soundNames.has(buffer)) {
+          name = soundNames.get(buffer);
+        } else {
+          var audio = window.Module && window.Module.__gdAudio;
+          var sounds = audio && audio.sounds;
+          var soundIds = sounds ? Object.keys(sounds) : [];
+          name = '';
+          for (var i = 0; i < soundIds.length; i++) {
+            var sound = sounds[soundIds[i]];
+            if (sound && sound.buf === buffer && typeof sound.name === 'string') {
+              name = sound.name.replace(/^.*[\\/]/, '').toLowerCase();
+              break;
+            }
+          }
+          if (name) soundNames.set(buffer, name);
+        }
+        if (name === 'playsound_01.ogg') {
+          setInLevel(true);
+          setLevelComplete(false);
+        } else if (name === 'quitsound_01.ogg' || name === 'menuloop.mp3') {
+          setInLevel(false);
+          setLevelComplete(false);
+        } else if (name === 'endstart_02.ogg') {
+          setLevelComplete(true);
+        }
+      }
+    } catch (e) {}
+    return original.apply(this, arguments);
+  };
+  wrapped.__gdInLevelInstrumented = true;
+  prototype.start = wrapped;
+})();
+</script>
+<script>
+(function () {
+  'use strict';
+  var pollTimer = null;
+  function getCanvas() { return document.getElementById('canvas'); }
+  function updateCursor() {
+    var canvas = getCanvas();
+    if (!canvas) return;
+    try {
+      var audio = window.Module && window.Module.__gdAudio;
+      var group1 = audio && audio.groups && audio.groups[1];
+      var paused = group1 && group1.paused === true;
+      var shouldHide = window.gdInLevel === true && !paused && !window.gdLevelComplete;
+      canvas.classList.toggle('gd-hide-cursor', shouldHide);
+    } catch (e) {
+      canvas.classList.remove('gd-hide-cursor');
+    }
+  }
+  function startPolling() {
+    if (pollTimer) return;
+    pollTimer = setInterval(updateCursor, 150);
+    updateCursor();
+  }
+  function stopPolling() {
+    if (pollTimer) {
+      clearInterval(pollTimer);
+      pollTimer = null;
+    }
+    var canvas = getCanvas();
+    if (canvas) canvas.classList.remove('gd-hide-cursor');
+  }
+  window.addEventListener('gd-inlevel', function () {
+    if (window.gdInLevel === true) startPolling();
+    else stopPolling();
+  });
+  if (window.gdInLevel === true) startPolling();
+})();
+</script>
+
+<style>
+html{background:#000;}
+
+body{
+margin:0;
+height:100%;
+color:#ddd;
+font-family:monospace;
+overflow:hidden;
+}
+
+#bg{
+position:fixed;
+inset:0;
+z-index:-1;
+overflow:hidden;
+pointer-events:none;
+}
+
+body.playing #bg::before{
+animation:none;
+filter:none;
+}
+
+#bg::before{
+content:"";
+position:absolute;
+top:-4%;
+left:0;
+width:200%;
+height:108%;
+background:url("ref/fondo_gd.jpg") repeat-x;
+background-size:50% 100%;
+filter:blur(12px);
+animation:bgdrift 90s linear infinite;
+}
+
+@keyframes bgdrift{
+from{transform:translateX(0);}
+to{transform:translateX(-50%);}
+}
+
+@media (prefers-reduced-motion:reduce){
+#bg::before{animation:none;}
+}
+
+#app{
+display:flex;
+flex-direction:column;
+height:100vh;
+}
+
+#logoDock{
+flex:0 0 auto;
+display:flex;
+justify-content:center;
+padding:6px 0 2px;
+opacity:0;
+transition:opacity .45s linear;
+}
+
+#logoDock.in{opacity:1;}
+
+#logoDock img{
+max-height:64px;
+max-width:40vw;
+width:auto;
+height:auto;
+}
+
+#stage{
+flex:1 1 auto;
+min-height:0;
+display:flex;
+justify-content:center;
+align-items:center;
+transform:translateY(-170%);
+transition:transform .55s cubic-bezier(.2,.85,.25,1);
+}
+
+#stage.in{transform:translateY(0);}
+
+canvas{
+max-width:96vw;
+max-height:100%;
+width:auto;
+height:auto;
+background:#000;
+image-rendering:pixelated;
+outline:none;
+display:block;
+user-select:none;
+touch-action:none;
+}
+
+@media (hover:hover) and (pointer:fine){
+canvas.gd-hide-cursor{cursor:none;}
+}
+
+#midbar{
+flex:0 0 auto;
+display:flex;
+flex-wrap:wrap;
+align-items:center;
+justify-content:center;
+gap:8px;
+padding:8px 12px 6px;
+font-size:12px;
+color:#aaa;
+user-select:none;
+-webkit-user-select:none;
+opacity:0;
+transform:translateY(120%);
+transition:transform .55s cubic-bezier(.2,.85,.25,1),opacity .45s;
+}
+
+#midbar.in{
+opacity:1;
+transform:translateY(0);
+}
+
+#bars{
+display:flex;
+flex-direction:column;
+gap:5px;
+transition:transform .5s cubic-bezier(.2,.85,.25,1),opacity .45s;
+}
+
+#bars.fall{
+transform:translateY(30px);
+opacity:0;
+pointer-events:none;
+}
+
+.abrow{
+display:flex;
+align-items:center;
+gap:7px;
+}
+
+.ablabel{
+width:112px;
+text-align:right;
+color:#888;
+font-size:11px;
+letter-spacing:.5px;
+white-space:nowrap;
+}
+
+.abtrack{
+position:relative;
+width:220px;
+height:8px;
+background:#111;
+border:1px solid #333;
+border-radius:4px;
+overflow:hidden;
+}
+
+.abfill{
+width:0%;
+height:100%;
+background:#ccc;
+border-radius:3px;
+transition:width .15s;
+}
+
+.abpct{
+width:118px;
+text-align:left;
+color:#999;
+font-size:11px;
+white-space:nowrap;
+}
+
+#bootbars{
+display:none;
+align-items:center;
+gap:7px;
+}
+
+#bootbars.on{
+display:flex;
+animation:bootdrop .5s cubic-bezier(.2,.85,.25,1);
+}
+
+@keyframes bootdrop{
+from{
+transform:translateY(-16px);
+opacity:0;
+}
+to{
+transform:translateY(0);
+opacity:1;
+}
+}
+
+#bootbars.done{
+transform:translateY(36px);
+opacity:0;
+transition:transform .5s cubic-bezier(.2,.85,.25,1),opacity .45s;
+pointer-events:none;
+}
+
+#fps{
+display:flex;
+align-items:center;
+gap:5px;
+color:#999;
+will-change:transform;
+}
+
+#fps svg{
+display:block;
+flex:0 0 auto;
+}
+
+#console{
+flex:0 0 auto;
+height:18vh;
+min-height:90px;
+max-height:200px;
+margin:0 8px 8px;
+padding:6px 8px;
+overflow-y:auto;
+font-size:12px;
+line-height:1.35;
+color:#999;
+background:#0a0a0a;
+border:1px solid #2a2a2a;
+white-space:pre-wrap;
+word-break:break-word;
+user-select:text;
+cursor:text;
+transform:translateY(135%);
+transition:transform .55s cubic-bezier(.2,.85,.25,1);
+}
+
+#console.in{
+transform:translateY(0);
+}
+
+#start{
+position:fixed;
+inset:0;
+z-index:10;
+display:flex;
+flex-direction:column;
+align-items:center;
+justify-content:space-between;
+background:transparent;
+transition:opacity .5s;
+}
+
+#start.hide{
+opacity:0;
+pointer-events:none;
+}
+
+#logoFly{
+margin-top:14vh;
+transition:transform .45s cubic-bezier(.2,.9,.25,1);
+}
+
+#logoFly img{
+max-height:200px;
+max-width:70vw;
+width:auto;
+height:auto;
+}
+
+#logoFly.up{
+transform:translateY(-13vh) scale(.32);
+}
+
+#loadFly{
+margin-bottom:30vh;
+cursor:pointer;
+user-select:none;
+-webkit-tap-highlight-color:transparent;
+transition:transform 1.15s cubic-bezier(.45,0,.6,1),opacity 1.15s linear;
+}
+
+#loadFly img{
+max-height:150px;
+max-width:40vw;
+width:auto;
+height:auto;
+display:block;
+transition:transform .15s;
+}
+
+#loadFly img:hover{
+transform:scale(1.08);
+}
+
+#loadFly.down{
+transform:translateY(32vh) scale(.8);
+opacity:0;
+}
+
+#fsBtn,#clearBtn,#saveBtn,#loginBtn,#netBtn,#exportBtn,#importBtn,#unlockBtn,#resetBtn{
+font:12px/1 monospace;
+color:#ccc;
+background:#0a0a0a;
+border:1px solid #2a2a2a;
+border-radius:4px;
+padding:4px 8px;
+cursor:pointer;
+transition:color .2s, border-color .2s, background .2s;
+}
+
+#fsBtn:hover,#clearBtn:hover,#exportBtn:hover,#importBtn:hover,#netBtn:hover{
+color:#fff;
+border-color:#444;
+}
+
+#unlockBtn:hover{
+color:#facc15;
+border-color:#eab308;
+}
+
+#resetBtn:hover{
+color:#f87171;
+border-color:#ef4444;
+}
+
+#netBtn.ok{
+color:#4ade80;
+border-color:#22c55e;
+}
+
+#netBtn.err{
+color:#f87171;
+border-color:#ef4444;
+}
+
+#saveBtn:hover{
+color:#4ade80;
+border-color:#22c55e;
+}
+
+#loginBtn:hover{
+color:#60a5fa;
+border-color:#3b82f6;
+}
+
+#gdAuth{
+position:fixed;
+inset:0;
+z-index:99999;
+display:none;
+align-items:center;
+justify-content:center;
+background:rgba(0,0,0,.75);
+font:13px/1.4 monospace;
+color:#ddd;
+backdrop-filter:blur(3px);
+}
+#gdAuth.on{display:flex;}
+#gdAuth .box{width:min(340px,90vw);background:#0d0d0d;border:1px solid #333;border-radius:8px;padding:18px;box-shadow:0 8px 32px rgba(0,0,0,.8);}
+#gdAuth .tabs{display:flex;gap:6px;margin-bottom:14px;}
+#gdAuth .tabs button,#gdAuth .go,#gdAuth .x{font:12px/1 monospace;color:#ccc;background:#0a0a0a;border:1px solid #2a2a2a;border-radius:4px;padding:7px 10px;cursor:pointer;transition:color .2s,border-color .2s;}
+#gdAuth .tabs button.sel{color:#fff;border-color:#22c55e;}
+#gdAuth label{display:block;margin:8px 0 3px;color:#999;}
+#gdAuth input{width:100%;box-sizing:border-box;font:13px monospace;color:#fff;background:#000;border:1px solid #333;border-radius:4px;padding:7px;}
+#gdAuth input:focus{border-color:#22c55e;outline:none;}
+#gdAuth .go{width:100%;margin-top:14px;color:#fff;border-color:#22c55e;background:#153a1a;}
+#gdAuth .go:hover{background:#1e4e24;}
+#gdAuth .x{float:right;padding:3px 7px;}
+#gdAuth .x:hover{color:#fff;border-color:#666;}
+#gdAuth .msg{min-height:18px;margin-top:10px;color:#f87171;}
+#gdAuth .msg.ok{color:#4ade80;}
+#gdAuth .links{display:flex;gap:14px;justify-content:center;margin-top:12px;font-size:12px;}
+#gdAuth .links a{color:#60a5fa;text-decoration:underline;}
+#gdAuth .who{margin:6px 0 10px;word-break:break-all;}
+
+.save-toast{
+position:fixed;
+bottom:24px;
+left:50%;
+transform:translateX(-50%) translateY(50px);
+background:rgba(15,15,15,.95);
+color:#4ade80;
+border:1px solid #22c55e;
+box-shadow:0 4px 16px rgba(0,0,0,.6);
+font:13px/1.4 monospace;
+padding:8px 16px;
+border-radius:6px;
+opacity:0;
+pointer-events:none;
+transition:transform .3s cubic-bezier(.2,.85,.25,1),opacity .3s ease;
+z-index:10000;
+}
+
+.save-toast.show{
+transform:translateX(-50%) translateY(0);
+opacity:1;
+}
+
+.save-toast.error{
+color:#f87171;
+border-color:#ef4444;
+}
+
+#version{
+color:#888;
+font-size:11px;
+white-space:nowrap;
+}
+
+#credit{
+color:#888;
+font-size:11px;
+white-space:nowrap;
+}
+
+#updateBadge{
+position:fixed;
+top:8px;
+right:12px;
+z-index:20;
+font:11px/1 monospace;
+color:rgba(255,255,255,.55);
+pointer-events:none;
+user-select:none;
+-webkit-user-select:none;
+text-shadow:0 1px 2px rgba(0,0,0,.7);
+}
+
+body.windowed-fullscreen #updateBadge{
+display:none !important;
+}
+
+#canvas:fullscreen{
+max-width:none;
+max-height:none;
+width:100%;
+height:100%;
+}
+
+#canvas:-webkit-full-screen{
+max-width:none;
+max-height:none;
+width:100%;
+height:100%;
+}
+
+body.windowed-fullscreen{
+overflow:hidden !important;
+}
+
+body.windowed-fullscreen #app{
+position:fixed !important;
+inset:0 !important;
+width:100vw !important;
+height:100vh !important;
+max-width:none !important;
+max-height:none !important;
+z-index:999999 !important;
+background:#000 !important;
+padding:0 !important;
+margin:0 !important;
+}
+
+body.windowed-fullscreen #stage{
+width:100% !important;
+height:100% !important;
+transform:none !important;
+}
+
+body.windowed-fullscreen #canvas{
+width:100% !important;
+height:100% !important;
+max-width:none !important;
+max-height:none !important;
+object-fit:contain !important;
+}
+
+body.windowed-fullscreen #logoDock,
+body.windowed-fullscreen #midbar{
+display:none !important;
+}
+
+#errOverlay{
+position:fixed;
+left:50%;
+top:12px;
+transform:translateX(-50%);
+z-index:50;
+max-width:min(92vw,720px);
+display:none;
+background:#1a0000;
+border:1px solid #a33;
+color:#ffd7d7;
+font-size:12px;
+padding:8px 12px;
+border-radius:6px;
+white-space:pre-wrap;
+}
+
+#errOverlay.on{
+display:block;
+}
+</style>
+</head>
+
+<body>
+
+<div id="errOverlay" role="alert"></div>
+<div id="bg"></div>
+<div id="updateBadge">updated to 2.209!</div>
+
+<div id="app">
+
+<div id="logoDock">
+<img src="ref/logo.png" alt="logo" onerror="this.style.display='none'">
+</div>
+
+<div id="stage">
+<canvas id="canvas" width="1920" height="1080"></canvas>
+</div>
+
+<div id="midbar">
+
+<div id="bars">
+
+<div class="abrow">
+<span class="ablabel" id="wasmLabel">WASM</span>
+<div class="abtrack">
+<div class="abfill" id="wasmFill"></div>
+</div>
+<span class="abpct" id="wasmPct">0%</span>
+</div>
+
+<div class="abrow">
+<span class="ablabel" id="dataLabel">DATA</span>
+<div class="abtrack">
+<div class="abfill" id="dataFill"></div>
+</div>
+<span class="abpct" id="dataPct">0%</span>
+</div>
+
+</div>
+
+<div id="bootbars">
+<span class="ablabel" id="bootLabel">BOOT</span>
+<div class="abtrack">
+<div class="abfill" id="bootFill"></div>
+</div>
+<span class="abpct" id="bootPct">0%</span>
+</div>
+
+<div id="fps">
+<svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true">
+<rect x="1.2" y="2" width="13.6" height="9" rx="1.6" fill="none" stroke="#888" stroke-width="1.4"/>
+<rect x="6.5" y="12" width="3" height="2" fill="#888"/>
+<rect x="4.5" y="14.2" width="7" height="1.3" rx="0.6" fill="#888"/>
+</svg>
+<span id="fpsval">-- fps</span>
+</div>
+<span id="perfval" style="font-size:10px" title="Queue delay is event-to-game polling, not total display latency"></span>
+
+<button id="fsBtn" type="button">Fullscreen</button>
+<button id="netBtn" type="button" title="Test server connection & switch relay">Testing...</button>
+
+<button id="saveBtn" type="button" title="Save your game progress now">Save Game</button>
+<button id="loginBtn" type="button" title="Log in or sign up with your Geometry Dash account">Log in</button>
+<button id="exportBtn" type="button" title="Export save data to a JSON backup file">Export</button>
+<button id="importBtn" type="button" title="Import save data from a backup file (.json or .dat)">Import</button>
+<input type="file" id="importFile" accept=".json,.dat" style="display:none">
+<button id="unlockBtn" type="button" title="Unlock all icons, colors, levels, vaults, and stats">Unlock All</button>
+<button id="resetBtn" type="button" title="Reset all game progress (icons, colors, levels, stats) to start fresh">Reset Progress</button>
+
+<button id="clearBtn" type="button" title="Clear cached game download files (keeps saved progress)">
+Clear cache
+</button>
+
+<span id="version"></span>
+<span id="credit">from bog, &lt;3</span>
+
+</div>
+
+<div id="console"></div>
+<div id="saveToast" class="save-toast" role="status" aria-live="polite"></div>
+
+<div id="gdAuth">
+<div class="box">
+<button class="x" type="button" data-a="close">×</button>
+<div id="gaOut"></div>
+<div id="gaIn">
+<div class="tabs">
+<button type="button" data-t="in" class="sel">Log in</button>
+<button type="button" data-t="up">Sign up</button>
+</div>
+<label>Username</label>
+<input id="gaU" autocomplete="username" maxlength="20">
+<label id="gaEL" style="display:none">Email</label>
+<input id="gaE" type="email" autocomplete="email" style="display:none">
+<label>Password</label>
+<input id="gaP" type="password" autocomplete="current-password">
+<label id="gaCL" style="display:none">Confirm password</label>
+<input id="gaC" type="password" autocomplete="new-password" style="display:none">
+<button class="go" type="button" id="gaGo">Log in</button>
+<div class="links" id="gaLinks">
+<a href="https://www.boomlings.com/database/accounts/lostpassword.php" target="_blank" rel="noopener noreferrer">Forgot password?</a>
+<a href="https://www.boomlings.com/database/accounts/lostusername.php" target="_blank" rel="noopener noreferrer">Forgot username?</a>
+</div>
+</div>
+<div class="msg" id="gaM"></div>
+</div>
+</div>
+
+</div>
+
+<div id="start">
+
+<div id="logoFly">
+<img src="ref/logo.png" alt="logo" onerror="this.style.display='none'">
+</div>
+
+<div id="loadFly">
+<img src="ref/load.png" alt="load"
+onerror="this.parentElement.textContent='LOADING…';this.remove()">
+</div>
+
+</div>
+
+<script src="gd_assets.js?v=9274beaaad27e3fbd46ebce7-mem1"></script>
+<script>
+
+var consoleEl=document.getElementById('console');
+
+try{
+Error.stackTraceLimit=400;
+}catch(e){}
+
+var gdParams=new URLSearchParams(location.search);
+var gdQuality=gdParams.get('quality');
+var gdRes=gdParams.get('res');
+var gdLowMemory=gdQuality==='low'||gdRes==='low'||(gdQuality!=='high'&&gdRes!=='high'&&navigator.deviceMemory>0&&navigator.deviceMemory<=4);
+if(gdLowMemory){
+var gdCanvas=document.getElementById('canvas');
+if(gdCanvas){
+gdCanvas.width=1280;
+gdCanvas.height=720;
+}
+}
+
+var GD_DEBUG=/[?&]debug(=|&|$)/.test(location.search);
+
+if(!GD_DEBUG){
+
+try{
+console.log=console.info=console.debug=function(){};
+}catch(e){}
+
+consoleEl.style.display='none';
+}
+
+var logQueue=[];
+var logScheduled=false;
+
+window.gdLogRaw=[];
+
+var GD_LOG_DOM_MAX=4000;
+
+window.gdLogDump=function(){
+return window.gdLogRaw.join('\n');
+};
+
+function flushLog(){
+
+logScheduled=false;
+
+if(!logQueue.length)return;
+
+var frag=document.createDocumentFragment();
+
+for(var i=0;i<logQueue.length;i++){
+
+var line=document.createElement('div');
+
+line.textContent=logQueue[i];
+
+frag.appendChild(line);
+}
+
+logQueue=[];
+
+var nearBottom=
+consoleEl.scrollHeight-
+consoleEl.scrollTop-
+consoleEl.clientHeight<40;
+
+consoleEl.appendChild(frag);
+
+while(consoleEl.childNodes.length>GD_LOG_DOM_MAX)
+consoleEl.removeChild(consoleEl.firstChild);
+
+if(nearBottom)
+consoleEl.scrollTop=consoleEl.scrollHeight;
+}
+
+var seenDep=Object.create(null);
+
+var QUIET=[
+'[perf]','[frame]','[webgl]','[io]','[tex]','[pngc]',
+'[pngd]','[fmtf]','[sink]','[htb]','[disp]','[rawin]',
+'[touch]','[cte]','[list]','[drs]','[tex2]'
+];
+
+function isQuiet(str){
+
+for(var i=0;i<QUIET.length;i++)
+if(str.lastIndexOf(QUIET[i],0)===0)
+return true;
+
+return false;
+}
+
+function say(s){
+
+if(!GD_DEBUG)return;
+
+var str=String(s);
+
+if(!isQuiet(str))
+console.log(s);
+
+if(
+str.indexOf('dependency: ')===0||
+str.indexOf('still waiting on run dependencies')===0||
+str==='(end of list)'
+){
+
+if(seenDep[str])return;
+
+seenDep[str]=1;
+}
+
+window.gdLogRaw.push(str);
+
+if(window.gdLogRaw.length>400000)
+window.gdLogRaw.splice(0,100000);
+
+logQueue.push(str);
+
+if(!logScheduled){
+
+logScheduled=true;
+
+requestAnimationFrame(flushLog);
+}
+}
+
+var gdProg=0;
+var gdProgDone=false;
+
+var gdAssetDone={
+wasm:false,
+data:false
+};
+
+var gdAssetsFell=false;
+
+var wasmFill=document.getElementById('wasmFill');
+var dataFill=document.getElementById('dataFill');
+
+var wasmPct=document.getElementById('wasmPct');
+var dataPct=document.getElementById('dataPct');
+
+var wasmLabel=document.getElementById('wasmLabel');
+var dataLabel=document.getElementById('dataLabel');
+
+var bootFill=document.getElementById('bootFill');
+var bootPct=document.getElementById('bootPct');
+
+function gdFmtSize(n){
+
+if(!n)return '0 MB';
+
+if(n<1048576)
+return Math.round(n/1024)+' KB';
+
+return (n/1048576).toFixed(1)+' MB';
+}
+
+function gdFormatBytes(n){
+return gdFmtSize(n);
+}
+
+/*
+ * GD 2.209 FULL ASSET SIZES (gd_assets.json)
+ *
+ * WASM = 123,481,510 bytes
+ * DATA = 322,237,583 bytes
+ */
+
+var GD_SIZE_HINT={
+wasm:123481510,
+data:322237583
+};
+
+var GD_BUILD_ID='9274beaaad27e3fbd46ebce7';
+
+var GD_ASSET_CACHE='gdwasm-assets';
+
+function gdClearCache(){
+
+if(!confirm(
+'Clear cached game download files on this site?\n'+
+'Your saved progress and login will be kept.\n'+
+'The game reloads afterwards.'
+))
+return;
+
+try{
+
+if(Module&&Module._gd_autosave_set)
+Module._gd_autosave_set(0);
+
+}catch(e){}
+
+var jobs=[];
+
+if(window.caches)
+jobs.push(caches.delete(GD_ASSET_CACHE));
+
+try{
+
+localStorage.removeItem('gdWasmSize');
+localStorage.removeItem('gdDataSize');
+
+}catch(e){}
+
+Promise.all(jobs).then(
+function(){location.reload();},
+function(){location.reload();}
+);
+}
+
+function gdSizeHint(which){
+
+return which==='wasm'
+?GD_SIZE_HINT.wasm
+:GD_SIZE_HINT.data;
+}
+
+function gdLearnedSize(which){
+
+try{
+
+return Number(
+localStorage.getItem(
+which==='wasm'
+?'gdWasmSize'
+:'gdDataSize'
+)
+)||0;
+
+}catch(e){
+return 0;
+}
+}
+
+function setAssetBar(which,loaded,total){
+
+var fill=
+which==='wasm'
+?wasmFill
+:dataFill;
+
+var pctEl=
+which==='wasm'
+?wasmPct
+:dataPct;
+
+var label=
+which==='wasm'
+?wasmLabel
+:dataLabel;
+
+if(!fill)return;
+
+var name=
+which==='wasm'
+?'WASM'
+:'DATA';
+
+var learned=gdLearnedSize(which);
+
+var hint=gdSizeHint(which);
+
+var known=hint>0
+?hint
+:(learned>0
+?learned
+:(total>0
+?total
+:0));
+
+var exact=known>0;
+
+if(label){
+
+label.textContent=
+name+' ('+
+(exact?'':'~')+
+gdFmtSize(known>0
+?known
+:(which==='wasm'
+?110*1024*1024
+:320*1024*1024))+
+')';
+}
+
+var p;
+
+if(known>0)
+p=Math.min(100,loaded/known*100);
+else{
+
+var est=
+which==='wasm'
+?110*1024*1024
+:320*1024*1024;
+
+p=Math.min(95,loaded/est*95);
+}
+
+fill.style.width=p.toFixed(1)+'%';
+
+if(loaded<=0)
+pctEl.textContent='0%';
+
+else if(known>0)
+pctEl.textContent=
+p.toFixed(0)+'% ('+
+gdFmtSize(loaded)+')';
+
+else
+pctEl.textContent=gdFmtSize(loaded);
+
+if(known>0&&loaded>=known){
+
+gdAssetDone[which]=true;
+
+try{
+
+localStorage.setItem(
+which==='wasm'
+?'gdWasmSize'
+:'gdDataSize',
+String(Math.max(loaded,known))
+);
+
+}catch(e){}
+}
+
+if(gdAssetDone.wasm&&gdAssetDone.data)
+assetsDone();
+}
+
+function forceAssetsDone(){
+
+gdAssetDone.wasm=true;
+gdAssetDone.data=true;
+
+setAssetBar('wasm',1,1);
+setAssetBar('data',1,1);
+
+assetsDone();
+}
+
+function assetsDone(){
+
+if(gdAssetsFell)return;
+
+gdAssetsFell=true;
+
+var bars=document.getElementById('bars');
+var boot=document.getElementById('bootbars');
+
+if(bars)
+bars.classList.add('fall');
+
+setTimeout(function(){
+
+if(bars)
+bars.style.display='none';
+
+if(boot)
+boot.classList.add('on');
+
+},520);
+}
+
+function bootDone(){
+
+var boot=document.getElementById('bootbars');
+
+if(!boot||boot.classList.contains('done'))
+return;
+
+boot.classList.add('done');
+
+setTimeout(function(){
+boot.style.display='none';
+},520);
+}
+
+function setProgress(p,exact){
+
+if(gdProgDone&&p<100)
+return;
+
+p=Math.max(0,Math.min(100,p));
+
+if(p<gdProg&&!exact)
+return;
+
+gdProg=p;
+
+if(bootFill)
+bootFill.style.width=p.toFixed(1)+'%';
+
+if(bootPct)
+bootPct.textContent=p.toFixed(0)+'%';
+
+if(p>=100){
+
+gdProgDone=true;
+bootDone();
+if(typeof gdProgressTimer!=='undefined'&&gdProgressTimer){
+clearInterval(gdProgressTimer);
+gdProgressTimer=null;
+}
+}
+}
+
+function resetProgress(){
+
+gdProgDone=false;
+gdProg=0;
+gdAssetsFell=false;
+if(typeof gdProgressTimer!=='undefined'&&!gdProgressTimer&&typeof gdProgressTick==='function'){
+gdProgressTimer=setInterval(gdProgressTick,200);
+}
+
+gdAssetDone={
+wasm:false,
+data:false
+};
+
+var bars=document.getElementById('bars');
+var boot=document.getElementById('bootbars');
+
+if(bars){
+
+bars.style.display='';
+bars.classList.remove('fall');
+}
+
+if(boot){
+
+boot.classList.remove('on');
+boot.classList.remove('done');
+}
+
+setAssetBar(
+'wasm',
+0,
+gdLearnedSize('wasm')
+);
+
+setAssetBar(
+'data',
+0,
+gdLearnedSize('data')
+);
+
+if(bootFill)
+bootFill.style.width='0%';
+
+if(bootPct)
+bootPct.textContent='0%';
+}
+
+window.gdFirstFrame=function(){
+
+forceAssetsDone();
+setProgress(100);
+};
+
+var gdSaveTimer=null;
+var gdLastSave=0;
+var gdToastTimer=null;
+var gdProgressTimer=null;
+
+function gdBytesToBase64(u8){
+if(!u8||!u8.byteLength) return '';
+var CHUNK=0x8000;
+var chunks=[];
+for(var i=0;i<u8.byteLength;i+=CHUNK){
+chunks.push(String.fromCharCode.apply(null, u8.subarray(i, i+CHUNK)));
+}
+return btoa(chunks.join(''));
+}
+
+window.__gdLastSavePersistTime=0;
+window.__gdOnSavePersisted=function(nm, bytes){
+window.__gdLastSavePersistTime=Date.now();
+};
+
+function showSaveToast(msg, isError){
+var t=document.getElementById('saveToast');
+if(!t) return;
+t.textContent=msg;
+t.className='save-toast'+(isError?' error':'')+' show';
+if(gdToastTimer) clearTimeout(gdToastTimer);
+gdToastTimer=setTimeout(function(){
+t.classList.remove('show');
+}, 2800);
+}
+
+function gdPerformSave(showToast){
+if(window.__gdPreventSave) return false;
+if(!window.__gdRuntimeReady||!window.Module) return false;
+try{
+var beforeTime=Date.now();
+if(Module._gd_request_save)
+Module._gd_request_save();
+
+var wasPersisted=(window.__gdLastSavePersistTime&&window.__gdLastSavePersistTime>=beforeTime);
+
+if(!wasPersisted&&Module.FS){
+var saveFiles=['CCGameManager.dat','CCLocalLevels.dat'];
+saveFiles.forEach(function(fname){
+var paths=['/Resources/'+fname, fname, '/AppData/'+fname];
+for(var i=0; i<paths.length; i++){
+try{
+var data=Module.FS.readFile(paths[i]);
+if(data&&data.byteLength>0){
+try{
+if(data.byteLength < 4 * 1024 * 1024){
+var b64=gdBytesToBase64(data);
+localStorage.setItem('gdwasm_save_'+fname, b64);
+localStorage.setItem('gdwasm_save_AppData/'+fname, b64);
+}
+}catch(e){}
+try{
+var req=indexedDB.open('gdwasm_saves', 1);
+req.onupgradeneeded=function(){
+req.result.createObjectStore('files');
+};
+req.onsuccess=function(){
+try{
+var tx=req.result.transaction('files','readwrite');
+var store=tx.objectStore('files');
+store.put(data, 'AppData/'+fname);
+store.put(data, fname);
+}catch(e){}
+};
+}catch(e){}
+break;
+}
+}catch(e){}
+}
+});
+}
+gdLastSave=Date.now();
+if(showToast){
+showSaveToast('Game progress saved!');
+}
+return true;
+}catch(e){
+say('[save] error: '+e);
+if(showToast){
+showSaveToast('Save error: '+e, true);
+}
+return false;
+}
+}
+
+window.__gdLastInputTime=Date.now();
+window.__gdHasHeldInput=function(){
+try{
+if(window.__gdButtonsDown) return true;
+if(window.Module&&Module.gdKeyState){
+var ks=Module.gdKeyState;
+for(var i=0;i<ks.length;i++){
+if(ks[i]) return true;
+}
+}
+}catch(e){}
+return false;
+};
+function gdRecordInputActivity(){
+window.__gdLastInputTime=Date.now();
+}
+window.addEventListener('keydown', gdRecordInputActivity, true);
+window.addEventListener('mousedown', gdRecordInputActivity, true);
+window.addEventListener('pointerdown', gdRecordInputActivity, true);
+window.addEventListener('touchstart', gdRecordInputActivity, true);
+
+var gdSaveScheduledAt=0;
+
+function scheduleSave(now){
+if(!window.__gdRuntimeReady) return;
+if(gdSaveTimer) clearTimeout(gdSaveTimer);
+if(now){
+gdSaveTimer=null;
+gdPerformSave(false);
+return;
+}
+gdSaveScheduledAt=Date.now();
+gdSaveTimer=setTimeout(function(){
+gdSaveTimer=null;
+var nowTime=Date.now();
+if(nowTime-gdLastSave<10000) return;
+// If the player pressed any jump/movement inputs SINCE this save was scheduled
+// or is currently holding a key/mouse button, defer saving so active holds never freeze.
+if(window.__gdLastInputTime>gdSaveScheduledAt||window.__gdHasHeldInput()) return;
+gdPerformSave(false);
+}, 2000);
+}
+
+// Background idle autosave check:
+// Runs every 15s, but only saves if:
+// 1. The player has been idle/inactive for at least 6 seconds and has no held inputs
+// 2. At least 60 seconds have elapsed since the last save
+// This ensures active jumps and level runs are NEVER interrupted by sudden freezes.
+setInterval(function(){
+if(!window.__gdRuntimeReady) return;
+if(window.__gdHasHeldInput()) return;
+var now=Date.now();
+if(now-window.__gdLastInputTime<6000) return;
+if(now-gdLastSave<60000) return;
+gdPerformSave(false);
+}, 15000);
+
+window.addEventListener('beforeunload', function(){
+gdPerformSave(false);
+});
+window.addEventListener('pagehide', function(){
+gdPerformSave(false);
+});
+document.addEventListener('visibilitychange', function(){
+if(document.hidden) scheduleSave(true);
+});
+window.addEventListener('blur', function(){
+scheduleSave(true);
+});
+document.addEventListener('keydown', function(e){
+if(e.key==='Escape'||e.code==='Escape'){
+scheduleSave(false);
+}
+}, true);
+
+function gdProgressTick(){
+
+if(!window.__gdLoadStarted||gdProgDone)
+return;
+
+if(!gdAssetsFell){
+
+var df=Module.dataFileDownloads;
+
+if(df){
+
+for(var k in df){
+
+var e=df[k];
+
+var which=/wasm/i.test(k)
+?'wasm'
+:(/\.data/i.test(k)
+?'data'
+:null);
+
+if(which)
+setAssetBar(
+which,
+e.loaded||0,
+e.total||0
+);
+}
+}
+}
+else if(gdProg<78){
+
+setProgress(gdProg+0.35);
+}
+}
+
+gdProgressTimer=setInterval(gdProgressTick,200);
+
+document.addEventListener(
+'visibilitychange',
+function(){
+
+if(!document.hidden)
+gdProgressTick();
+
+}
+);
+
+(function(){
+
+var fpsEl=document.getElementById('fpsval');
+var benchmarkButton, benchmarkResult;
+if(/[?&]perf(=|&|$)/.test(location.search)){
+benchmarkButton=document.createElement('button');
+benchmarkButton.textContent='20s test';
+benchmarkButton.disabled=true;
+benchmarkButton.title='Measure gameplay FPS, frame pacing and queued input for 20 seconds. Keep the game focused.';
+benchmarkButton.style.cssText='font:12px monospace;color:#ccc;background:#0a0a0a;border:1px solid #2a2a2a;border-radius:4px;padding:4px 8px;cursor:pointer';
+benchmarkResult=document.createElement('span');
+benchmarkResult.id='benchmarkResult';
+benchmarkResult.style.fontSize='11px';
+var midbarEl=document.getElementById('midbar');
+if(midbarEl){
+midbarEl.appendChild(benchmarkButton);
+midbarEl.appendChild(benchmarkResult);
+}
+benchmarkButton.addEventListener('click',function(){
+if(!Module.gdBeginBenchmark)return;
+benchmarkResult.textContent='';
+Module.gdBeginBenchmark(20000);
+Module.canvas.focus({preventScroll:true});
+});
+}
+
+var lastT=performance.now();
+var lastN=0;
+var primed=false;
+
+function tick(now){
+
+if(now-lastT>=500){
+
+if(!window.__gdRuntimeReady){
+
+lastT=now;
+requestAnimationFrame(tick);
+return;
+}
+
+var n=0;
+
+if(benchmarkButton){
+var result=Module.gdBenchmark;
+benchmarkButton.disabled=!Module.gdBeginBenchmark||!!(result&&result.running);
+benchmarkButton.textContent=result&&result.running?'Testing '+Math.max(0,20-Math.floor(result.elapsedMs/1000))+'s':'20s test';
+if(result&&!result.running){
+benchmarkResult.textContent=result.error||(result.meanFps.toFixed(1)+' fps · p95 '+result.frameP95Ms.toFixed(1)+' ms · max '+result.frameMaxMs.toFixed(1)+' ms · heap '+Math.round(result.heapMiB)+' MiB'+(result.inputP95Ms===null?'':' · input '+result.inputP95Ms.toFixed(1)+' ms'));
+}
+}
+
+try{
+
+if(Module._gd_frames_get)
+n=Module._gd_frames_get()|0;
+
+}catch(e){}
+
+if(n>0){
+
+if(primed)
+
+fpsEl.textContent=
+Math.round(
+(n-lastN)*1000/(now-lastT)
+)+' fps';
+
+var perf=document.getElementById('perfval');
+if(perf&&/[?&]perf(=|&|$)/.test(location.search)&&Module.gdInputStats){
+var stats=Module.gdInputStats;
+var details='Frame p95 '+(stats.frameP95Ms?stats.frameP95Ms.toFixed(1):'--')+' ms';
+if(stats.samples) details+=' | input queue p95 '+(stats.queueP95Ms?stats.queueP95Ms.toFixed(1):'--')+' ms';
+if(Module.HEAPU8) details+=' | WASM '+Math.round(Module.HEAPU8.byteLength/1048576)+' MiB';
+var render=Module.gdRenderStats;
+if(render) details+=' | GL matrices '+render.matrixUploads+' ('+render.matrixSkipped+' cached), empty draws '+render.emptyDrawsSkipped;
+var audio=Module.__gdAudio;
+if(audio&&audio.ctx){
+details+=' | audio '+audio.ctx.state;
+if(audio.metrics) details+=' (starts '+audio.metrics.starts+', seeks '+audio.metrics.seeks+')';
+}
+perf.textContent=details;
+if(stats.pointerClient) perf.title='Pointer client '+stats.pointerClient.join(',')+'; game '+stats.pointerGame.join(',');
+}
+
+lastN=n;
+primed=true;
+
+if(!window.__gdGotFrame){
+
+window.__gdGotFrame=true;
+window.__gdInputReady=true;
+if(window.__gdAckFocus) window.__gdAckFocus();
+document.body.classList.add('playing');
+setProgress(100);
+}
+}
+else if(!primed){
+
+fpsEl.textContent='-- fps';
+}
+
+lastT=now;
+}
+
+requestAnimationFrame(tick);
+}
+
+requestAnimationFrame(tick);
+
+})();
+
+function dumpTrace(){
+
+if(!window.__gdRuntimeReady){
+
+say('runtime not initialized; no trace');
+return;
+}
+
+try{
+
+if(!Module._gd_trace_count){
+
+say('no trace exports');
+return;
+}
+
+var n=Module._gd_trace_count();
+var m=Math.min(48,n);
+var out=[];
+
+for(var i=0;i<m;i++){
+
+var va=Module._gd_trace_at(i);
+
+if(typeof va==='bigint')
+va=Number(va&0xffffffffn);
+else
+va=va>>>0;
+
+out.push('0x'+va.toString(16));
+}
+
+say(
+'TRACE total='+n+
+' newest-first: '+out.join(' ')
+);
+
+}catch(e){
+say('trace dump failed: '+e);
+}
+}
+
+function dumpRegs(){
+
+if(!window.__gdRuntimeReady)
+return;
+
+try{
+
+if(!Module._gd_reg){
+
+say('no register export');
+return;
+}
+
+var names=[
+'RAX','RCX','RDX','RBX',
+'RSP','RBP','RSI','RDI',
+'R8','R9','R10','R11',
+'R12','R13','R14','R15'
+];
+
+var out=[];
+
+for(var i=0;i<names.length;i++){
+
+var v=Module._gd_reg(i);
+
+var hex=
+typeof v==='bigint'
+?(v&0xffffffffffffffffn)
+.toString(16)
+.padStart(16,'0')
+:(v>>>0)
+.toString(16)
+.padStart(8,'0');
+
+out.push(
+names[i]+'=0x'+hex
+);
+}
+
+say('REGS '+out.join(' '));
+
+if(Module._gd_where){
+
+var w=Module._gd_where();
+
+say(
+'WHERE va=0x'+
+(typeof w==='bigint'
+?(w&0xffffffffn).toString(16)
+:(w>>>0).toString(16))
+);
+}
+
+}catch(e){
+say('register dump failed: '+e);
+}
+}
+
+function gdErrStack(what,e,reason){
+
+var msg=what+(reason||'');
+
+if(e&&e.stack)
+msg+='\n'+e.stack;
+else if(reason&&reason.stack)
+msg+='\n'+reason.stack;
+
+say(msg);
+
+dumpRegs();
+dumpTrace();
+}
+
+window.addEventListener('error',function(e){
+
+gdErrStack(
+'ERROR: ',
+e.error,
+e.message
+);
+});
+
+window.addEventListener(
+'unhandledrejection',
+function(e){
+
+gdErrStack(
+'REJECT: ',
+e.reason,
+e.reason
+);
+
+}
+);
+
+function writeSaveToModuleFS(rawKey, uint8Data){
+if(!Module.FS||!uint8Data||!uint8Data.byteLength) return;
+var rawStr=String(rawKey);
+var cleanName=rawStr.replace(/^AppData\//i,'').replace(/^\/+/,'');
+var targets=[
+'/Resources/'+cleanName,
+'/'+cleanName,
+'/AppData/'+cleanName,
+'/AppData/Local/GeometryDash/'+cleanName
+];
+targets.forEach(function(dest){
+try{
+var parts=dest.split('/');
+var cur='';
+for(var i=1;i<parts.length-1;i++){
+cur+='/'+parts[i];
+try{
+Module.FS.stat(cur);
+}catch(e1){
+try{Module.FS.mkdir(cur);}catch(e2){}
+}
+}
+Module.FS.writeFile(dest,uint8Data);
+}catch(err){
+say('[persist] writeFile '+dest+' err: '+err);
+}
+});
+say('[persist] restored '+cleanName+' ('+uint8Data.byteLength+' bytes) to /Resources and /AppData');
+}
+
+function restoreFromLocalStorage(){
+var count=0;
+var saveFiles=['CCGameManager.dat','CCLocalLevels.dat'];
+saveFiles.forEach(function(fname){
+var b64=localStorage.getItem('gdwasm_save_'+fname)||localStorage.getItem('gdwasm_save_AppData/'+fname);
+if(b64){
+try{
+var bin=atob(b64);
+var u8=new Uint8Array(bin.length);
+for(var i=0;i<bin.length;i++) u8[i]=bin.charCodeAt(i);
+writeSaveToModuleFS(fname,u8);
+count++;
+try{
+var req=indexedDB.open('gdwasm_saves',1);
+req.onsuccess=function(){
+try{
+var tx=req.result.transaction('files','readwrite');
+var store=tx.objectStore('files');
+store.put(u8,'AppData/'+fname);
+store.put(u8,fname);
+}catch(e){}
+};
+}catch(e){}
+}catch(e){
+say('[persist] localStorage restore '+fname+' err: '+e);
+}
+}
+});
+return count;
+}
+
+function restoreSaves(then){
+
+var called=false;
+
+function finish(){
+if(!called){
+called=true;
+then();
+}
+}
+
+setTimeout(finish,3000);
+
+try{
+
+var req=indexedDB.open('gdwasm_saves',1);
+
+req.onupgradeneeded=function(){
+req.result.createObjectStore('files');
+};
+
+req.onerror=function(){
+say('[persist] idb open failed, trying localStorage');
+restoreFromLocalStorage();
+finish();
+};
+
+req.onsuccess=function(){
+
+var store,keysReq;
+
+try{
+store=req.result
+.transaction('files','readonly')
+.objectStore('files');
+
+keysReq=store.getAllKeys();
+}catch(e){
+restoreFromLocalStorage();
+finish();
+return;
+}
+
+keysReq.onerror=function(){
+restoreFromLocalStorage();
+finish();
+};
+
+keysReq.onsuccess=function(){
+
+var keys=keysReq.result||[];
+
+say(
+'[persist] restore: '+
+keys.length+
+' file(s) in DB'+
+(keys.length?': '+keys.join(', '):'')
+);
+
+if(!keys.length){
+restoreFromLocalStorage();
+finish();
+return;
+}
+
+var pending=keys.length;
+
+function one(){
+if(--pending===0){
+// Fallback check: if any standard save file is missing in DB, check localStorage
+['CCGameManager.dat','CCLocalLevels.dat'].forEach(function(f){
+var hasF=keys.some(function(k){
+return String(k).indexOf(f)!==-1;
+});
+if(!hasF){
+var b64=localStorage.getItem('gdwasm_save_'+f);
+if(b64){
+try{
+var bin=atob(b64);
+var u8=new Uint8Array(bin.length);
+for(var i=0;i<bin.length;i++) u8[i]=bin.charCodeAt(i);
+writeSaveToModuleFS(f,u8);
+}catch(e){}
+}
+}
+});
+finish();
+}
+}
+
+keys.sort(function(a,b){
+var sa=String(a), sb=String(b);
+var aa=/^AppData\//i.test(sa)?1:0, ab=/^AppData\//i.test(sb)?1:0;
+return aa-ab || (sa<sb?-1:sa>sb?1:0);
+});
+
+keys.forEach(function(k){
+
+var g=store.get(k);
+
+g.onerror=one;
+
+g.onsuccess=function(){
+
+try{
+
+if(g.result&&g.result.byteLength){
+var u8=new Uint8Array(g.result);
+writeSaveToModuleFS(k,u8);
+
+try{
+var clean=String(k).replace(/^AppData\//i,'').replace(/^\/+/,'');
+if(u8.byteLength < 4 * 1024 * 1024){
+localStorage.setItem('gdwasm_save_'+clean, gdBytesToBase64(u8));
+}
+}catch(e){}
+}
+
+}catch(e){
+say('[persist] restore '+k+': '+e);
+}
+
+one();
+};
+
+});
+};
+};
+
+}catch(e){
+restoreFromLocalStorage();
+finish();
+}
+}
+
+var Module={
+
+canvas:document.getElementById('canvas'),
+
+gdInputQueue:[],
+
+gdCursorPos:[0,0],
+
+locateFile:function(p){
+return p+'?v='+GD_BUILD_ID;
+},
+
+preRun:[function(){
+try{
+if(Module.FS){
+Module.FS.stat('/Resources');
+Module.FS.chdir('/Resources');
+}
+}catch(e){}
+}],
+
+get dataFileDownloads(){
+return this.__dfd;
+},
+
+set dataFileDownloads(v){
+
+if(this.__dfd===v)
+return;
+
+this.__dfd=new Proxy(v||{},{
+
+set:function(t,k,val){
+
+t[k]=val;
+
+try{
+
+var which=/wasm/i.test(k)
+?'wasm'
+:(/\.data/i.test(k)
+?'data'
+:null);
+
+if(which)
+
+setAssetBar(
+which,
+(val&&val.loaded)||0,
+(val&&val.total)||0
+);
+
+}catch(e){}
+
+return true;
+}
+});
+},
+
+instantiateWasm:function(imports,success){
+return GDAssets.instantiateWasm(imports,success);
+},
+
+print:function(s){
+say(s);
+},
+
+printErr:function(s){
+say(s);
+},
+
+setStatus:function(t){
+
+if(!t)return;
+
+var m=/\((\d+)\/(\d+)\)/.exec(t);
+
+if(m){
+
+var total=+m[2]||1;
+
+setProgress(
++m[1]/total*78
+);
+
+}
+else if(
+t.indexOf('Downloading')===0
+){
+
+setProgress(4);
+
+}
+else if(
+t.indexOf('Running')===0
+){
+
+forceAssetsDone();
+setProgress(80);
+
+}
+else if(
+t.indexOf('Compiling')===0
+){
+
+setProgress(76);
+}
+},
+
+onRuntimeInitialized:function(){
+
+window.__gdRuntimeReady=true;
+
+if(Module._gd_log_set)
+Module._gd_log_set(GD_DEBUG?1:0);
+
+if(Module._gd_autosave_set){
+try{Module._gd_autosave_set(0);}catch(e){}
+}
+
+setProgress(82);
+
+try{
+
+Module.FS.chdir('/Resources');
+
+}catch(e){
+
+say(
+'FS.chdir failed: '+e
+);
+}
+
+setTimeout(function(){
+
+restoreSaves(function(){
+
+window.__gdSavesRestored=true;
+setProgress(88);
+
+try{
+
+const r=Module._gd_boot();
+
+setProgress(92);
+
+if(
+r&&
+typeof r.then==='function'
+){
+
+r.then(function(){
+
+say('gd_boot resolved');
+window.__gdBootDone=true;
+
+setProgress(100);
+
+if(Module._gd_autosave_set){
+try{Module._gd_autosave_set(0);}catch(e){}
+}
+
+})
+.catch(function(e){
+
+try{
+
+var ov=
+document.getElementById(
+'errOverlay'
+);
+
+if(ov){
+
+ov.textContent=
+'The game crashed ('+
+e+
+'). Reload the page to keep playing. Open it with ?debug to see logs.';
+
+ov.classList.add('on');
+}
+
+}catch(e2){}
+
+say(
+'gd_boot rejected: '+e
+);
+
+if(e&&e.stack)
+say('STACK: '+e.stack);
+
+dumpTrace();
+
+});
+
+}
+else{
+
+say(
+'gd_boot returned (sync)'
+);
+window.__gdBootDone=true;
+
+setProgress(100);
+
+if(Module._gd_autosave_set){
+try{Module._gd_autosave_set(0);}catch(e){}
+}
+
+}
+
+}catch(e){
+
+say(
+'gd_boot exception: '+e
+);
+}
+
+});
+
+},100);
+}
+};
+
+var started=false;
+
+function gdStart(){
+
+if(started)
+return;
+
+try{
+var AC=window.AudioContext||window.webkitAudioContext;
+if(AC&&!Module.gdAudioContext) Module.gdAudioContext=new AC({latencyHint:'interactive'});
+if(Module.gdAudioContext) Module.gdAudioContext.resume().catch(function(){});
+}catch(_){}
+
+started=true;
+
+window.__gdLoadStarted=true;
+
+resetProgress();
+
+var startEl=document.getElementById('start');
+var flyEl=document.getElementById('logoFly');
+
+var s=0.32;
+
+try{
+
+var dh=
+document.querySelector(
+'#logoDock img'
+).getBoundingClientRect().height;
+
+var fh=
+flyEl.querySelector(
+'img'
+).getBoundingClientRect().height;
+
+if(
+dh>0&&
+fh>0&&
+dh/fh<1
+)
+s=dh/fh;
+
+}catch(e){}
+
+flyEl.style.transform=
+'translateY(-13vh) scale('+s+')';
+
+document.getElementById(
+'loadFly'
+).classList.add('down');
+
+setTimeout(function(){
+startEl.classList.add('hide');
+},420);
+
+setTimeout(function(){
+document.getElementById(
+'logoDock'
+).classList.add('in');
+},420);
+
+setTimeout(function(){
+document.getElementById(
+'stage'
+).classList.add('in');
+},430);
+
+setTimeout(function(){
+document.getElementById(
+'midbar'
+).classList.add('in');
+},480);
+
+setTimeout(function(){
+document.getElementById(
+'console'
+).classList.add('in');
+},540);
+
+setTimeout(function(){
+
+startEl.style.display='none';
+
+window.__gdInputReady=true;
+
+if(window.__gdAckFocus)
+window.__gdAckFocus();
+
+},1700);
+
+function injectAfterFunction(code,patterns,wrapperCode,label){
+for(var i=0;i<patterns.length;i++){
+var idx=code.indexOf(patterns[i]);
+if(idx>=0){
+var after=code.slice(idx);
+var braceIdx=after.indexOf('{');
+if(braceIdx>=0){
+var braceCount=0;
+var funcEnd=-1;
+for(var j=braceIdx;j<after.length;j++){
+if(after[j]==='{') braceCount++;
+else if(after[j]==='}'){
+braceCount--;
+if(braceCount===0){
+funcEnd=j;
+break;
+}
+}
+}
+if(funcEnd>=0){
+var fullFunc=after.slice(0,funcEnd+1);
+var rest=after.slice(funcEnd+1);
+if(code.indexOf(fullFunc,idx+1)===-1){
+return {code:code.slice(0,idx)+fullFunc+'\n'+wrapperCode+rest,patched:true};
+}
+}
+}
+}
+}
+console.warn('['+label+'] target function not found or ambiguous; skipping patch');
+return {code:code,patched:false};
+}
+
+function loadModule(){
+
+GDAssets.loadScript()
+.then(function(code){
+
+try{
+var audioWrapper='('+function(){
+var orig=gd_js_audio;
+var chMap={};
+var pendingGrpStop1=null;
+function cancelGrpStop1(){
+if(pendingGrpStop1!==null){
+clearTimeout(pendingGrpStop1);
+pendingGrpStop1=null;
+}
+}
+function flushGrpStop1(){
+var hadPending=pendingGrpStop1!==null;
+cancelGrpStop1();
+if(hadPending){
+try{orig(23,1,0,0,0);}catch(e){}
+}
+}
+gd_js_audio=function(op,a,b,f,s){
+var now=performance.now();
+if(op===8){
+var ret=orig.apply(this,arguments);
+chMap[ret]={t:now,s:a};
+return ret;
+}
+if(op===9){
+flushGrpStop1();
+var info=chMap[a];
+delete chMap[a];
+if(info){
+var dt=now-info.t;
+if(dt<200){
+var dur=orig(2,info.s,0,0,0);
+if(dur>0&&dur<2000){
+return 0;
+}
+}
+}
+return orig.apply(this,arguments);
+}
+if(op===23&&a===1){
+cancelGrpStop1();
+pendingGrpStop1=setTimeout(function(){flushGrpStop1();},50);
+return 0;
+}
+if((op===10||op===12||op===14||op===16||op===17||op===18||op===19)&&pendingGrpStop1!==null){
+try{
+var au=window.Module&&window.Module.__gdAudio;
+var ch=au&&au.channels;
+if(ch&&ch[a]&&ch[a].group===1) cancelGrpStop1();
+}catch(e){}
+}
+var ret2=orig.apply(this,arguments);
+for(var k in chMap){
+if(now-chMap[k].t>1000) delete chMap[k];
+}
+return ret2;
+};
+gd_js_audio.sig=orig.sig||'iiiifi';
+}.toString()+')();';
+
+code=injectAfterFunction(code,[
+'function gd_js_audio(',
+'var gd_js_audio=function(',
+'let gd_js_audio=function(',
+'const gd_js_audio=function(',
+'gd_js_audio=function('
+],audioWrapper,'audio-fix').code;
+}catch(e){
+console.warn('[audio-fix] patch error:',e);
+}
+
+try{
+var persistWrapper='('+function(){
+var orig=gd_js_persist_save;
+gd_js_persist_save=function(name,data,len){
+var nm='';
+var bytes=null;
+try{
+nm=UTF8ToString(name);
+bytes=HEAPU8.slice(data,data+len);
+if(bytes&&bytes.byteLength>0&&bytes.byteLength<4*1024*1024){
+var clean=String(nm).replace(/^AppData\//i,'').replace(/^\/+/,'');
+var b64=typeof gdBytesToBase64==='function'?gdBytesToBase64(bytes):'';
+if(b64){
+try{
+localStorage.setItem('gdwasm_save_'+clean,b64);
+localStorage.setItem('gdwasm_save_AppData/'+clean,b64);
+}catch(e){}
+}
+}
+}catch(e){}
+var ret=orig.apply(this,arguments);
+try{
+if(bytes&&bytes.byteLength>0&&typeof indexedDB!=='undefined'){
+var cleanIdb=String(nm).replace(/^AppData\//i,'').replace(/^\/+/,'');
+if(cleanIdb==='CCGameManager.dat'||cleanIdb==='CCLocalLevels.dat'){
+var reqIdb=indexedDB.open('gdwasm_saves',1);
+reqIdb.onsuccess=function(){
+try{
+var dbi=reqIdb.result;
+var txi=dbi.transaction('files','readwrite');
+var sti=txi.objectStore('files');
+sti.put(bytes,'AppData/'+cleanIdb);
+sti.put(bytes,cleanIdb);
+txi.oncomplete=function(){try{dbi.close();}catch(e){}};
+txi.onabort=function(){try{dbi.close();}catch(e){}};
+}catch(e){}
+};
+}
+}
+}catch(e){}
+try{
+if(typeof window.__gdOnSavePersisted==='function'){
+window.__gdOnSavePersisted(nm,bytes);
+}
+}catch(e){}
+return ret;
+};
+gd_js_persist_save.sig=orig.sig||'viii';
+}.toString()+')();';
+
+code=injectAfterFunction(code,[
+'function gd_js_persist_save(',
+'var gd_js_persist_save=function(',
+'let gd_js_persist_save=function(',
+'const gd_js_persist_save=function(',
+'gd_js_persist_save=function('
+],persistWrapper,'persist-backup').code;
+}catch(e){
+console.warn('[persist-backup] patch error:',e);
+}
+
+try{
+var chunkedPackageWrapper='('+function(){
+var origLoadPackage=loadPackage;
+loadPackage=function(metadata){
+var remoteName=Module["locateFile"]?Module["locateFile"]("gd_web.data",""):"gd_web.data";
+var remoteSize=metadata["remote_package_size"];
+if(!window.GDAssets||typeof GDAssets.loadDataChunks!=='function'||
+   (Module["getPreloadedPackage"]&&Module["getPreloadedPackage"](remoteName,remoteSize))){
+return origLoadPackage(metadata);
+}
+var started=false;
+function runWithFS(Module){
+if(started) return;
+started=true;
+var depId="datafile_out/lift_hotfix/build/gd_web.data";
+Module["addRunDependency"](depId);
+Module["preloadResults"]=Module["preloadResults"]||{};
+Module["preloadResults"]["out/lift_hotfix/build/gd_web.data"]={fromCache:false};
+
+var createdDirs=Object.create(null);
+createdDirs["/"]=true;
+function ensureDir(filePath){
+var slash=filePath.lastIndexOf("/");
+if(slash<=0) return;
+var dir=filePath.slice(0,slash);
+if(createdDirs[dir]) return;
+var parts=dir.split("/");
+var cur="";
+for(var i=1;i<parts.length;i++){
+var next=cur+"/"+parts[i];
+if(!createdDirs[next]){
+try{Module["FS_createPath"](cur||"/",parts[i],true,true);}catch(e){}
+createdDirs[next]=true;
+}
+cur=next;
+}
+}
+
+var files=metadata["files"]||[];
+var fileIdx=0;
+var pendingFile=null;
+var pendingBuf=null;
+var pendingWritten=0;
+
+function onChunk(chunkBytes,chunkOffset){
+var chunkLen=chunkBytes.length;
+var chunkEnd=chunkOffset+chunkLen;
+var keepChunkWhole=true;
+
+if(pendingFile!==null){
+keepChunkWhole=false;
+var need=(pendingFile.end-pendingFile.start)-pendingWritten;
+var take=Math.min(need,chunkLen);
+pendingBuf.set(chunkBytes.subarray(0,take),pendingWritten);
+pendingWritten+=take;
+if(pendingWritten===pendingBuf.length){
+ensureDir(pendingFile.filename);
+Module["FS_createDataFile"](pendingFile.filename,null,pendingBuf,true,true,true);
+pendingFile=null;
+pendingBuf=null;
+pendingWritten=0;
+}
+}
+
+var completeFiles=[];
+var crossFile=null;
+while(fileIdx<files.length){
+var f=files[fileIdx];
+if(f.start>chunkEnd||(f.start===chunkEnd&&f.end>f.start)) break;
+if(f.end<=chunkEnd){
+completeFiles.push(f);
+fileIdx++;
+}else{
+crossFile=f;
+fileIdx++;
+break;
+}
+}
+
+if(crossFile!==null) keepChunkWhole=false;
+
+if(completeFiles.length){
+var viewBase=chunkOffset;
+var backing=chunkBytes;
+if(!keepChunkWhole){
+var sliceStart=completeFiles[0].start-chunkOffset;
+var sliceEnd=completeFiles[completeFiles.length-1].end-chunkOffset;
+backing=chunkBytes.slice(sliceStart,sliceEnd);
+viewBase=completeFiles[0].start;
+}
+for(var i=0;i<completeFiles.length;i++){
+var cf=completeFiles[i];
+ensureDir(cf.filename);
+Module["FS_createDataFile"](
+cf.filename,
+null,
+backing.subarray(cf.start-viewBase,cf.end-viewBase),
+true,true,true
+);
+}
+}
+
+if(crossFile!==null){
+var totalLen=crossFile.end-crossFile.start;
+var avail=chunkEnd-crossFile.start;
+pendingBuf=new Uint8Array(totalLen);
+pendingBuf.set(chunkBytes.subarray(chunkLen-avail,chunkLen),0);
+pendingFile=crossFile;
+pendingWritten=avail;
+}
+}
+
+GDAssets.loadDataChunks(remoteName,remoteSize,onChunk)
+.then(function(){
+if(pendingFile!==null||fileIdx!==files.length){
+throw new Error('Incomplete package data ('+fileIdx+'/'+files.length+')');
+}
+Module["removeRunDependency"](depId);
+})
+.catch(function(e){
+GDAssets.fail(e);
+});
+}
+if(Module["calledRun"]){
+runWithFS(Module);
+}else{
+(Module["preRun"]=Module["preRun"]||[]).push(runWithFS);
+}
+};
+}.toString()+')();';
+
+code=injectAfterFunction(code,[
+'async function loadPackage(metadata)'
+],chunkedPackageWrapper,'chunked-data').code;
+}catch(e){
+console.warn('[chunked-data] patch error:',e);
+}
+
+var s=document.createElement(
+'script'
+);
+
+s.textContent=code;
+
+document.body.appendChild(s);
+
+})
+.catch(function(e){
+
+say(
+'failed to load game script: '+e
+);
+
+GDAssets.fail(e);
+forceAssetsDone();
+});
+}
+
+loadModule();
+}
+
+document.getElementById(
+'loadFly'
+).addEventListener(
+'click',
+gdStart
+);
+
+document.getElementById(
+'clearBtn'
+).addEventListener(
+'click',
+function(e){
+
+e.preventDefault();
+e.stopPropagation();
+
+gdClearCache();
+
+}
+);
+
+function gdExportSave(){
+gdPerformSave(false);
+var files={};
+var saveNames=['CCGameManager.dat','CCLocalLevels.dat'];
+saveNames.forEach(function(fname){
+var b64=localStorage.getItem('gdwasm_save_'+fname)||localStorage.getItem('gdwasm_save_AppData/'+fname);
+if(!b64&&window.Module&&Module.FS){
+try{
+var paths=['/Resources/'+fname, fname, '/AppData/'+fname];
+for(var i=0;i<paths.length;i++){
+try{
+var data=Module.FS.readFile(paths[i]);
+if(data&&data.byteLength>0){
+b64=gdBytesToBase64(data);
+break;
+}
+}catch(e){}
+}
+}catch(e){}
+}
+if(b64) files[fname]=b64;
+});
+
+if(!files['CCGameManager.dat']&&!files['CCLocalLevels.dat']){
+showSaveToast('No save files found to export.',true);
+return;
+}
+
+var exportObj={
+app:'GeometryDashWASM',
+version:1,
+exportedAt:new Date().toISOString(),
+files:files
+};
+
+var blob=new Blob([JSON.stringify(exportObj,null,2)],{type:'application/json'});
+var url=URL.createObjectURL(blob);
+var a=document.createElement('a');
+a.href=url;
+a.download='geometry_dash_save_'+new Date().toISOString().slice(0,10)+'.json';
+document.body.appendChild(a);
+a.click();
+document.body.removeChild(a);
+setTimeout(function(){URL.revokeObjectURL(url);},1000);
+showSaveToast('Save backup downloaded!');
+}
+
+function gdImportSave(file){
+if(!file) return;
+var reader=new FileReader();
+if(file.name.endsWith('.json')){
+reader.onload=function(e){
+try{
+var json=JSON.parse(e.target.result);
+var files=json.files||json;
+var importedAny=false;
+['CCGameManager.dat','CCLocalLevels.dat'].forEach(function(fname){
+var b64=files[fname]||files['AppData/'+fname];
+if(b64){
+var bin=atob(b64);
+var u8=new Uint8Array(bin.length);
+for(var i=0;i<bin.length;i++) u8[i]=bin.charCodeAt(i);
+localStorage.setItem('gdwasm_save_'+fname,b64);
+localStorage.setItem('gdwasm_save_AppData/'+fname,b64);
+try{
+var req=indexedDB.open('gdwasm_saves',1);
+req.onsuccess=function(){
+try{
+var tx=req.result.transaction('files','readwrite');
+tx.objectStore('files').put(u8,'AppData/'+fname);
+tx.objectStore('files').put(u8,fname);
+}catch(e){}
+};
+}catch(e){}
+if(window.Module&&Module.FS){
+writeSaveToModuleFS(fname,u8);
+}
+importedAny=true;
+}
+});
+if(importedAny){
+showSaveToast('Save imported! Reloading game...');
+setTimeout(function(){location.reload();},1200);
+}else{
+showSaveToast('Invalid save JSON: missing save files.',true);
+}
+}catch(err){
+showSaveToast('Failed to parse save JSON: '+err,true);
+}
+};
+reader.readAsText(file);
+}else{
+reader.onload=function(e){
+try{
+var u8=new Uint8Array(e.target.result);
+var fname=file.name;
+if(!fname.endsWith('.dat')) fname='CCGameManager.dat';
+var b64=gdBytesToBase64(u8);
+localStorage.setItem('gdwasm_save_'+fname,b64);
+localStorage.setItem('gdwasm_save_AppData/'+fname,b64);
+try{
+var req=indexedDB.open('gdwasm_saves',1);
+req.onsuccess=function(){
+try{
+var tx=req.result.transaction('files','readwrite');
+tx.objectStore('files').put(u8,'AppData/'+fname);
+tx.objectStore('files').put(u8,fname);
+}catch(e){}
+};
+}catch(e){}
+if(window.Module&&Module.FS){
+writeSaveToModuleFS(fname,u8);
+}
+showSaveToast('Imported '+fname+'! Reloading game...');
+setTimeout(function(){location.reload();},1200);
+}catch(err){
+showSaveToast('Failed to import file: '+err,true);
+}
+};
+reader.readAsArrayBuffer(file);
+}
+}
+
+var saveBtnEl=document.getElementById('saveBtn');
+if(saveBtnEl){
+saveBtnEl.addEventListener('click',function(e){
+e.preventDefault();
+e.stopPropagation();
+gdPerformSave(true);
+});
+}
+
+var exportBtnEl=document.getElementById('exportBtn');
+if(exportBtnEl){
+exportBtnEl.addEventListener('click',function(e){
+e.preventDefault();
+e.stopPropagation();
+gdExportSave();
+});
+}
+
+var importBtnEl=document.getElementById('importBtn');
+var importFileEl=document.getElementById('importFile');
+if(importBtnEl&&importFileEl){
+importBtnEl.addEventListener('click',function(e){
+e.preventDefault();
+e.stopPropagation();
+importFileEl.click();
+});
+importFileEl.addEventListener('change',function(){
+if(this.files&&this.files[0]){
+gdImportSave(this.files[0]);
+this.value='';
+}
+});
+}
+
+var netBtnEl=document.getElementById('netBtn');
+if(netBtnEl){
+netBtnEl.addEventListener('click',function(e){
+e.preventDefault();
+e.stopPropagation();
+if(typeof window.__gdTestConnection==='function'){
+window.__gdTestConnection(true);
+}
+});
+setTimeout(function(){
+if(typeof window.__gdTestConnection==='function'){
+window.__gdTestConnection(false);
+}
+},1000);
+}
+
+/* Account Manager: Log in / sign up on real Geometry Dash servers through our proxy/Wisp transport,
+   then write credentials into CCGameManager.dat so the game boots already logged in. */
+(function(){
+  'use strict';
+  var DB='gdwasm_saves', SECRET='Wmfv3899gc9', SALT='mI29fmAnxgTs';
+  var BASE='https://www.boomlings.com/database/accounts/';
+  function $(i){ return document.getElementById(i); }
+  function hex(buf){ return Array.prototype.map.call(new Uint8Array(buf),function(b){ return ('0'+b.toString(16)).slice(-2); }).join(''); }
+  async function gjp2(pw){ return hex(await crypto.subtle.digest('SHA-1',new TextEncoder().encode(pw+SALT))); }
+
+  async function gz(bytes,compress){
+    var S=compress?CompressionStream:DecompressionStream;
+    return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new S('gzip'))).arrayBuffer());
+  }
+  async function unpack(raw){
+    var t='';
+    for(var i=0;i<raw.length;i++){ var c=raw[i]^11; if(c) t+=String.fromCharCode(c); }
+    t=t.replace(/-/g,'+').replace(/_/g,'/');
+    while(t.length%4) t+='=';
+    var bin=atob(t), u=new Uint8Array(bin.length);
+    for(var j=0;j<bin.length;j++) u[j]=bin.charCodeAt(j);
+    return new TextDecoder().decode(await gz(u,false));
+  }
+  async function pack(xml){
+    var z=await gz(new TextEncoder().encode(xml),true), bin='';
+    for(var i=0;i<z.length;i+=8192) bin+=String.fromCharCode.apply(null,z.subarray(i,i+8192));
+    var t=btoa(bin).replace(/\+/g,'-').replace(/\//g,'_'), out=new Uint8Array(t.length);
+    for(var j=0;j<t.length;j++) out[j]=t.charCodeAt(j)^11;
+    return out;
+  }
+  function idb(){
+    return new Promise(function(res,rej){
+      var q=indexedDB.open(DB,1);
+      q.onupgradeneeded=function(){ q.result.createObjectStore('files'); };
+      q.onsuccess=function(){ res(q.result); };
+      q.onerror=function(){ rej(q.error); };
+    });
+  }
+  async function getSave(){
+    var b64=localStorage.getItem('gdwasm_save_CCGameManager.dat')||localStorage.getItem('gdwasm_save_AppData/CCGameManager.dat');
+    if(b64){
+      try{
+        var bin=atob(b64);
+        var u8=new Uint8Array(bin.length);
+        for(var i=0;i<bin.length;i++) u8[i]=bin.charCodeAt(i);
+        return u8;
+      }catch(e){}
+    }
+    if(window.Module&&Module.FS){
+      try{
+        var fsData=Module.FS.readFile('/Resources/CCGameManager.dat');
+        if(fsData&&fsData.byteLength>0) return fsData;
+      }catch(e){}
+    }
+    try{
+      var db=await idb();
+      return new Promise(function(res){
+        var tx=db.transaction('files');
+        var store=tx.objectStore('files');
+        var q=store.get('AppData/CCGameManager.dat');
+        q.onsuccess=function(){
+          if(q.result) return res(new Uint8Array(q.result));
+          var q2=store.get('CCGameManager.dat');
+          q2.onsuccess=function(){ res(q2.result?new Uint8Array(q2.result):null); };
+          q2.onerror=function(){ res(null); };
+        };
+        q.onerror=function(){ res(null); };
+      });
+    }catch(e){ return null; }
+  }
+  async function putSave(bytes){
+    try{
+      if(bytes.byteLength < 4 * 1024 * 1024){
+        var b64=gdBytesToBase64(bytes);
+        localStorage.setItem('gdwasm_save_CCGameManager.dat',b64);
+        localStorage.setItem('gdwasm_save_AppData/CCGameManager.dat',b64);
+      }
+    }catch(e){}
+    try{
+      var db=await idb();
+      await new Promise(function(res,rej){
+        var t=db.transaction('files','readwrite');
+        t.objectStore('files').put(bytes,'AppData/CCGameManager.dat');
+        t.objectStore('files').put(bytes,'CCGameManager.dat');
+        t.oncomplete=res;
+        t.onerror=function(){ rej(t.error); };
+      });
+    }catch(e){}
+    if(typeof writeSaveToModuleFS==='function'){
+      try{ writeSaveToModuleFS('CCGameManager.dat',bytes); }catch(e){}
+    }
+  }
+  function gdXorPw(pw){
+    if(!pw) return '';
+    var res='';
+    for(var i=0;i<pw.length;i++){
+      res+=String.fromCharCode(pw.charCodeAt(i)^11);
+    }
+    return btoa(res);
+  }
+  function readAcct(xml){
+    var n=/<k>GJA_001<\/k><s>([^<]*)<\/s>/.exec(xml), id=/<k>GJA_003<\/k><i>(\d+)<\/i>/.exec(xml);
+    return n&&id?{name:n[1],accountID:id[1]}:null;
+  }
+  function editAcct(xml,a){
+    xml=xml.replace(/<k>GJA_00[1-9]<\/k>(?:<(\w)>[^<]*<\/\1>|<\w ?\/>)/g,'');
+    if(!a) return xml;
+    var add='<k>GJA_001</k><s>'+a.name+'</s>';
+    if(a.pw){
+      add+='<k>GJA_002</k><s>'+gdXorPw(a.pw)+'</s>';
+    }
+    add+='<k>GJA_003</k><i>'+a.accountID+'</i><k>GJA_005</k><s>'+a.hash+'</s>';
+    var end=xml.lastIndexOf('</dict></plist>'); if(end<0) throw new Error('Unexpected save format');
+    xml=xml.slice(0,end)+add+xml.slice(end);
+    function setKey(k,tag,v){
+      var re=new RegExp('(<k>'+k+'</k>)<'+tag+'>[^<]*</'+tag+'>');
+      if(re.test(xml)) xml=xml.replace(re,'$1<'+tag+'>'+v+'</'+tag+'>');
+      else{ var e2=xml.lastIndexOf('</dict></plist>'); xml=xml.slice(0,e2)+'<k>'+k+'</k><'+tag+'>'+v+'</'+tag+'>'+xml.slice(e2); }
+    }
+    setKey('playerName','s',a.name);
+    setKey('playerUserID','i',a.userID);
+    return xml;
+  }
+  async function writeAcct(a){
+    var raw=await getSave();
+    if(!raw){
+      var defaultXml='<?xml version="1.0"?><plist version="1.0" gjver="2.0"><dict><k>bgVolume</k><r>1</r><k>sfxVolume</k><r>1</r></dict></plist>';
+      await putSave(await pack(editAcct(defaultXml,a)));
+      return;
+    }
+    await putSave(await pack(editAcct(await unpack(raw),a)));
+  }
+
+  async function post(ep,params){
+    var url=BASE+ep+'.php';
+    var r=await fetch(url,{
+      method:'POST',
+      headers:{'Content-Type':'application/x-www-form-urlencoded'},
+      body:new URLSearchParams(params).toString()
+    });
+    var t=(await r.text()).trim();
+    if(r.status!==200) throw new Error('Server answered '+r.status);
+    return t;
+  }
+  var ERR={'-1':'Wrong username or password','-2':'Username already taken','-3':'Email already used','-4':'Username too long',
+    '-5':'Password is invalid','-6':'Email is invalid','-8':'Username too short','-9':'Password too short','-11':'Wrong username or password','-12':'Account is disabled'};
+  function fail(t){ throw new Error(ERR[t]||('Server said '+t.slice(0,60))); }
+  async function serverLogin(name,pw){
+    var h=await gjp2(pw), udid=''; try{ udid=localStorage.getItem('gdwasm_udid')||''; }catch(e){}
+    var t=await post('loginGJAccount',{userName:name,gjp2:h,udid:udid,secret:SECRET}), m=/^(\d+),(\d+)/.exec(t);
+    if(!m) fail(t);
+    return {name:name,accountID:m[1],userID:m[2],hash:h,pw:pw};
+  }
+
+  var btn=$('loginBtn'), mode='in', el=$('gdAuth');
+  if(!btn||!el) return;
+  function msg(t,ok){ $('gaM').classList.toggle('ok',!!ok); $('gaM').textContent=t||''; }
+  var cur=null;
+  function render(){
+    btn.textContent=cur?'Account: '+cur.name:'Log in';
+    $('gaIn').style.display=cur?'none':'';
+    $('gaOut').innerHTML=cur?'<div class="who">Signed in as <b></b></div><button class="go" type="button" data-a="out">Log out (Reset to Guest)</button>'+
+      '<div class="links" style="flex-wrap:wrap">'+['Change password','Change username','Delete account'].map(function(t){
+        return '<a href="https://www.boomlings.com/database/accounts/accountManagement.php" target="_blank" rel="noopener noreferrer">'+t+'</a>'; }).join('')+'</div>'+
+      '<div style="margin-top:10px;font-size:11px;color:#888">These open the Account Manager on boomlings.com, where RobTop handles them.</div>':'';
+    if(cur) $('gaOut').querySelector('b').textContent=cur.name;
+    var up=mode==='up';
+    ['gaEL','gaE','gaCL','gaC'].forEach(function(i){ $(i).style.display=up?'':'none'; });
+    $('gaGo').textContent=up?'Sign up':'Log in';
+    $('gaLinks').style.display=up?'none':'';
+    Array.prototype.forEach.call(el.querySelectorAll('[data-t]'),function(b){ b.classList.toggle('sel',b.getAttribute('data-t')===mode); });
+  }
+  async function refresh(){
+    try{ var raw=await getSave(); cur=raw?readAcct(await unpack(raw)):null; }catch(e){ cur=null; }
+    render();
+  }
+  function running(){
+    if(!window.__gdLoadStarted) return false;
+    try{ sessionStorage.setItem('gdOpenLogin','1'); }catch(e){}
+    location.reload(); return true;
+  }
+  function open(){ if(running()) return; msg(''); refresh(); el.classList.add('on'); }
+  function close(){ el.classList.remove('on'); }
+  var busy=false;
+  async function submit(){
+    if(busy) return; busy=true; $('gaGo').disabled=true;
+    try{
+      var name=$('gaU').value.trim(), pw=$('gaP').value;
+      if(!/^[A-Za-z0-9]{3,20}$/.test(name)) throw new Error('Username: 3-20 letters or numbers');
+      if(pw.length<6) throw new Error('Password needs 6+ characters');
+      if(mode==='up'){
+        var email=$('gaE').value.trim();
+        if(pw!==$('gaC').value) throw new Error('Passwords do not match');
+        msg('Creating account...',true);
+        var r=await post('registerGJAccount',{userName:name,password:pw,email:email,secret:SECRET});
+        if(r!=='1') fail(r);
+      }
+      msg('Logging in...',true);
+      var a=await serverLogin(name,pw);
+      await writeAcct(a);
+      $('gaP').value=$('gaC').value='';
+      await refresh();
+      msg('Logged in. Start game to play!',true);
+      setTimeout(close,1200);
+    }catch(e){ msg(String(e&&e.message||e)); }
+    busy=false; $('gaGo').disabled=false;
+  }
+  async function logout(){
+    try{ await writeAcct(null); await refresh(); msg('Logged out. Switched to Guest mode.',true); }catch(e){ msg(String(e&&e.message||e)); }
+  }
+
+  async function gdUnlockAll(){
+    if(!confirm('Unlock all icons, colors, levels, vaults, and stats? This will update your local save data.')) return;
+    try {
+      showSaveToast('Unlocking everything...');
+      var raw = await getSave();
+      var xml = '';
+      if(raw){
+        try{ xml = await unpack(raw); }catch(e){ xml = ''; }
+      }
+
+      var pName = (/<k>playerName<\/k><s>([^<]*)<\/s>/.exec(xml)||[])[1] || 'Player';
+      var pUdid = (/<k>playerUDID<\/k><s>([^<]*)<\/s>/.exec(xml)||[])[1] || 'S15211153063193100973204327330062971001';
+      var pUid  = (/<k>playerUserID<\/k><i>([^<]*)<\/i>/.exec(xml)||[])[1] || '';
+      var gja1  = (/<k>GJA_001<\/k><s>([^<]*)<\/s>/.exec(xml)||[])[1] || '';
+      var gja2  = (/<k>GJA_002<\/k><s>([^<]*)<\/s>/.exec(xml)||[])[1] || '';
+      var gja3  = (/<k>GJA_003<\/k><i>([^<]*)<\/i>/.exec(xml)||[])[1] || '';
+      var gja5  = (/<k>GJA_005<\/k><s>([^<]*)<\/s>/.exec(xml)||[])[1] || '';
+
+      function xmlInt(tag, def){
+        var m = new RegExp('<k>' + tag + '<\\/k><i>([^<]*)<\\/i>').exec(xml);
+        return (m && m[1]) ? m[1] : def;
+      }
+      var res = '<?xml version="1.0"?><plist version="1.0" gjver="2.0"><dict><k>bgVolume</k><r>1</r><k>sfxVolume</k><r>1</r><k>playerUDID</k><s>' + pUdid + '</s><k>playerName</k><s>' + pName + '</s>';
+      if(pUid) res += '<k>playerUserID</k><i>' + pUid + '</i>';
+      if(gja1) res += '<k>GJA_001</k><s>' + gja1 + '</s><k>GJA_002</k><s>' + gja2 + '</s><k>GJA_003</k><i>' + gja3 + '</i><k>GJA_005</k><s>' + gja5 + '</s>';
+      res += '<k>playerFrame</k><i>' + xmlInt('playerFrame','1') + '</i><k>playerShip</k><i>' + xmlInt('playerShip','1') + '</i><k>playerBall</k><i>' + xmlInt('playerBall','1') + '</i><k>playerBird</k><i>' + xmlInt('playerBird','1') + '</i><k>playerDart</k><i>' + xmlInt('playerDart','1') + '</i><k>playerRobot</k><i>' + xmlInt('playerRobot','1') + '</i><k>playerSpider</k><i>' + xmlInt('playerSpider','1') + '</i><k>playerSwing</k><i>' + xmlInt('playerSwing','1') + '</i><k>playerJetpack</k><i>' + xmlInt('playerJetpack','1') + '</i><k>playerStreak</k><i>' + xmlInt('playerStreak','1') + '</i><k>playerShipFire</k><i>' + xmlInt('playerShipFire','1') + '</i><k>playerDeathEffect</k><i>' + xmlInt('playerDeathEffect','1') + '</i><k>playerColor</k><i>' + xmlInt('playerColor','0') + '</i><k>playerColor2</k><i>' + xmlInt('playerColor2','3') + '</i><k>playerColor3</k><i>' + xmlInt('playerColor3','0') + '</i><k>playerGlow</k><i>' + xmlInt('playerGlow','1') + '</i>';
+
+      // 1. valueKeeper (All icons & colors up to GD 2.2 max)
+      res += '<k>valueKeeper</k><d>';
+      for(var i = 1; i <= 485; i++) res += '<k>i_' + i + '</k><s>1</s>';
+      for(var i = 1; i <= 200; i++) res += '<k>ship_' + i + '</k><s>1</s>';
+      for(var i = 1; i <= 150; i++) res += '<k>ball_' + i + '</k><s>1</s>';
+      for(var i = 1; i <= 180; i++) res += '<k>bird_' + i + '</k><s>1</s>';
+      for(var i = 1; i <= 120; i++) res += '<k>dart_' + i + '</k><s>1</s>';
+      for(var i = 1; i <= 100; i++) res += '<k>robot_' + i + '</k><s>1</s>';
+      for(var i = 1; i <= 100; i++) res += '<k>spider_' + i + '</k><s>1</s>';
+      for(var i = 1; i <= 70; i++) res += '<k>swing_' + i + '</k><s>1</s>';
+      for(var i = 1; i <= 20; i++) res += '<k>jetpack_' + i + '</k><s>1</s>';
+      for(var i = 1; i <= 30; i++) res += '<k>special_' + i + '</k><s>1</s>';
+      for(var i = 1; i <= 40; i++) res += '<k>death_' + i + '</k><s>1</s>';
+      for(var i = 1; i <= 20; i++) res += '<k>shipstreak_' + i + '</k><s>1</s>';
+      for(var i = 0; i <= 150; i++){
+        res += '<k>c0_' + i + '</k><s>1</s><k>c1_' + i + '</k><s>1</s><k>c2_' + i + '</k><s>1</s><k>color_' + i + '</k><s>1</s><k>color2_' + i + '</k><s>1</s>';
+      }
+      res += '</d>';
+
+      // 2. unlockValueKeeper (Secret Chambers, Vaults & Terms of Use accepted)
+      res += '<k>unlockValueKeeper</k><d>';
+      for(var u = 1; u <= 45; u++) res += '<k>ugv_' + u + '</k><s>1</s>';
+      res += '</d>';
+
+      // 3. GS_value: Maximum values for all stats so every achievement & Path threshold is cleared!
+      res += '<k>GS_value</k><d>';
+      res += '<k>1</k><s>2000000</s>'; // jumps (max ach: 1,000,000)
+      res += '<k>2</k><s>500000</s>';  // attempts (max ach: 300,000)
+      res += '<k>3</k><s>22</s>';      // official levels
+      res += '<k>4</k><s>5000</s>';    // online levels (max ach: 2,000)
+      res += '<k>5</k><s>200</s>';     // completed demons (max ach: 120)
+      res += '<k>6</k><s>25000</s>';   // stars (max ach: 10,000)
+      res += '<k>7</k><s>66</s>';      // mappacks
+      res += '<k>8</k><s>150</s>';     // coins
+      res += '<k>9</k><s>1000</s>';    // destroyed players (max ach: 500)
+      res += '<k>10</k><s>5000</s>';   // liked/disliked (max ach: 4,000)
+      res += '<k>11</k><s>5000</s>';   // rated stars (max ach: 2,000)
+      res += '<k>12</k><s>2000</s>';   // user coins (max ach: 1,200)
+      res += '<k>13</k><s>25000</s>';  // diamonds (max ach: 11,000)
+      res += '<k>14</k><s>500000</s>'; // orbs
+      res += '<k>15</k><s>500</s>';    // daily levels (max ach: 365)
+      // Shards
+      res += '<k>16</k><s>100</s>'; // shadow shards
+      res += '<k>17</k><s>100</s>'; // poison shards
+      res += '<k>18</k><s>100</s>'; // fire shards
+      res += '<k>19</k><s>100</s>'; // ice shards
+      res += '<k>20</k><s>100</s>'; // lava shards
+      res += '<k>21</k><s>500</s>'; // demon keys
+      res += '<k>22</k><s>10000000</s>'; // total orbs
+      res += '<k>23</k><s>100</s>'; // earth shards
+      res += '<k>24</k><s>100</s>'; // blood shards
+      res += '<k>25</k><s>100</s>'; // metal shards
+      res += '<k>26</k><s>100</s>'; // light shards
+      res += '<k>27</k><s>100</s>'; // soul shards
+      res += '<k>28</k><s>5000</s>'; // moons (max ach: 2,500)
+      res += '<k>29</k><s>5000</s>'; // diamond shards
+      // Paths of Power (keys 30-39) set to 1000 (Rank 10 maxed for all 10 Paths)
+      res += '<k>30</k><s>1000</s>'; // fire path
+      res += '<k>31</k><s>1000</s>'; // ice path
+      res += '<k>32</k><s>1000</s>'; // poison path
+      res += '<k>33</k><s>1000</s>'; // shadow path
+      res += '<k>34</k><s>1000</s>'; // lava path
+      res += '<k>35</k><s>1000</s>'; // earth path
+      res += '<k>36</k><s>1000</s>'; // blood path
+      res += '<k>37</k><s>1000</s>'; // metal path
+      res += '<k>38</k><s>1000</s>'; // light path
+      res += '<k>39</k><s>1000</s>'; // soul path
+      res += '<k>40</k><s>30</s>';   // gauntlets (max ach: 5)
+      res += '<k>41</k><s>500</s>';  // list rewards (max ach: 200)
+      res += '<k>42</k><s>50</s>';   // insane levels
+      res += '<k>43</k><s>100</s>';  // event keys
+      res += '</d>';
+
+      // 4. GS_26 (active path) & GS_29 (path bug fix)
+      res += '<k>GS_26</k><i>1</i>';
+      res += '<k>GS_29</k><t />';
+
+      // 5. GS_6 (Shop items 1-100)
+      res += '<k>GS_6</k><d>';
+      for(var s = 1; s <= 100; s++) res += '<k>' + s + '</k><s>1</s>';
+      res += '</d>';
+
+      // 6. GS_5 (Map packs 1-66)
+      res += '<k>GS_5</k><d>';
+      for(var p = 1; p <= 66; p++) res += '<k>pack_' + p + '</k><s>10</s>';
+      res += '</d>';
+
+      // 7. GS_completed (levels 1-22)
+      res += '<k>GS_completed</k><d>';
+      for(var lvl = 1; lvl <= 22; lvl++){
+        res += '<k>n_' + lvl + '</k><s>1</s><k>c_' + lvl + '</k><s>1</s><k>star_' + lvl + '</k><s>1</s>';
+      }
+      res += '<k>demon_14</k><s>1</s><k>demon_18</k><s>1</s><k>demon_20</k><s>1</s>';
+      res += '</d>';
+
+      // 8. GS_3 (practice completions)
+      res += '<k>GS_3</k><d>';
+      for(var lvl = 1; lvl <= 22; lvl++) res += '<k>p_' + lvl + '</k><s>1</s>';
+      res += '</d>';
+
+      // 9. GS_4 (secret coins collected: 3 coins per level)
+      res += '<k>GS_4</k><d>';
+      for(var lvl = 1; lvl <= 21; lvl++){
+        res += '<k>' + lvl + '_1</k><s>1</s><k>' + lvl + '_2</k><s>1</s><k>' + lvl + '_3</k><s>1</s>';
+      }
+      res += '</d>';
+
+      // 10. GS_10 (100% on official levels)
+      res += '<k>GS_10</k><d>';
+      for(var lvl = 1; lvl <= 22; lvl++) res += '<k>' + lvl + '</k><s>100</s>';
+      res += '</d>';
+
+      // 7. reportedAchievements (all 590 + 2.209 follower01, hyped01)
+      var achStr = 'attempt01,attempt02,attempt03,attempt04,attempt05,attempt06,attempt07,attempt08,attempt09,attempt10,attempt11,attempt12,attempt13,attempt14,coins01,coins02,coins03,coins04,coins05,coins06,coins07,coins08,coins09,coins10,coins11,coins12,coins13,coins14,coins15,coins16,coins17,coins18,coins19,coins20,coins21,coins22,coins23,coins24,coins25,coins26,coins27,coins28,creator01,creator02,creator03,creator04,creator05,creator06,custom01,custom02,custom03,custom04,custom05,custom06,custom07,custom08,custom09,custom10,custom11,custom12,custom13,custom14,daily,daily01,daily02,daily03,daily04,daily05,daily06,daily07,demon,demon01,demon02,demon03,demon04,demon05,demon06,demon07,demon08,demon09,demon10,demon11,demon12,demon13,demon14,demon15,demon16,demon17,demon18,demon19,demon20,demon21,demon22,demon23,demon24,demon25,demon26,demon27,demoncoin01,demoncoin02,demoncoin03,diamonds,diamonds01,diamonds02,diamonds03,diamonds04,diamonds05,diamonds06,diamonds07,diamonds08,diamonds09,diamonds10,diamonds11,diamonds12,diamonds13,diamonds14,diamonds15,diamonds16,diamonds17,diamonds18,facebook,followCreator,followCreator02,followCreator03,followCreator04,follower01,friends01,friends02,friends03,friends04,gauntlets01,gauntlets02,gauntlets03,gauntlets04,hyped01,insane,insane01,insane02,insane03,insane04,insane05,insane06,insane07,insane08,insane09,insane10,jump01,jump02,jump03,jump04,jump05,jump06,jump07,jump08,jump09,jump10,jump11,level01a,level01b,level02a,level02b,level03a,level03b,level04a,level04b,level05a,level05b,level06a,level06b,level07a,level07b,level08a,level08b,level09a,level09b,level10a,level10b,level11a,level11b,level12a,level12b,level13a,level13b,level14a,level14b,level15a,level15b,level16a,level16b,level17a,level17b,level18a,level18b,level19a,level19b,level20a,level20b,level21a,level21b,level22a,level22b,like,like02,like02b,like03,like04,like05,like06,lists01,lists02,lists03,lists04,lists05,lists06,lists07,mappacks01,mappacks02,mappacks03,mappacks04,mappacks05,mappacks06,mappacks07,mappacks08,mappacks09,mappacks10,mdcoin01,mdcoin02,mdcoin03,mdlevel01b,mdlevel02b,mdlevel03b,mdrate,moons01,moons02,moons03,moons04,moons05,moons06,moons07,moons08,moons09,moons10,moons11,moons12,moons13,moons14,moons15,moons16,moons17,moons18,moons19,moons20,moons21,moons22,moons23,moons24,moons25,moons26,moreGames,path,path01.00,path01.01,path01.02,path01.03,path01.04,path01.05,path01.06,path01.07,path01.08,path01.09,path01.10,path02.00,path02.01,path02.02,path02.03,path02.04,path02.05,path02.06,path02.07,path02.08,path02.09,path02.10,path03.00,path03.01,path03.02,path03.03,path03.04,path03.05,path03.06,path03.07,path03.08,path03.09,path03.10,path04.00,path04.01,path04.02,path04.03,path04.04,path04.05,path04.06,path04.07,path04.08,path04.09,path04.10,path05.00,path05.01,path05.02,path05.03,path05.04,path05.05,path05.06,path05.07,path05.08,path05.09,path05.10,path06.00,path06.01,path06.02,path06.03,path06.04,path06.05,path06.06,path06.07,path06.08,path06.09,path06.10,path07.00,path07.01,path07.02,path07.03,path07.04,path07.05,path07.06,path07.07,path07.08,path07.09,path07.10,path08.00,path08.01,path08.02,path08.03,path08.04,path08.05,path08.06,path08.07,path08.08,path08.09,path08.10,path09.00,path09.01,path09.02,path09.03,path09.04,path09.05,path09.06,path09.07,path09.08,path09.09,path09.10,path10.00,path10.01,path10.02,path10.03,path10.04,path10.05,path10.06,path10.07,path10.08,path10.09,path10.10,rate,rateDiff,rateDiff02,rateDiff02b,rateDiff03,rateDiff04,secret01,secret02,secret02b,secret03,secret03b,secret04,secret05,secret06,secret07,secret08,secret09,secret10,secret11,secret12,secret13,secret14,secret15,secret16,secret17,secret18,secret19,shardBlood,shardBlood01,shardBlood02,shardBlood03,shardBlood04,shardBlood05,shardBonus,shardBonus01,shardBonus02,shardBonus03,shardBonus04,shardBonus05,shardBonusB,shardBonusB01,shardBonusB02,shardBonusB03,shardBonusB04,shardBonusB05,shardEarth,shardEarth01,shardEarth02,shardEarth03,shardEarth04,shardEarth05,shardFire,shardFire01,shardFire02,shardFire03,shardFire04,shardFire05,shardIce,shardIce01,shardIce02,shardIce03,shardIce04,shardIce05,shardLava,shardLava01,shardLava02,shardLava03,shardLava04,shardLava05,shardLight,shardLight01,shardLight02,shardLight03,shardLight04,shardLight05,shardMetal,shardMetal01,shardMetal02,shardMetal03,shardMetal04,shardMetal05,shardPoison,shardPoison01,shardPoison02,shardPoison03,shardPoison04,shardPoison05,shardShadow,shardShadow01,shardShadow02,shardShadow03,shardShadow04,shardShadow05,shardSoul,shardSoul01,shardSoul02,shardSoul03,shardSoul04,shardSoul05,special01,stars,stars01,stars02,stars03,stars04,stars05,stars06,stars07,stars08,stars09,stars10,stars11,stars12,stars13,stars14,stars15,stars16,stars17,stars18,stars19,stars20,stars21,stars22,stars23,stars24,stars25,stars26,stars27,stars28,stars29,stars30,stars31,stars32,stars33,steam01,steam02,submit,subzero.coins001,subzero.coins002,subzero.coins003,subzero.level001,subzero.level002,subzero.level003,tower01,tower01Coin,tower02,tower02Coin,tower03,tower03Coin,tower04,tower04Coin,twitter,usercoins,usercoins01,usercoins02,usercoins03,usercoins04,usercoins05,usercoins06,usercoins07,usercoins08,usercoins09,usercoins10,usercoins11,usercoins12,usercoins13,usercoins14,usercoins15,usercoins16,usercoins17,usercoins18,usercoins19,usercoins20,usercoins21,usercoins22,usercoins23,usercoins24,usercoins25,usercoins26,usercoins27,usercoins28,usercoins29,usercoins30,usercoins31,usercoins32,usercoins33,usercoins34,usercoins35,usercoins36,usercoins37,usercoins38,usercoins39,usercoins40,v2.secret01,v2.secret02,v2.secret03,v2.secret04,v2.secret05,v2.secret06,v2.secret07,v2.secret08,v2.secret09,v2.secret10,v3.secret01,v3.secret02,v3.secret03,v3.secret04,v3.secret05,v3.secret06,v3.secret07,world.level,world.level001b,world.level002b,world.level003b,world.level004b,world.level005b,world.level006b,world.level007b,world.level008b,world.level009b,world.level010b,youtube';
+      var achList = achStr.split(',');
+      res += '<k>reportedAchievements</k><d>';
+      for(var i = 0; i < achList.length; i++){
+        res += '<k>geometry.ach.' + achList[i] + '</k><s>100</s>';
+      }
+      res += '</d>';
+
+      res += '</dict></plist>';
+
+      // Pack and put save, and activate runtime WASM unlock patch for GD 2.209
+      var packed = await pack(res);
+      await putSave(packed);
+      try{ localStorage.setItem('gdUnlockAllActive', '1'); }catch(e){}
+      window.__gdPreventSave = true;
+
+      showSaveToast('Unlocked all icons, colors, and levels! Reloading...');
+      setTimeout(function(){ location.reload(); }, 1200);
+    } catch(err) {
+      showSaveToast('Failed to unlock: ' + (err && err.message || err), true);
+    }
+  }
+  window.gdUnlockAll = gdUnlockAll;
+
+  var unlockBtnEl = $('unlockBtn');
+  if(unlockBtnEl){
+    unlockBtnEl.addEventListener('click', function(e){
+      e.preventDefault();
+      e.stopPropagation();
+      gdUnlockAll();
+    });
+  }
+
+  async function gdResetProgress(){
+    if(!confirm('Reset all game progress back to zero?\n\nThis will clear all unlocked icons, colors, completed levels, and stats so you can start completely fresh.\n(Your downloaded game files will NOT be re-downloaded)\n\nAre you sure you want to reset?')) return;
+    try {
+      showSaveToast('Resetting progress...');
+      window.__gdPreventSave = true;
+
+      // 1. Remove from localStorage
+      try{
+        localStorage.removeItem('gdUnlockAllActive');
+        localStorage.removeItem('gdwasm_save_CCGameManager.dat');
+        localStorage.removeItem('gdwasm_save_CCLocalLevels.dat');
+        localStorage.removeItem('gdwasm_save_AppData/CCGameManager.dat');
+        localStorage.removeItem('gdwasm_save_AppData/CCLocalLevels.dat');
+      }catch(e){}
+
+      // 2. Clear save files from IndexedDB
+      try{
+        var db = await idb();
+        await new Promise(function(resolve, reject){
+          var tx = db.transaction('files', 'readwrite');
+          var store = tx.objectStore('files');
+          store.delete('CCGameManager.dat');
+          store.delete('AppData/CCGameManager.dat');
+          store.delete('CCLocalLevels.dat');
+          store.delete('AppData/CCLocalLevels.dat');
+          tx.oncomplete = resolve;
+          tx.onerror = function(){ resolve(); };
+        });
+      }catch(e){}
+
+      // 3. Unlink in Module.FS if running in memory
+      if(window.Module && Module.FS){
+        ['CCGameManager.dat','CCLocalLevels.dat'].forEach(function(fname){
+          var paths=['/Resources/'+fname, fname, '/AppData/'+fname, '/AppData/Local/GeometryDash/'+fname];
+          paths.forEach(function(p){
+            try{ Module.FS.unlink(p); }catch(e){}
+          });
+        });
+      }
+
+      showSaveToast('Progress reset! Reloading...');
+      setTimeout(function(){ location.reload(); }, 1000);
+    } catch(err) {
+      showSaveToast('Failed to reset: ' + (err && err.message || err), true);
+    }
+  }
+  window.gdResetProgress = gdResetProgress;
+
+  var resetBtnEl = $('resetBtn');
+  if(resetBtnEl){
+    resetBtnEl.addEventListener('click', function(e){
+      e.preventDefault();
+      e.stopPropagation();
+      gdResetProgress();
+    });
+  }
+  btn.addEventListener('click',function(e){ e.preventDefault(); e.stopPropagation(); open(); });
+  el.addEventListener('click',function(e){
+    var t=e.target, a=t.getAttribute&&t.getAttribute('data-a'), tab=t.getAttribute&&t.getAttribute('data-t');
+    e.stopPropagation();
+    if(a==='close') close();
+    else if(a==='out') logout();
+    else if(tab){ mode=tab; render(); msg(''); }
+    else if(t.id==='gaGo') submit();
+  });
+  el.addEventListener('keydown',function(e){
+    e.stopPropagation();
+    if(e.key==='Enter'&&e.target.tagName==='INPUT') submit();
+    if(e.key==='Escape'&&!busy) close();
+  });
+  el.addEventListener('keyup',function(e){ e.stopPropagation(); });
+  refresh();
+  try{ if(sessionStorage.getItem('gdOpenLogin')){ sessionStorage.removeItem('gdOpenLogin'); open(); } }catch(e){}
+})();
+
+document.addEventListener(
+'keydown',
+function(e){
+
+if(
+!started&&
+(
+e.code==='Space'||
+e.code==='Enter'||
+e.code==='NumpadEnter'
+)
+){
+
+e.preventDefault();
+
+gdStart();
+
+}
+}
+);
+
+</script>
+
+<script>
+window.addEventListener('keydown',function(e){
+  if(e.code==='Escape'&&e.shiftKey&&window.__gdIsFullscreen&&window.__gdIsFullscreen()){
+    if(window.__gdExitFullscreen)window.__gdExitFullscreen();
+    e.preventDefault();
+    e.stopImmediatePropagation();
+  }
+},true);
+</script>
+<script src="gd_input.js?v=9274beaaad27e3fbd46ebce7"></script>
+<script>
+(function(){
+var midbarEl=document.getElementById('midbar');
+if(midbarEl){
+midbarEl.addEventListener('click',function(e){
+var btn=e.target&&e.target.closest&&e.target.closest('button');
+if(btn){
+try{btn.blur();}catch(err){}
+var canvas=document.getElementById('canvas');
+if(window.__gdInputReady===true&&canvas){
+try{canvas.focus({preventScroll:true});}catch(err){try{canvas.focus();}catch(e2){}}
+}
+}
+},true);
+}
+function resumeSuspendedAudioCtx(ctx){
+if(ctx&&ctx.state==='suspended'&&typeof ctx.resume==='function'){
+try{
+var p=ctx.resume();
+if(p&&typeof p.catch==='function') p.catch(function(){});
+}catch(err){}
+}
+}
+function gdReunlockAudio(){
+var m=window.Module;
+if(!m) return;
+if(m.__gdAudio&&m.__gdAudio.ctx) resumeSuspendedAudioCtx(m.__gdAudio.ctx);
+if(m.gdAudioContext) resumeSuspendedAudioCtx(m.gdAudioContext);
+}
+['pointerdown','mousedown','touchstart','keydown'].forEach(function(evt){
+document.addEventListener(evt,gdReunlockAudio,true);
+});
+})();
+</script>
+
+<script>
+(function(){
+
+var b=document.getElementById('fsBtn');
+var d=document;
+var c=document.getElementById('canvas');
+
+function isNativeFs(){
+return !!(
+d.fullscreenElement||
+d.webkitFullscreenElement||
+d.mozFullScreenElement||
+d.msFullscreenElement
+);
+}
+
+function F(){
+return isNativeFs()||document.body.classList.contains('windowed-fullscreen');
+}
+
+function lockKeyboard(){
+if(navigator.keyboard&&typeof navigator.keyboard.lock==='function'){
+navigator.keyboard.lock(['Escape']).catch(function(){});
+}
+}
+
+function unlockKeyboard(){
+if(navigator.keyboard&&typeof navigator.keyboard.unlock==='function'){
+try{navigator.keyboard.unlock();}catch(e){}
+}
+}
+
+function U(){
+b.textContent=
+F()
+?'Exit Fullscreen'
+:'Fullscreen';
+}
+
+function enterFullscreen(){
+var req=
+c.requestFullscreen||
+c.webkitRequestFullscreen||
+c.mozRequestFullScreen||
+c.msRequestFullscreen;
+
+if(req){
+try{
+var p=req.call(c);
+if(p&&p.then){
+p.then(function(){
+lockKeyboard();
+}).catch(function(){
+document.body.classList.add('windowed-fullscreen');
+U();
+});
+}else{
+lockKeyboard();
+}
+}catch(e){
+document.body.classList.add('windowed-fullscreen');
+U();
+}
+}else{
+document.body.classList.add('windowed-fullscreen');
+U();
+}
+}
+
+function exitFullscreen(){
+if(document.body.classList.contains('windowed-fullscreen')){
+document.body.classList.remove('windowed-fullscreen');
+U();
+}
+if(isNativeFs()){
+var ex=
+d.exitFullscreen||
+d.webkitExitFullscreen||
+d.mozCancelFullScreen||
+d.msExitFullscreen;
+
+if(ex){
+try{ex.call(d);}catch(e){}
+}
+}
+unlockKeyboard();
+}
+
+function T(){
+if(F()){
+exitFullscreen();
+}else{
+enterFullscreen();
+}
+}
+
+window.__gdIsFullscreen=F;
+window.__gdToggleFullscreen=T;
+window.__gdExitFullscreen=exitFullscreen;
+window.__gdEnterFullscreen=enterFullscreen;
+
+b.addEventListener(
+'click',
+function(v){
+
+v.preventDefault();
+v.stopPropagation();
+
+T();
+b.blur();
+
+}
+);
+
+[
+'fullscreenchange',
+'webkitfullscreenchange',
+'mozfullscreenchange',
+'MSFullscreenChange'
+].forEach(function(n){
+
+d.addEventListener(n,function(){
+if(isNativeFs()){
+lockKeyboard();
+}else{
+unlockKeyboard();
+}
+U();
+});
+
+});
+
+U();
+
+})();
+</script>
+
+<script>
+(function(){
+
+var ov=document.getElementById('errOverlay');
+
+function err(m){
+
+if(ov){
+
+ov.textContent=m;
+ov.classList.add('on');
+
+}
+}
+
+try{
+
+var c=document.createElement('canvas');
+
+var gl=c.getContext('webgl2');
+
+if(!gl)
+
+err(
+'WebGL2 not available - use Chrome/Edge 137+ with hardware acceleration.'
+);
+
+if(!window.crossOriginIsolated)
+
+console.log(
+'[page] note: page is not cross-origin isolated; threads may be limited.'
+);
+
+if(typeof WebAssembly.Suspending!=='function'||typeof WebAssembly.promising!=='function')
+
+err(
+'This game (GD 2.209) requires WebAssembly JSPI support. Use Chrome, Edge, or Brave 137+ or Firefox 139+ (or switch to the backup-2.2074 branch for older browsers).'
+);
+
+if(gl){
+var lose=gl.getExtension('WEBGL_lose_context');
+if(lose)lose.loseContext();
+}
+
+}catch(e){
+
+err(
+'Feature check failed: '+e
+);
+}
+
+window.addEventListener(
+'error',
+function(e){
+
+if(
+e&&
+e.message&&
+/JSPI|WebAssembly|wasm|memory/i.test(
+String(e.message)
+)
+)
+
+err(
+'Runtime error: '+e.message
+);
+
+}
+);
+
+})();
+</script>
+
+</body>
+</html>
+
