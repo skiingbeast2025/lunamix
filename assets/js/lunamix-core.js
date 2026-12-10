@@ -1014,102 +1014,6 @@ const LunamixTurnstile = {
   }
 };
 
-const LunamixEvilMilo = {
-  quips: [
-    'Solve for x... or else.',
-    'No hints today. Only chaos.',
-    'Dividing by zero as we speak.',
-    'Your Mathspace streak is mine.',
-    'Step 1: Panic. Step 2: Fail.',
-    'I ate the answer key.'
-  ],
-
-  init() {
-    // Avoid duplicating inside embedded app iframes
-    if (window.self !== window.top) return;
-    if (document.getElementById('evil-milo-companion')) return;
-
-    const wrap = document.createElement('div');
-    wrap.id = 'evil-milo-companion';
-    wrap.style.cssText = [
-      'position:fixed',
-      'right:16px',
-      'bottom:84px',
-      'z-index:9990',
-      'display:flex',
-      'align-items:flex-end',
-      'gap:8px',
-      'font-family:system-ui,-apple-system,sans-serif',
-      'pointer-events:none'
-    ].join(';');
-
-    const bubble = document.createElement('div');
-    bubble.id = 'evil-milo-bubble';
-    bubble.textContent = this.quips[0];
-    bubble.style.cssText = [
-      'pointer-events:auto',
-      'background:rgba(18,8,14,0.92)',
-      'color:#fecaca',
-      'border:1px solid rgba(239,68,68,0.55)',
-      'border-radius:12px',
-      'padding:7px 11px',
-      'font-size:12px',
-      'font-weight:600',
-      'max-width:190px',
-      'box-shadow:0 8px 24px rgba(127,29,29,0.45)',
-      'backdrop-filter:blur(8px)',
-      'display:none'
-    ].join(';');
-
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.title = 'Evil Milo (Mathspace Mascot) - Click for a quip';
-    btn.setAttribute('aria-label', 'Evil Milo');
-    btn.style.cssText = [
-      'pointer-events:auto',
-      'width:56px',
-      'height:56px',
-      'padding:4px',
-      'border-radius:999px',
-      'border:2px solid rgba(239,68,68,0.75)',
-      'background:radial-gradient(circle, rgba(127,29,29,0.9) 0%, rgba(15,10,25,0.95) 100%)',
-      'box-shadow:0 0 18px rgba(239,68,68,0.45)',
-      'cursor:pointer',
-      'display:flex',
-      'align-items:center',
-      'justify-content:center',
-      'transition:transform 0.18s ease, box-shadow 0.18s ease'
-    ].join(';');
-
-    const img = document.createElement('img');
-    img.src = './assets/logos/evil-milo.svg';
-    img.alt = 'Evil Milo';
-    img.style.cssText = 'width:46px;height:46px;display:block;pointer-events:none;';
-    btn.appendChild(img);
-
-    let quipIndex = 0;
-    let hideTimer = null;
-    btn.addEventListener('click', () => {
-      quipIndex = (quipIndex + 1) % this.quips.length;
-      bubble.textContent = this.quips[quipIndex];
-      bubble.style.display = 'block';
-      clearTimeout(hideTimer);
-      hideTimer = setTimeout(() => { bubble.style.display = 'none'; }, 3500);
-    });
-    btn.addEventListener('mouseenter', () => {
-      btn.style.transform = 'scale(1.08) rotate(-4deg)';
-      btn.style.boxShadow = '0 0 26px rgba(239,68,68,0.75)';
-    });
-    btn.addEventListener('mouseleave', () => {
-      btn.style.transform = 'scale(1)';
-      btn.style.boxShadow = '0 0 18px rgba(239,68,68,0.45)';
-    });
-
-    wrap.append(bubble, btn);
-    document.body.appendChild(wrap);
-  }
-};
-
 // Auto-run on boot
 (function() {
   LunamixTheme.init();
@@ -1117,12 +1021,8 @@ const LunamixEvilMilo = {
   LunamixPanic.init();
   LunamixTurnstile.init();
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => {
-      LunamixBackground.init();
-      LunamixEvilMilo.init();
-    });
+    document.addEventListener('DOMContentLoaded', () => LunamixBackground.init());
   } else {
     LunamixBackground.init();
-    LunamixEvilMilo.init();
   }
 })();

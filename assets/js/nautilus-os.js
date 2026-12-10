@@ -3808,7 +3808,6 @@
   // App: Settings & Themes & Personalization
   // --------------------------------------------------------------------------
   const WALLPAPER_PRESETS = [
-    { id: 'evil-milo', name: 'Evil Milo (Mathspace)', type: 'image', value: './assets/logos/evil-milo-wallpaper.svg' },
     { id: 'default', name: 'Theme Default', type: 'default', value: '' },
     { id: 'aurora', name: 'Midnight Aurora', type: 'gradient', value: 'linear-gradient(135deg, #0b132b 0%, #1c2541 48%, #2e4a62 100%)' },
     { id: 'nebula', name: 'Nebula Violet', type: 'gradient', value: 'radial-gradient(circle at 22% 18%, #4c1d95 0%, #1e1b4b 48%, #090d16 100%)' },
@@ -3881,7 +3880,7 @@
         }
       }
     } catch (e) {}
-    return { type: 'image', value: './assets/logos/evil-milo-wallpaper.svg', presetId: 'evil-milo', hideWatermark: false };
+    return { type: 'default', value: '', presetId: 'default', hideWatermark: false };
   }
 
   function saveAndApplyWallpaper(cfg) {

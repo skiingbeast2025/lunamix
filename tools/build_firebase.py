@@ -294,11 +294,6 @@ def main() -> None:
     else:
         print(f"Warning: {CINNY_DIST} not found; skipping /cinny/ bundle.")
 
-    # Verify Evil Milo assets are intact
-    for milo_rel in ("assets/logos/evil-milo.svg", "assets/logos/evil-milo-wallpaper.svg"):
-        if not (OUT_DIR / milo_rel).is_file():
-            raise RuntimeError(f"Missing required Evil Milo asset in {OUT_DIR}: {milo_rel}")
-
     # Verify no excluded/sensitive files leaked into OUT_DIR
     leaked = []
     for p in OUT_DIR.rglob("*"):
