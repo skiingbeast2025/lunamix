@@ -270,14 +270,14 @@ body[data-lunamix-mode="dashboard"] {
   font-weight: 700;
   background: var(--accent);
   color: var(--bg-primary);
-  box-shadow: 0 8px 24px color-mix(in srgb, var(--accent) 28%, transparent);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
   transition: background var(--transition-fast), transform var(--transition-fast), box-shadow var(--transition-fast);
 }
 
 .dash-cta-btn:hover {
   background: var(--accent-hover);
   transform: translateY(-2px);
-  box-shadow: 0 12px 28px color-mix(in srgb, var(--accent) 38%, transparent);
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.45);
 }
 
 /* ==========================================================================

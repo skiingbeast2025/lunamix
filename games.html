@@ -17,10 +17,10 @@
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 
-  <!-- Google Fonts: Space Grotesk, Inter & JetBrains Mono -->
+  <!-- Google Fonts: Inter & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <script>
     tailwind.config = {
@@ -28,8 +28,8 @@
       theme: {
         extend: {
           fontFamily: {
-            sans: ['"Space Grotesk"', 'Inter', 'sans-serif'],
-            display: ['"Space Grotesk"', 'sans-serif'],
+            sans: ['Inter', 'sans-serif'],
+            display: ['Inter', 'sans-serif'],
             mono: ['JetBrains Mono', 'monospace'],
           }
         }
@@ -110,7 +110,7 @@
       align-items: center;
       justify-content: space-between;
       padding: 0 1.5rem;
-      font-family: 'Space Grotesk', sans-serif;
+      font-family: 'Inter', sans-serif;
       transition: background-color 0.3s ease, border-color 0.3s ease;
     }
 
@@ -132,7 +132,7 @@
       font-weight: 700;
       letter-spacing: 0.06em;
       color: #ffffff;
-      font-family: 'Space Grotesk', sans-serif;
+      font-family: 'Inter', sans-serif;
     }
 
     .desktop_navbar_links {
@@ -151,7 +151,7 @@
       cursor: pointer;
       background: none;
       border: none;
-      font-family: 'Space Grotesk', sans-serif;
+      font-family: 'Inter', sans-serif;
     }
 
     .desktop_navbar_link:hover {
@@ -179,15 +179,25 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-family: 'Space Grotesk', sans-serif;
+      font-family: 'Inter', sans-serif;
     }
 
     .desktop_navbar_link2_div:hover {
-      border: 1px solid var(--lx-accent, #6366f1);
-      background-color: var(--lx-accent, #6366f1);
+      border: 1px solid #6366f1;
+      background-color: #4338ca;
       color: #ffffff;
       transform: scale(1.04);
-      box-shadow: 0 4px 14px var(--lx-glow, rgba(99, 102, 241, 0.35));
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+    }
+
+    main h1 {
+      font-size: 2.25rem;
+      line-height: 1.15;
+    }
+
+    main h2 {
+      font-size: 1.125rem;
+      line-height: 1.35;
     }
 
     .nav-util-btn {
@@ -203,7 +213,7 @@
       display: inline-flex;
       align-items: center;
       gap: 0.4rem;
-      font-family: 'Space Grotesk', sans-serif;
+      font-family: 'Inter', sans-serif;
     }
     .nav-util-btn:hover {
       color: #ffffff;
@@ -218,7 +228,7 @@
       color: rgba(255, 255, 255, 0.8);
       font-size: 0.85rem;
       font-weight: 500;
-      font-family: 'Space Grotesk', sans-serif;
+      font-family: 'Inter', sans-serif;
       padding: 0.4rem 1.75rem 0.4rem 0.75rem;
       border-radius: 0.5rem;
       cursor: pointer;
@@ -244,7 +254,7 @@
       display: inline-flex;
       align-items: center;
       gap: 0.4rem;
-      font-family: 'Space Grotesk', sans-serif;
+      font-family: 'Inter', sans-serif;
     }
     .nav-panic-btn:hover {
       background-color: rgba(239, 68, 68, 0.25);
@@ -263,7 +273,7 @@
       -webkit-backdrop-filter: blur(15px);
       border-bottom: 1px solid rgba(255, 255, 255, 0.08);
       z-index: 40;
-      font-family: 'Space Grotesk', sans-serif;
+      font-family: 'Inter', sans-serif;
     }
 
     .mobile_navbar_header {
@@ -308,7 +318,7 @@
       cursor: pointer;
       background: none;
       border: none;
-      font-family: 'Space Grotesk', sans-serif;
+      font-family: 'Inter', sans-serif;
     }
     .mobile_navbar_link:hover {
       color: var(--lx-accent, #6366f1);
@@ -349,7 +359,7 @@
     <!-- Center Navigation Links -->
     <nav class="desktop_navbar_links">
       <a href="./index.html" class="desktop_navbar_link">Home</a>
-      <a href="./games.html" class="desktop_navbar_link" style="color: var(--lx-accent, #6366f1); font-weight: 700;">Games</a>
+      <a href="./games.html" class="desktop_navbar_link" style="color: var(--lx-accent, #7dd3c0); font-weight: 700;">Games</a>
       <a href="./eaglercraft.html" class="desktop_navbar_link">Minecraft</a>
       <a href="./gust.html" class="desktop_navbar_link">Proxy</a>
       <button type="button" onclick="LunamixTheme.openModal()" class="desktop_navbar_link">Themes</button>
@@ -435,7 +445,7 @@
     <!-- Mobile Dropdown Links -->
     <div id="mobile_navbar_links">
       <a class="mobile_navbar_link" onclick="mobile_navbar_link_hider()" href="./index.html">Home</a>
-      <a class="mobile_navbar_link" onclick="mobile_navbar_link_hider()" href="./games.html" style="color: var(--lx-accent, #6366f1); font-weight: 700;">Games</a>
+      <a class="mobile_navbar_link" onclick="mobile_navbar_link_hider()" href="./games.html" style="color: var(--lx-accent, #7dd3c0); font-weight: 700;">Games</a>
       <a class="mobile_navbar_link" onclick="mobile_navbar_link_hider()" href="./eaglercraft.html">Minecraft (Eaglercraft)</a>
       <a class="mobile_navbar_link" onclick="mobile_navbar_link_hider()" href="./gust.html">Proxy (GUST)</a>
       <button type="button" class="mobile_navbar_link text-left w-full" onclick="LunamixTheme.openModal(); mobile_navbar_link_hider();">Themes</button>
@@ -505,7 +515,7 @@
     <div class="mb-6 flex flex-col md:flex-row md:items-end justify-between gap-4">
       <div>
         <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white mb-2">
-          Game <span class="text-transparent bg-clip-text bg-gradient-to-r from-white via-neutral-300 to-neutral-400">Catalog</span>
+          Game Catalog
         </h1>
         <p class="text-xs sm:text-sm text-neutral-400 max-w-2xl leading-relaxed">
           Browse 1,000+ unblocked games. Search by title or filter by category.
@@ -707,7 +717,7 @@
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
         </svg>
       </div>
-      <h3 class="text-base font-bold text-white mb-1">No matching games found</h3>
+      <h2 class="text-base font-bold text-white mb-1">No matching games found</h2>
       <p class="text-xs text-slate-400 mb-5">Try adjusting your search query or switching category filters.</p>
       <button 
         type="button" 
@@ -1511,7 +1521,7 @@
   <div id="settings-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4 hidden">
     <div class="w-full max-w-md rounded-2xl bg-slate-900 border border-slate-800 shadow-2xl p-6 relative font-sans">
       <div class="flex items-center justify-between mb-5">
-        <h3 class="text-base font-bold text-white flex items-center gap-2">
+        <h2 class="text-base font-bold text-white flex items-center gap-2">
           Settings & Stealth Controls
         </h3>
         <button type="button" onclick="closeSettingsModal()" class="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800 cursor-pointer">

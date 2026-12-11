@@ -288,7 +288,7 @@
        ====================================================================== -->
   <div id="desktop">
     <!-- Centered Nautilus Watermark Background -->
-    <div class="wallpaper">
+    <div class="wallpaper" aria-hidden="true">
       <div class="wallpaper-icon">
         <i class="fa-solid fa-cube"></i>
       </div>
@@ -431,13 +431,13 @@
       <div class="start-user-info">
         <div class="start-username-row" style="display: flex; align-items: center; gap: 0.45rem;">
           <span class="start-username" id="startUsername">User</span>
-          <span class="start-role-badge" id="startRoleBadge" style="font-size: 0.65rem; font-weight: 700; text-transform: uppercase; padding: 0.1rem 0.45rem; border-radius: 999px; background: rgba(125, 211, 192, 0.16); color: var(--accent); border: 1px solid rgba(125, 211, 192, 0.35);">student</span>
+          <span class="start-role-badge" id="startRoleBadge" style="font-size: 0.72rem; font-weight: 700; text-transform: uppercase; padding: 0.12rem 0.5rem; border-radius: 999px; background: rgba(125, 211, 192, 0.16); color: var(--accent); border: 1px solid rgba(125, 211, 192, 0.35);">student</span>
         </div>
         <div class="start-account-actions" style="display: flex; gap: 0.35rem; margin-top: 0.3rem; flex-wrap: wrap;">
-          <button type="button" id="startSwitchUserBtn" class="start-acct-btn" title="Switch User" style="font-size: 0.68rem; padding: 0.15rem 0.45rem; border-radius: 5px; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12); color: var(--text-secondary); cursor: pointer;">Switch User</button>
-          <button type="button" id="startLockBtn" class="start-acct-btn" title="Lock Screen" style="font-size: 0.68rem; padding: 0.15rem 0.45rem; border-radius: 5px; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12); color: var(--text-secondary); cursor: pointer;">Lock</button>
-          <button type="button" id="startLogoutBtn" class="start-acct-btn" title="Logout" style="font-size: 0.68rem; padding: 0.15rem 0.45rem; border-radius: 5px; background: rgba(239,68,68,0.14); border: 1px solid rgba(239,68,68,0.28); color: #fca5a5; cursor: pointer;">Logout</button>
-          <button type="button" id="startDashboardBtn" class="start-acct-btn" title="Switch to Dashboard Mode" style="font-size: 0.68rem; padding: 0.15rem 0.45rem; border-radius: 5px; background: rgba(125,211,192,0.14); border: 1px solid rgba(125,211,192,0.3); color: var(--accent); cursor: pointer;"><i class="fa-solid fa-table-columns"></i> Dashboard Mode</button>
+          <button type="button" id="startSwitchUserBtn" class="start-acct-btn" title="Switch User" style="font-size: 0.74rem; padding: 0.2rem 0.5rem; border-radius: 5px; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12); color: var(--text-secondary); cursor: pointer;">Switch User</button>
+          <button type="button" id="startLockBtn" class="start-acct-btn" title="Lock Screen" style="font-size: 0.74rem; padding: 0.2rem 0.5rem; border-radius: 5px; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12); color: var(--text-secondary); cursor: pointer;">Lock</button>
+          <button type="button" id="startLogoutBtn" class="start-acct-btn" title="Logout" style="font-size: 0.74rem; padding: 0.2rem 0.5rem; border-radius: 5px; background: rgba(239,68,68,0.14); border: 1px solid rgba(239,68,68,0.28); color: #fca5a5; cursor: pointer;">Logout</button>
+          <button type="button" id="startDashboardBtn" class="start-acct-btn" title="Switch to Dashboard Mode" style="font-size: 0.74rem; padding: 0.2rem 0.5rem; border-radius: 5px; background: rgba(125,211,192,0.14); border: 1px solid rgba(125,211,192,0.3); color: var(--accent); cursor: pointer;"><i class="fa-solid fa-table-columns"></i> Dashboard Mode</button>
         </div>
       </div>
       <button class="start-power-btn" id="startPowerBtn" title="Reboot OS" onclick="window.location.reload();">
@@ -585,7 +585,7 @@
 
     <!-- Emergency Panic Redirect -->
     <div style="margin-bottom: 1rem;">
-      <button onclick="if(window.LunamixPanic) window.LunamixPanic.trigger();" style="width: 100%; padding: 0.65rem; background: rgba(239, 68, 68, 0.2); border: 1px solid #ef4444; border-radius: 8px; color: #ef4444; font-weight: 700; font-size: 0.85rem; display: flex; align-items: center; justify-content: center; gap: 0.5rem;">
+      <button onclick="if(window.LunamixPanic) window.LunamixPanic.trigger();" style="width: 100%; padding: 0.65rem; background: rgba(239, 68, 68, 0.2); border: 1px solid #ef4444; border-radius: 8px; color: #fca5a5; font-weight: 700; font-size: 0.85rem; display: flex; align-items: center; justify-content: center; gap: 0.5rem;">
         <i class="fa-solid fa-triangle-exclamation"></i> Emergency Panic (Esc / ~)
       </button>
     </div>
