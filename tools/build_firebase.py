@@ -11,6 +11,7 @@ import json
 import os
 import shutil
 from pathlib import Path
+from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT_DIR = ROOT / "dist-firebase"
@@ -109,7 +110,11 @@ def copy_clean_tree(src: Path, dst: Path) -> tuple[int, int]:
 
 
 def is_blocked_github_io(val: object) -> bool:
-    return "github.io" in str(val or "").lower()
+    raw = str(val or "").strip()
+    if not raw:
+        return False
+    host = (urlparse(raw).hostname or "").lower()
+    return host == "github.io" or host.endswith(".github.io")
 
 
 HU_ARCHIVE_BASE = "https://raw.githubusercontent.com/QuiteAFancyEmerald/HU-Archive/main/g"

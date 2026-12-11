@@ -13,12 +13,15 @@ class Handler(SimpleHTTPRequestHandler):
         q = urllib.parse.urlparse(self.path)
         target = (urllib.parse.parse_qs(q.query).get('url') or [''])[0]
         t = urllib.parse.urlparse(target)
-        if t.scheme not in ('http', 'https') or t.hostname not in ALLOWED:
+        safe_host = next((h for h in ALLOWED if h == t.hostname), None)
+        if t.scheme not in ('http', 'https') or not safe_host:
             return self._send(403, b'host not allowed')
+        safe_scheme = 'https' if t.scheme == 'https' else 'http'
+        safe_url = urllib.parse.urlunparse((safe_scheme, safe_host, t.path or '/', '', t.query, ''))
         body = None
         if self.command == 'POST':
             body = self.rfile.read(int(self.headers.get('Content-Length') or 0))
-        req = urllib.request.Request(target, data=body, method=self.command)
+        req = urllib.request.Request(safe_url, data=body, method=self.command)
         req.add_header('User-Agent', '')  # the GD servers reject requests that send a User-Agent
         if body is not None:
             req.add_header('Content-Type', 'application/x-www-form-urlencoded')

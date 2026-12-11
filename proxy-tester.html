@@ -1182,9 +1182,19 @@
         applyFilters();
       }
 
+      function sanitizeHttpUrl(raw) {
+        try {
+          const parsed = new URL(String(raw || ''));
+          return (parsed.protocol === 'https:' || parsed.protocol === 'http:') ? parsed.href : 'about:blank';
+        } catch {
+          return 'about:blank';
+        }
+      }
+
       function openInspector(entry) {
         if (!entry.url) return;
-        const targetUrl = normalizeTargetUrl(entry.url, el.targetPath.value);
+        const targetUrl = sanitizeHttpUrl(normalizeTargetUrl(entry.url, el.targetPath.value));
+        if (targetUrl === 'about:blank') return;
         el.inspectorTitle.textContent = `${entry.name} (${el.targetPath.value.trim() || '/'})`;
         el.inspectorUrl.textContent = targetUrl;
         el.inspectorOpenLink.href = targetUrl;

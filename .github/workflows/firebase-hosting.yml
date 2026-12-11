@@ -6,6 +6,12 @@ on:
       - main
   workflow_dispatch:
 
+permissions:
+  contents: read
+  deployments: write
+  pull-requests: write
+  checks: write
+
 jobs:
   build_and_deploy:
     runs-on: ubuntu-latest
