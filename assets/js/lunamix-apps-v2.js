@@ -206,7 +206,7 @@
       id: 'retro_gamer',
       title: 'Retro Legend',
       desc: 'Launch Minecraft or the Retro Emulator.',
-      icon: 'fa-cube',
+      icon: 'fa-cubes',
       xp: 25
     },
     power_explorer: {

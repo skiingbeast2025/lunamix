@@ -155,6 +155,15 @@
     return /^fa-[a-z0-9-]+$/i.test(trimmed) ? trimmed : 'fa-cube';
   }
 
+  function renderDashIconHtml(app, sizePx) {
+    if (app && typeof app.iconImg === 'string' && app.iconImg.startsWith('./assets/')) {
+      return `<img src="${escapeHtml(app.iconImg)}" alt="" style="width: ${sizePx}px; height: ${sizePx}px; border-radius: 5px; object-fit: contain;" aria-hidden="true">`;
+    }
+    const safeIcon = escapeHtml(sanitizeIconClass(app && app.icon));
+    const safeColor = escapeHtml(sanitizeColor(app && app.color));
+    return `<i class="fa-solid ${safeIcon}" style="color: ${safeColor};" aria-hidden="true"></i>`;
+  }
+
   function sanitizeColor(color) {
     if (typeof color !== 'string') return 'var(--accent)';
     const trimmed = color.trim();
@@ -520,12 +529,10 @@
 
     window.SoundFX?.open?.();
 
-    const safeIcon = sanitizeIconClass(app.icon);
-    const safeColor = sanitizeColor(app.color);
     const displayTitle = opts.title || app.name || resolvedId;
 
     titleEl.innerHTML =
-      `<i class="fa-solid ${escapeHtml(safeIcon)}" style="color: ${escapeHtml(safeColor)};"></i>` +
+      renderDashIconHtml(app, 18) +
       `<span>${escapeHtml(displayTitle)}</span>`;
 
     actionsEl.innerHTML = '';
@@ -591,14 +598,12 @@
         const isPinned = pinnedSet.has(appId);
         const safeId = escapeHtml(appId);
         const safeName = escapeHtml(app.name || appId);
-        const safeIcon = escapeHtml(sanitizeIconClass(app.icon));
-        const safeColor = escapeHtml(sanitizeColor(app.color));
 
         return `
           <label class="dash-pin-item ${isPinned ? 'is-pinned' : ''}" data-app="${safeId}">
             <span class="dash-pin-item-info">
               <input type="checkbox" class="dash-pin-checkbox" data-app="${safeId}" ${isPinned ? 'checked' : ''} aria-label="Pin ${safeName}" />
-              <i class="fa-solid ${safeIcon}" style="color: ${safeColor};"></i>
+              ${renderDashIconHtml(app, 18)}
               <span>${safeName}</span>
             </span>
             <button type="button" class="dash-pin-toggle-btn ${isPinned ? 'is-pinned' : ''}" data-pin-app="${safeId}" aria-pressed="${isPinned ? 'true' : 'false'}">
@@ -663,13 +668,12 @@
         const isPinned = pinnedSet.has(appId);
         const safeId = escapeHtml(appId);
         const safeName = escapeHtml(app.name || appId);
-        const safeIcon = escapeHtml(sanitizeIconClass(app.icon));
         const safeColor = escapeHtml(sanitizeColor(app.color));
 
         return `
           <button type="button" class="dash-app-card dash-app-tile ${isPinned ? 'is-pinned' : ''}" data-app="${safeId}" data-category="${escapeHtml(cat)}" title="${safeName}">
             <span class="dash-app-icon" style="--app-color: ${safeColor};">
-              <i class="fa-solid ${safeIcon}" aria-hidden="true"></i>
+              ${renderDashIconHtml(app, 26)}
             </span>
             <span class="dash-app-title">${safeName}</span>
           </button>

@@ -217,9 +217,10 @@
     },
     eaglercraft: {
       id: 'eaglercraft',
-      name: 'Eaglercraft Launcher',
-      icon: 'fa-cube',
-      color: '#10b981',
+      name: 'Minecraft',
+      icon: 'fa-cubes',
+      iconImg: './assets/logos/minecraft.svg',
+      color: '#22c55e',
       width: 1060,
       height: 700,
       minWidth: 460,
@@ -229,8 +230,8 @@
     emulator: {
       id: 'emulator',
       name: 'Retro Emulator',
-      icon: 'fa-gamepad',
-      color: '#7dd3c0',
+      icon: 'fa-ghost',
+      color: '#f97316',
       width: 980,
       height: 640,
       minWidth: 460,
@@ -265,7 +266,7 @@
       id: 'about',
       name: 'About Lunamix OS',
       icon: 'fa-circle-info',
-      color: '#7dd3c0',
+      color: '#60a5fa',
       width: 620,
       height: 460,
       minWidth: 340,
@@ -289,7 +290,7 @@
       id: 'appstore',
       name: 'App Store',
       icon: 'fa-bag-shopping',
-      color: '#7dd3c0',
+      color: '#c084fc',
       width: 960,
       height: 640,
       minWidth: 460,
@@ -311,7 +312,7 @@
       id: 'notes',
       name: 'Notes',
       icon: 'fa-note-sticky',
-      color: '#f59e0b',
+      color: '#facc15',
       width: 760,
       height: 520,
       minWidth: 440,
@@ -422,7 +423,9 @@
       winEl.innerHTML = `
         <div class="window-header" data-drag-handle="true">
           <div class="window-title">
-            <i class="fa-solid ${escapeHtml(app.icon)}" style="color: ${escapeHtml(app.color)};"></i>
+            ${app.iconImg
+              ? `<img src="${escapeHtml(app.iconImg)}" alt="" style="width: 16px; height: 16px; border-radius: 4px; object-fit: contain;">`
+              : `<i class="fa-solid ${escapeHtml(app.icon)}" style="color: ${escapeHtml(app.color)};"></i>`}
             <span>${escapeHtml(customOpts.title || app.name)}</span>
           </div>
           <div class="window-header-slot"></div>

@@ -496,6 +496,13 @@ button {
   filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.4));
 }
 
+.desktop-icon .lm-app-svg-icon {
+  width: 2.2rem;
+  height: 2.2rem;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.4));
+}
+
 .desktop-icon span {
   font-size: 0.75rem;
   text-align: center;
@@ -961,6 +968,12 @@ html:has(.os-window:fullscreen) .taskbar.full-mode {
 .app-item i {
   font-size: 1.5rem;
   color: var(--accent);
+}
+
+.app-item .lm-app-svg-icon {
+  width: 1.5rem;
+  height: 1.5rem;
+  object-fit: contain;
 }
 
 .app-item span {

@@ -117,7 +117,7 @@
       launchId: 'emulator',
       aliases: ['emulator'],
       name: 'Retro Emulator',
-      icon: 'fa-compact-disc',
+      icon: 'fa-ghost',
       color: '#f97316',
       category: 'Entertainment',
       description: 'Play classic console titles directly in your browser with controller support.'
