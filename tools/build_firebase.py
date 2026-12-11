@@ -33,6 +33,7 @@ ROOT_FILES = [
 ]
 
 SELF_HOSTED_GAME_DIRS = [
+    "onboarding",
     "webretro",
     "PolyTrack-0.6.3-Ranked",
     "geometry-dash-web-full-main",

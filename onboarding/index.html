@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="nautilus">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <title>Lunamix OS Onboarding</title>
+  <link rel="shortcut icon" href="../assets/logos/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --accent: #7dd3c0;
+      --accent-hover: #6bc4b0;
+      --accent-contrast: #061316;
+      --bg-primary: #0a0e1a;
+      --bg-secondary: #121724;
+      --surface-elevated: rgba(21, 27, 42, 0.88);
+      --text-primary: #eef2f6;
+      --text-secondary: #a8b3c4;
+      --border-subtle: rgba(255, 255, 255, 0.12);
+      --border-accent: color-mix(in srgb, var(--accent) 55%, transparent);
+      --glow: color-mix(in srgb, var(--accent) 18%, transparent);
+      color-scheme: dark;
+      accent-color: var(--accent);
+      scrollbar-color: var(--accent) var(--bg-secondary);
+    }
+
+    [data-theme="midnight"] { --accent: #a855f7; --accent-hover: #9333ea; --accent-contrast: #ffffff; }
+    [data-theme="ocean"] { --accent: #38bdf8; --accent-hover: #0ea5e9; --accent-contrast: #051624; }
+    [data-theme="emerald"] { --accent: #10b981; --accent-hover: #059669; --accent-contrast: #041c13; }
+    [data-theme="crimson"] { --accent: #f43f5e; --accent-hover: #e11d48; --accent-contrast: #ffffff; }
+    [data-theme="obsidian"] { --accent: #ff5252; --accent-hover: #ff3838; --accent-contrast: #ffffff; }
+    [data-theme="matrix"] { --accent: #00ff88; --accent-hover: #00e57a; --accent-contrast: #041a0d; }
+    [data-theme="sunset"] { --accent: #f59e0b; --accent-hover: #d97706; --accent-contrast: #1a1002; }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    ::selection {
+      background: var(--accent);
+      color: var(--accent-contrast);
+    }
+
+    body {
+      min-height: 100dvh;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(900px 520px at 15% -5%, var(--glow), transparent 65%),
+        radial-gradient(760px 460px at 88% 105%, rgba(56, 189, 248, 0.08), transparent 65%),
+        var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.5;
+      transition: background 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    a, button, input {
+      font: inherit;
+      color: inherit;
+    }
+
+    button:focus-visible,
+    a:focus-visible,
+    input:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .shell {
+      max-inline-size: 1120px;
+      margin-inline: auto;
+      padding: clamp(1rem, 3vw, 2rem);
+      min-height: 100dvh;
+      display: grid;
+      grid-template-rows: auto auto 1fr auto;
+      gap: 1.25rem;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.7rem;
+      text-decoration: none;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand img {
+      inline-size: 32px;
+      block-size: 32px;
+      display: block;
+    }
+
+    .brand-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      border: 1px solid var(--border-accent);
+      color: var(--accent);
+      background: color-mix(in srgb, var(--accent) 10%, transparent);
+    }
+
+    .skip-link {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      padding: 0.5rem 0.95rem;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      transition: border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .skip-link:hover {
+      border-color: var(--accent);
+      color: var(--text-primary);
+    }
+
+    .stepper {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.65rem;
+    }
+
+    .step-tab {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.65rem 0.75rem;
+      border-radius: 11px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-secondary);
+      color: var(--text-secondary);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
+    }
+
+    .step-tab[aria-selected="true"] {
+      border-color: var(--accent);
+      color: var(--text-primary);
+      background: color-mix(in srgb, var(--accent) 14%, var(--bg-secondary));
+    }
+
+    .step-tab svg {
+      inline-size: 16px;
+      block-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .stage {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      padding: clamp(1.25rem, 3vw, 2.25rem);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      display: grid;
+      align-content: start;
+      gap: 1.5rem;
+    }
+
+    .pane {
+      display: none;
+      gap: 1.5rem;
+      animation: paneIn 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .pane.active {
+      display: grid;
+    }
+
+    @keyframes paneIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .pane { animation: none; }
+      * { transition-duration: 0.01ms !important; }
+    }
+
+    h1, h2 {
+      font-size: clamp(1.45rem, 2.8vw, 2.15rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+    }
+
+    .lead {
+      color: var(--text-secondary);
+      font-size: 0.98rem;
+      max-inline-size: 64ch;
+      margin-top: 0.45rem;
+    }
+
+    .layout-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.15rem;
+    }
+
+    .layout-option {
+      display: grid;
+      gap: 0.9rem;
+      text-align: left;
+      padding: 1rem;
+      border-radius: 14px;
+      border: 1.5px solid var(--border-subtle);
+      background: var(--bg-secondary);
+      cursor: pointer;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .layout-option:hover {
+      border-color: color-mix(in srgb, var(--accent) 60%, white);
+      transform: translateY(-2px);
+    }
+
+    .layout-option[aria-pressed="true"] {
+      border-color: var(--accent);
+      background: color-mix(in srgb, var(--accent) 10%, var(--bg-secondary));
+    }
+
+    .preview-frame {
+      position: relative;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border-subtle);
+      aspect-ratio: 16 / 10;
+      background: #060912;
+    }
+
+    .preview-frame img {
+      inline-size: 100%;
+      block-size: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .option-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .option-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .option-pill {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+    }
+
+    .layout-option[aria-pressed="true"] .option-pill {
+      background: var(--accent);
+      color: var(--accent-contrast);
+      border-color: transparent;
+    }
+
+    .option-desc {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+    }
+
+    .theme-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 0.8rem;
+    }
+
+    .theme-btn {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.85rem 0.95rem;
+      border-radius: 12px;
+      border: 1.5px solid var(--border-subtle);
+      background: var(--bg-secondary);
+      cursor: pointer;
+      text-align: left;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .theme-btn:hover {
+      transform: translateY(-1px);
+      border-color: rgba(255, 255, 255, 0.3);
+    }
+
+    .theme-btn[aria-pressed="true"] {
+      border-color: var(--accent);
+      background: color-mix(in srgb, var(--accent) 12%, var(--bg-secondary));
+    }
+
+    .swatch {
+      inline-size: 22px;
+      block-size: 22px;
+      border-radius: 999px;
+      flex-shrink: 0;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .stealth-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.2rem;
+    }
+
+    .control-box {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 1.1rem;
+      display: grid;
+      gap: 0.85rem;
+      align-content: start;
+    }
+
+    .control-box h3 {
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .cloak-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .cloak-pill {
+      padding: 0.45rem 0.8rem;
+      border-radius: 9px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.03);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .cloak-pill[aria-pressed="true"] {
+      border-color: var(--accent);
+      background: color-mix(in srgb, var(--accent) 16%, transparent);
+      color: var(--accent);
+    }
+
+    .field-group {
+      display: grid;
+      gap: 0.35rem;
+    }
+
+    .field-group label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .field-group input {
+      padding: 0.55rem 0.75rem;
+      border-radius: 9px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-primary);
+      font-size: 0.9rem;
+    }
+
+    .summary-split {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 1.25rem;
+      align-items: center;
+    }
+
+    .summary-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    .summary-table th,
+    .summary-table td {
+      padding: 0.7rem 0.5rem;
+      border-bottom: 1px solid var(--border-subtle);
+      text-align: left;
+    }
+
+    .summary-table th {
+      color: var(--text-secondary);
+      font-weight: 600;
+      inline-size: 40%;
+    }
+
+    .summary-table td {
+      font-weight: 700;
+      color: var(--accent);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85rem;
+    }
+
+    .footer-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .hint-note {
+      font-size: 0.83rem;
+      color: var(--text-secondary);
+    }
+
+    .nav-btns {
+      display: flex;
+      gap: 0.65rem;
+      align-items: center;
+    }
+
+    .btn {
+      padding: 0.65rem 1.2rem;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-secondary);
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      border-color: var(--accent);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn.primary {
+      background: var(--accent);
+      color: var(--accent-contrast);
+      border-color: transparent;
+      font-weight: 700;
+    }
+
+    .btn.primary:hover {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
+    }
+
+    @media (max-width: 760px) {
+      .stepper {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .summary-split {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <a class="brand" href="../index.html">
+        <img src="../assets/logos/favicon.svg" alt="Lunamix OS logo">
+        <span>Lunamix OS</span>
+        <span class="brand-tag">Experimental Setup</span>
+      </a>
+      <button type="button" id="skipSetupBtn" class="skip-link">Skip &amp; Explore on My Own</button>
+    </header>
+
+    <nav class="stepper" aria-label="Onboarding steps">
+      <button type="button" class="step-tab" data-step="0" aria-selected="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 20h8M12 18v2"/></svg>
+        <span>Workspace</span>
+      </button>
+      <button type="button" class="step-tab" data-step="1" aria-selected="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18c1.5 0 2.5-1 2.5-2.2 0-.6-.2-1.1-.6-1.5-.4-.4-.6-.9-.6-1.5 0-1.2 1-2.2 2.2-2.2H18a3 3 0 0 0 3-3A9 9 0 0 0 12 3Z"/></svg>
+        <span>Theme</span>
+      </button>
+      <button type="button" class="step-tab" data-step="2" aria-selected="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3 4 7v5c0 5 3.4 9.4 8 10.5 4.6-1.1 8-5.5 8-10.5V7l-8-4Z"/></svg>
+        <span>Stealth</span>
+      </button>
+      <button type="button" class="step-tab" data-step="3" aria-selected="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        <span>Launch</span>
+      </button>
+    </nav>
+
+    <section class="stage" aria-live="polite">
+      <div class="pane active" data-pane="0">
+        <div>
+          <h1>Pick how you want LunamixOS to feel</h1>
+          <p class="lead">Compare the two workspaces using live previews of the actual interface. You can switch between Desktop and Dashboard anytime.</p>
+        </div>
+        <div class="layout-grid">
+          <button type="button" class="layout-option" data-layout="desktop" aria-pressed="true">
+            <div class="preview-frame">
+              <img src="../assets/onboarding/desktop-preview.png" alt="LunamixOS Desktop workspace showing app icons, dock, and windowed environment">
+            </div>
+            <div class="option-head">
+              <span class="option-title">Desktop OS</span>
+              <span class="option-pill">Selected</span>
+            </div>
+            <p class="option-desc">Draggable windows, bottom dock, desktop icons, and multi-app multitasking just like a full desktop operating system.</p>
+          </button>
+
+          <button type="button" class="layout-option" data-layout="dashboard" aria-pressed="false">
+            <div class="preview-frame">
+              <img src="../assets/onboarding/dashboard-preview.png" alt="LunamixOS Dashboard workspace showing sidebar navigation, pinned apps, and embedded view">
+            </div>
+            <div class="option-head">
+              <span class="option-title">Dashboard View</span>
+              <span class="option-pill">Choose</span>
+            </div>
+            <p class="option-desc">Fast sidebar navigation, pinned quick-launch grid, and full-frame workspace designed for rapid app switching.</p>
+          </button>
+        </div>
+      </div>
+
+      <div class="pane" data-pane="1">
+        <div>
+          <h2>Choose your accent theme</h2>
+          <p class="lead">Select a palette to preview it immediately across this setup screen and save it across all LunamixOS pages.</p>
+        </div>
+        <div class="theme-grid" id="themeGrid"></div>
+      </div>
+
+      <div class="pane" data-pane="2">
+        <div>
+          <h2>Configure stealth &amp; panic controls</h2>
+          <p class="lead">Disguise your browser tab title and set an instant panic shortcut before entering LunamixOS.</p>
+        </div>
+        <div class="stealth-grid">
+          <div class="control-box">
+            <h3>Tab Cloak Preset</h3>
+            <div class="cloak-list" id="cloakList"></div>
+          </div>
+          <div class="control-box">
+            <h3>Panic Keybind</h3>
+            <div class="field-group">
+              <label for="panicKeyInput">Trigger key (single key)</label>
+              <input id="panicKeyInput" type="text" maxlength="12" value="~">
+            </div>
+            <div class="field-group">
+              <label for="panicUrlInput">Redirect URL when triggered</label>
+              <input id="panicUrlInput" type="url" value="https://classroom.google.com">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pane" data-pane="3">
+        <div>
+          <h2>Your LunamixOS workspace is ready</h2>
+          <p class="lead">Review your setup below. Every preference is saved locally and can be updated anytime in Settings.</p>
+        </div>
+        <div class="summary-split">
+          <table class="summary-table">
+            <tbody>
+              <tr><th>Workspace Mode</th><td id="sumLayout">desktop</td></tr>
+              <tr><th>Theme</th><td id="sumTheme">nautilus</td></tr>
+              <tr><th>Tab Cloak</th><td id="sumCloak">default</td></tr>
+              <tr><th>Panic Key</th><td id="sumPanic">~</td></tr>
+            </tbody>
+          </table>
+          <div class="preview-frame">
+            <img id="sumPreviewImg" src="../assets/onboarding/desktop-preview.png" alt="Selected LunamixOS workspace preview">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer-nav">
+      <p class="hint-note">All settings are saved automatically and can be changed anytime inside Settings.</p>
+      <div class="nav-btns">
+        <button type="button" id="prevBtn" class="btn" disabled>Back</button>
+        <button type="button" id="nextBtn" class="btn primary">Continue</button>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    (() => {
+      const THEMES = [
+        { id: 'nautilus', name: 'Nautilus Mint', color: '#7dd3c0' },
+        { id: 'midnight', name: 'Midnight Purple', color: '#a855f7' },
+        { id: 'ocean', name: 'Ocean Glacial', color: '#38bdf8' },
+        { id: 'emerald', name: 'Emerald Forest', color: '#10b981' },
+        { id: 'crimson', name: 'Crimson Dusk', color: '#f43f5e' },
+        { id: 'obsidian', name: 'Obsidian Cyber', color: '#ff5252' },
+        { id: 'matrix', name: 'Matrix Green', color: '#00ff88' },
+        { id: 'sunset', name: 'Sunset Gold', color: '#f59e0b' }
+      ];
+
+      const CLOAKS = [
+        { id: 'default', label: 'Default (Lunamix OS)', title: 'Lunamix OS Onboarding' },
+        { id: 'classroom', label: 'Google Classroom', title: 'Home' },
+        { id: 'drive', label: 'Google Drive', title: 'My Drive - Google Drive' },
+        { id: 'canvas', label: 'Canvas LMS', title: 'Dashboard' },
+        { id: 'khan', label: 'Khan Academy', title: 'Dashboard | Khan Academy' }
+      ];
+
+      const state = {
+        step: 0,
+        layout: localStorage.getItem('lunamix_default_layout') === 'dashboard' ? 'dashboard' : 'desktop',
+        theme: localStorage.getItem('nautilus_theme') || 'nautilus',
+        cloak: localStorage.getItem('lunamix_cloak_preset') || 'default',
+        panicKey: localStorage.getItem('lunamix_panic_key') || '~',
+        panicUrl: localStorage.getItem('lunamix_panic_url') || 'https://classroom.google.com'
+      };
+
+      const stepTabs = [...document.querySelectorAll('.step-tab')];
+      const panes = [...document.querySelectorAll('.pane')];
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      const panicKeyInput = document.getElementById('panicKeyInput');
+      const panicUrlInput = document.getElementById('panicUrlInput');
+
+      panicKeyInput.value = state.panicKey;
+      panicUrlInput.value = state.panicUrl;
+
+      function applyTheme(id) {
+        state.theme = id;
+        document.documentElement.setAttribute('data-theme', id);
+        try { localStorage.setItem('nautilus_theme', id); } catch {}
+        document.querySelectorAll('.theme-btn').forEach((btn) => {
+          btn.setAttribute('aria-pressed', String(btn.dataset.themeId === id));
+        });
+        updateSummary();
+      }
+
+      function applyLayout(layout) {
+        state.layout = layout;
+        try { localStorage.setItem('lunamix_default_layout', layout); } catch {}
+        document.querySelectorAll('.layout-option').forEach((btn) => {
+          const active = btn.dataset.layout === layout;
+          btn.setAttribute('aria-pressed', String(active));
+          const pill = btn.querySelector('.option-pill');
+          if (pill) pill.textContent = active ? 'Selected' : 'Choose';
+        });
+        updateSummary();
+      }
+
+      function applyCloak(cloakId) {
+        state.cloak = cloakId;
+        const found = CLOAKS.find((c) => c.id === cloakId) || CLOAKS[0];
+        document.title = found.title;
+        try { localStorage.setItem('lunamix_cloak_preset', cloakId); } catch {}
+        document.querySelectorAll('.cloak-pill').forEach((btn) => {
+          btn.setAttribute('aria-pressed', String(btn.dataset.cloakId === cloakId));
+        });
+        updateSummary();
+      }
+
+      function updateSummary() {
+        document.getElementById('sumLayout').textContent = state.layout;
+        document.getElementById('sumTheme').textContent = state.theme;
+        document.getElementById('sumCloak').textContent = state.cloak;
+        document.getElementById('sumPanic').textContent = state.panicKey || '~';
+        const img = document.getElementById('sumPreviewImg');
+        img.src = state.layout === 'dashboard'
+          ? '../assets/onboarding/dashboard-preview.png'
+          : '../assets/onboarding/desktop-preview.png';
+      }
+
+      function setStep(idx) {
+        state.step = Math.max(0, Math.min(3, idx));
+        stepTabs.forEach((t, i) => t.setAttribute('aria-selected', String(i === state.step)));
+        panes.forEach((p, i) => p.classList.toggle('active', i === state.step));
+        prevBtn.disabled = state.step === 0;
+        nextBtn.textContent = state.step === 3 ? 'Launch LunamixOS' : 'Continue';
+      }
+
+      function finishOnboarding() {
+        try {
+          localStorage.setItem('lunamix_onboarding_done', '1');
+          localStorage.setItem('lunamix_default_layout', state.layout);
+          localStorage.setItem('nautilus_theme', state.theme);
+          localStorage.setItem('lunamix_cloak_preset', state.cloak);
+          localStorage.setItem('lunamix_panic_key', state.panicKey || '~');
+          localStorage.setItem('lunamix_panic_url', state.panicUrl || 'https://classroom.google.com');
+        } catch {}
+        window.location.href = state.layout === 'dashboard' ? '../dashboard.html' : '../index.html';
+      }
+
+      // Build themes
+      const themeGrid = document.getElementById('themeGrid');
+      THEMES.forEach((t) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'theme-btn';
+        btn.dataset.themeId = t.id;
+        btn.setAttribute('aria-pressed', String(t.id === state.theme));
+        btn.innerHTML = `<span class="swatch" style="background:${t.color};"></span><span>${t.name}</span>`;
+        btn.addEventListener('click', () => applyTheme(t.id));
+        themeGrid.appendChild(btn);
+      });
+
+      // Build cloaks
+      const cloakList = document.getElementById('cloakList');
+      CLOAKS.forEach((c) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'cloak-pill';
+        btn.dataset.cloakId = c.id;
+        btn.setAttribute('aria-pressed', String(c.id === state.cloak));
+        btn.textContent = c.label;
+        btn.addEventListener('click', () => applyCloak(c.id));
+        cloakList.appendChild(btn);
+      });
+
+      document.querySelectorAll('.layout-option').forEach((btn) => {
+        btn.addEventListener('click', () => applyLayout(btn.dataset.layout));
+      });
+
+      stepTabs.forEach((tab) => {
+        tab.addEventListener('click', () => setStep(Number(tab.dataset.step)));
+      });
+
+      panicKeyInput.addEventListener('input', () => {
+        state.panicKey = panicKeyInput.value.trim() || '~';
+        try { localStorage.setItem('lunamix_panic_key', state.panicKey); } catch {}
+        updateSummary();
+      });
+
+      panicUrlInput.addEventListener('change', () => {
+        state.panicUrl = panicUrlInput.value.trim() || 'https://classroom.google.com';
+        try { localStorage.setItem('lunamix_panic_url', state.panicUrl); } catch {}
+      });
+
+      prevBtn.addEventListener('click', () => setStep(state.step - 1));
+      nextBtn.addEventListener('click', () => {
+        if (state.step < 3) setStep(state.step + 1);
+        else finishOnboarding();
+      });
+      document.getElementById('skipSetupBtn').addEventListener('click', finishOnboarding);
+
+      applyTheme(state.theme);
+      applyLayout(state.layout);
+      applyCloak(state.cloak);
+      setStep(0);
+    })();
+  </script>
+</body>
+</html>
