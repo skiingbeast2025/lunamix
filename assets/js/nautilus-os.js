@@ -1268,23 +1268,23 @@
           metaSoloPending = false;
         }
 
-        // Alt + Space: Safe Start Menu shortcut on all platforms including Mac
-        if (!isDashboardMode() && e.altKey && e.code === 'Space' && kbOn('lunamix_kb_master', true)) {
+        // Option/Alt + Space: Safe Start Menu shortcut on all platforms including Mac
+        if (!isDashboardMode() && e.altKey && !e.ctrlKey && !e.metaKey && e.code === 'Space' && kbOn('lunamix_kb_launcher', true)) {
           e.preventDefault();
           this.toggleStartMenu();
         }
-        // Alt + T: Open Terminal
-        if (e.altKey && (e.key === 't' || e.key === 'T') && kbOn('lunamix_kb_terminal')) {
+        // Option/Alt + T: Open Terminal (uses e.code so Mac Option+T '†' works)
+        if (e.altKey && !e.ctrlKey && !e.metaKey && (e.code === 'KeyT' || e.key === 't' || e.key === 'T') && kbOn('lunamix_kb_terminal')) {
           e.preventDefault();
           WindowManager.open('terminal');
         }
-        // Alt + C: Open Chat
-        if (e.altKey && (e.key === 'c' || e.key === 'C') && kbOn('lunamix_kb_chat')) {
+        // Option/Alt + C: Open Chat (uses e.code so Mac Option+C 'ç' works)
+        if (e.altKey && !e.ctrlKey && !e.metaKey && (e.code === 'KeyC' || e.key === 'c' || e.key === 'C') && kbOn('lunamix_kb_chat')) {
           e.preventDefault();
           WindowManager.open('chat');
         }
-        // Alt + G: Open Games Hub
-        if (e.altKey && (e.key === 'g' || e.key === 'G') && kbOn('lunamix_kb_games')) {
+        // Option/Alt + G: Open Games Hub (uses e.code so Mac Option+G '©' works)
+        if (e.altKey && !e.ctrlKey && !e.metaKey && (e.code === 'KeyG' || e.key === 'g' || e.key === 'G') && kbOn('lunamix_kb_games')) {
           e.preventDefault();
           WindowManager.open('games');
         }
@@ -4134,28 +4134,28 @@
                 </div>
                 <div style="${rowStyle}">
                   <div>
-                    <div style="font-size: 0.85rem; font-weight: 600;"><code>Meta / Super</code> &rarr; Start Menu</div>
-                    <div style="font-size: 0.76rem; color: var(--text-secondary);">Solo-tap Meta/Windows key (off by default on Mac so Command copy/paste works; use Alt+Space)</div>
+                    <div style="font-size: 0.85rem; font-weight: 600;"><code>${isMacPlatform ? 'Command (⌘)' : 'Meta / Super'}</code> &rarr; Start Menu</div>
+                    <div style="font-size: 0.76rem; color: var(--text-secondary);">Solo-tap ${isMacPlatform ? 'Command' : 'Meta/Windows'} key (off by default on Mac so ⌘C/⌘V work; use Option (⌥) + Space)</div>
                   </div>
                   ${toggleSwitchHtml('setKbMetaToggle', kbBool('lunamix_kb_meta', !isMacPlatform))}
                 </div>
                 <div style="${rowStyle}">
                   <div>
-                    <div style="font-size: 0.85rem; font-weight: 600;"><code>Alt + T</code> &rarr; Terminal</div>
+                    <div style="font-size: 0.85rem; font-weight: 600;"><code>${isMacPlatform ? 'Option (⌥) + T' : 'Alt + T'}</code> &rarr; Terminal</div>
                     <div style="font-size: 0.76rem; color: var(--text-secondary);">Quick-launch the Terminal app</div>
                   </div>
                   ${toggleSwitchHtml('setKbTermToggle', kbBool('lunamix_kb_terminal'))}
                 </div>
                 <div style="${rowStyle}">
                   <div>
-                    <div style="font-size: 0.85rem; font-weight: 600;"><code>Alt + C</code> &rarr; Lunamix Chat</div>
+                    <div style="font-size: 0.85rem; font-weight: 600;"><code>${isMacPlatform ? 'Option (⌥) + C' : 'Alt + C'}</code> &rarr; Lunamix Chat</div>
                     <div style="font-size: 0.76rem; color: var(--text-secondary);">Quick-launch Lunamix Chat</div>
                   </div>
                   ${toggleSwitchHtml('setKbChatToggle', kbBool('lunamix_kb_chat'))}
                 </div>
                 <div style="${rowStyle}">
                   <div>
-                    <div style="font-size: 0.85rem; font-weight: 600;"><code>Alt + G</code> &rarr; Games Hub</div>
+                    <div style="font-size: 0.85rem; font-weight: 600;"><code>${isMacPlatform ? 'Option (⌥) + G' : 'Alt + G'}</code> &rarr; Games Hub</div>
                     <div style="font-size: 0.76rem; color: var(--text-secondary);">Quick-launch Games Hub</div>
                   </div>
                   ${toggleSwitchHtml('setKbGamesToggle', kbBool('lunamix_kb_games'))}

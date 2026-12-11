@@ -430,11 +430,14 @@ const LunamixPanic = {
     } catch (e) {}
 
     window.addEventListener('keydown', (e) => {
-      // Check for Panic Key (Backquote ~, Escape, or configured key)
+      // Check for Panic Key (Backquote ~ / `, Escape, or configured key)
+      const configured = (this.panicKey || '~').trim();
+      const lower = configured.toLowerCase();
       const isPanic = (
-        e.key === this.panicKey ||
-        (this.panicKey === '~' && (e.code === 'Backquote' || e.key === '`' || e.key === '~')) ||
-        (this.panicKey === 'Escape' && e.key === 'Escape')
+        e.key === configured ||
+        (configured.length === 1 && e.key.length === 1 && e.key.toLowerCase() === lower) ||
+        ((configured === '~' || configured === '`') && (e.code === 'Backquote' || e.key === '`' || e.key === '~')) ||
+        ((lower === 'escape' || lower === 'esc') && e.key === 'Escape')
       );
       if (isPanic) {
         e.preventDefault();

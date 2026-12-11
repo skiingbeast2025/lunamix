@@ -1552,13 +1552,15 @@
     { id: 'wikipedia', name: 'Wikipedia', title: 'Wikipedia, the free encyclopedia', favicon: 'https://en.wikipedia.org/static/favicon/wikipedia.ico' }
   ];
 
+  const IS_MAC_OS = /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent || '');
+  const ALT_KEY_LABEL = IS_MAC_OS ? 'Option (⌥)' : 'Alt';
   const ONBOARDING_KEYBINDS = [
     { key: 'lunamix_keybinds_enabled', label: 'Master Keyboard Shortcuts', shortcut: 'All', def: true },
-    { key: 'lunamix_kb_games', label: 'Open Games Hub', shortcut: 'Alt + G', def: true },
-    { key: 'lunamix_kb_chat', label: 'Open Lunamix Chat', shortcut: 'Alt + C', def: true },
-    { key: 'lunamix_kb_terminal', label: 'Open Terminal', shortcut: 'Alt + T', def: true },
-    { key: 'lunamix_kb_esc', label: 'Close Active Window', shortcut: 'Escape', def: true },
-    { key: 'lunamix_kb_meta', label: 'App Launcher Menu', shortcut: 'Alt + Space', def: true }
+    { key: 'lunamix_kb_games', label: 'Open Games Hub', shortcut: `${ALT_KEY_LABEL} + G`, def: true },
+    { key: 'lunamix_kb_chat', label: 'Open Lunamix Chat', shortcut: `${ALT_KEY_LABEL} + C`, def: true },
+    { key: 'lunamix_kb_terminal', label: 'Open Terminal', shortcut: `${ALT_KEY_LABEL} + T`, def: true },
+    { key: 'lunamix_kb_esc', label: 'Close Menus', shortcut: 'Escape', def: true },
+    { key: 'lunamix_kb_launcher', label: 'App Launcher Menu', shortcut: `${ALT_KEY_LABEL} + Space`, def: true }
   ];
 
   const ONBOARDING_STEP_NAMES = ['Layout', 'Theme', 'Cloaking', 'Keybinds', 'Chat', 'Launch'];
