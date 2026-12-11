@@ -205,7 +205,7 @@
     retro_gamer: {
       id: 'retro_gamer',
       title: 'Retro Legend',
-      desc: 'Launch Eaglercraft GX or the Retro Emulator.',
+      desc: 'Launch Minecraft or the Retro Emulator.',
       icon: 'fa-cube',
       xp: 25
     },
