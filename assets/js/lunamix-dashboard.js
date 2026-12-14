@@ -16,7 +16,7 @@
   const DEFAULT_PINS = ['games', 'chat', 'browser', 'eaglercraft', 'notes', 'appstore'];
 
   const CATEGORY_MAP = {
-    games: ['games', 'emulator', 'eaglercraft', 'achievements'],
+    games: ['games', 'geometry-dash', 'emulator', 'eaglercraft', 'achievements'],
     social: ['chat', 'browser', 'fern'],
     tools: [
       'notes',
@@ -41,6 +41,7 @@
 
   const ORDERED_APP_IDS = [
     'games',
+    'geometry-dash',
     'eaglercraft',
     'emulator',
     'achievements',
@@ -68,12 +69,14 @@
     'achievements',
     'terminal',
     'eaglercraft',
+    'geometry-dash',
     'fern',
     'calculator'
   ]);
 
   const APP_DESCRIPTIONS = {
     games: 'Browse and play over a thousand browser games with local saves.',
+    'geometry-dash': 'Launch the full Geometry Dash WASM web build in a new tab.',
     eaglercraft: 'Play Minecraft 1.8.8 directly in your browser workspace.',
     emulator: 'Run classic console ROMs with WebRetro and controller support.',
     achievements: 'Track unlocked milestones, XP totals, and session badges.',
@@ -108,7 +111,8 @@
   const APP_ALIASES = {
     proxy: 'browser',
     proxyhub: 'browser',
-    webappcreator: 'creator'
+    webappcreator: 'creator',
+    gd: 'geometry-dash'
   };
 
   let initialized = false;
@@ -147,6 +151,28 @@
       }
     } catch (e) {}
     return '';
+  }
+
+  function openInNewTabSafe(rawUrl) {
+    const safeUrl = sanitizeUrl(rawUrl);
+    if (!safeUrl) return false;
+    let opened = null;
+    try {
+      opened = window.open(safeUrl, '_blank', 'noopener,noreferrer');
+    } catch (e) {}
+    if (opened) return true;
+    try {
+      const link = document.createElement('a');
+      link.href = safeUrl;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.style.display = 'none';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      return true;
+    } catch (e) {}
+    return false;
   }
 
   function sanitizeIconClass(icon) {
@@ -417,6 +443,7 @@
       fern: FERN_PROXY_URL,
       gust: GUST_PROXY_URL,
       eaglercraft: eaglerUrl,
+      'geometry-dash': './geometry-dash-wasm-main/index.html',
       emulator: WEBRETRO_EMULATOR_URL,
       githubhub: './github-hub.html'
     };
@@ -505,15 +532,13 @@
     if (!app) return null;
 
     const bypassNewTab = Boolean(opts && (opts.forceHere || opts.forceWindow));
-    if (!bypassNewTab && localStorage.getItem('lunamix_open_new_tab') === 'true') {
+    if (!bypassNewTab && (app.openInNewTab || localStorage.getItem('lunamix_open_new_tab') === 'true')) {
       const rawUrl = getDirectNewTabUrl(resolvedId, opts.url);
-      const safeUrl = sanitizeUrl(rawUrl);
-      if (safeUrl) {
-        window.open(safeUrl, '_blank', 'noopener,noreferrer');
+      if (openInNewTabSafe(rawUrl)) {
+        window.LunamixAchievements?.trackAppOpen?.(resolvedId);
+        syncAchievementsCount();
+        return null;
       }
-      window.LunamixAchievements?.trackAppOpen?.(resolvedId);
-      syncAchievementsCount();
-      return null;
     }
 
     const homeEl = document.getElementById('dashHome');
@@ -669,6 +694,18 @@
         const safeId = escapeHtml(appId);
         const safeName = escapeHtml(app.name || appId);
         const safeColor = escapeHtml(sanitizeColor(app.color));
+        const directUrl = app.openInNewTab ? sanitizeUrl(getDirectNewTabUrl(appId)) : '';
+
+        if (directUrl) {
+          return `
+            <a class="dash-app-card dash-app-tile ${isPinned ? 'is-pinned' : ''}" href="${escapeHtml(directUrl)}" target="_blank" rel="noopener noreferrer" data-app="${safeId}" data-category="${escapeHtml(cat)}" title="${safeName}" style="text-decoration: none;">
+              <span class="dash-app-icon" style="--app-color: ${safeColor};">
+                ${renderDashIconHtml(app, 26)}
+              </span>
+              <span class="dash-app-title">${safeName}</span>
+            </a>
+          `;
+        }
 
         return `
           <button type="button" class="dash-app-card dash-app-tile ${isPinned ? 'is-pinned' : ''}" data-app="${safeId}" data-category="${escapeHtml(cat)}" title="${safeName}">
@@ -767,6 +804,14 @@
         const card = e.target.closest('.dash-app-card[data-app]');
         if (card) {
           const appId = card.getAttribute('data-app');
+          if (card.tagName === 'A') {
+            if (appId) {
+              const resolved = resolveAppId(appId);
+              window.LunamixAchievements?.trackAppOpen?.(resolved);
+              syncAchievementsCount();
+            }
+            return;
+          }
           if (appId) launchApp(appId);
         }
       });
@@ -777,6 +822,10 @@
         const card = e.target.closest('.dash-app-card[data-app]');
         if (!card) return;
         e.preventDefault();
+        if (card.tagName === 'A') {
+          card.click();
+          return;
+        }
         const appId = card.getAttribute('data-app');
         if (appId) launchApp(appId);
       });

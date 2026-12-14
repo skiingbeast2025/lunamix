@@ -113,6 +113,16 @@
       description: 'Browse web resources inside an isolated desktop window with tab support.'
     },
     {
+      id: 'geometry-dash',
+      launchId: 'geometry-dash',
+      aliases: ['geometry-dash', 'gd'],
+      name: 'Geometry Dash',
+      icon: 'fa-bolt',
+      color: '#f59e0b',
+      category: 'Entertainment',
+      description: 'Play full Geometry Dash WASM directly in a new standalone browser tab.'
+    },
+    {
       id: 'emulator',
       launchId: 'emulator',
       aliases: ['emulator'],
@@ -278,7 +288,7 @@
   ];
 
   const DEFAULT_INSTALLED_IDS = APPS_CATALOG.map((a) => a.id);
-  const CORE_ALWAYS_VISIBLE = new Set(['settings', 'about', 'cloak', 'appstore', 'achievements']);
+  const CORE_ALWAYS_VISIBLE = new Set(['settings', 'about', 'cloak', 'appstore', 'achievements', 'geometry-dash']);
 
   const LunamixAppStore = {
     catalog: APPS_CATALOG,

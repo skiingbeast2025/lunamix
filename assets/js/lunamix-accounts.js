@@ -37,7 +37,7 @@
   const DEFAULT_APPS = [
     'games', 'chat', 'proxy', 'emulator', 'notes', 'music',
     'achievements', 'terminal', 'files', 'settings',
-    'webappcreator', 'eaglercraft', 'calculator', 'cloak', 'about', 'appstore'
+    'webappcreator', 'eaglercraft', 'geometry-dash', 'calculator', 'cloak', 'about', 'appstore'
   ];
   const AVATAR_CHOICES = ['🚀', '🌙', '🦊', '🐱', '🐼', '🎮', '🎧', '⚡', '🌊', '🌲', '✨', '🛸'];
 

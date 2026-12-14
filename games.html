@@ -794,7 +794,7 @@
         isFeatured: true,
         aspectRatio: '4:3',
         openInNewTab: true,
-        targetUrl: './play.html?game=geometry-dash-scratch'
+        targetUrl: './games/g/geometry-dash-scratch/index.html'
       },
       {
         id: 'geodash',
@@ -806,7 +806,7 @@
         isFeatured: true,
         aspectRatio: '16:9',
         openInNewTab: true,
-        targetUrl: './play.html?game=geodash'
+        targetUrl: './games/g/geodash/index.html'
       },
       {
         id: 'geodash-online',
@@ -818,7 +818,7 @@
         isFeatured: true,
         aspectRatio: '16:9',
         openInNewTab: true,
-        targetUrl: './play.html?game=geodash-online'
+        targetUrl: './GeoDash/index.html'
       },
       {
         slug: 'ovo',
@@ -1066,6 +1066,24 @@
       return './assets/logos/lunamix-badge.svg';
     }
 
+    function isGeometryDashGame(game) {
+      if (!game) return false;
+      const cat = String(game.category || '').toLowerCase();
+      const slug = String(game.slug || '').toLowerCase();
+      const name = String(game.name || '').toLowerCase();
+      return (
+        cat === 'geometry-dash' ||
+        slug.includes('geometry-dash') ||
+        slug.includes('geometrydash') ||
+        slug.includes('geodash') ||
+        name.includes('geometry dash') ||
+        name.includes('geodash')
+      );
+    }
+
+    /**
+     * Load modular catalog and StrongDog dataset
+     */
     function isBlockedGithubIoUrl(url) {
       return /github\.io/i.test(String(url || ''));
     }
@@ -1094,6 +1112,7 @@
             if ((!logo || logo.endsWith('.svg')) && g.remoteIcon && !isBlockedGithubIoUrl(g.remoteIcon)) {
               logo = g.remoteIcon;
             }
+            const forceNewTab = Boolean(g.openInNewTab) || isGeometryDashGame(g);
             return {
               id: g.id,
               slug: g.slug,
@@ -1102,8 +1121,10 @@
               logo: logo || getGameLogo(g),
               isLocal: true,
               isFeatured: !!g.isFeatured,
-              openInNewTab: !!g.openInNewTab,
-              targetUrl: g.targetUrl || (g.openInNewTab ? g.entrypoint : `./play.html?game=${g.slug}`)
+              openInNewTab: forceNewTab,
+              targetUrl: forceNewTab
+                ? (g.entrypoint || g.targetUrl || `./play.html?game=${g.slug}`)
+                : (g.targetUrl || `./play.html?game=${g.slug}`)
             };
           });
           localGamesList = [...LOCAL_GAMES, ...mappedReg];
@@ -1282,8 +1303,7 @@
      * Create individual game card element
      */
     function createGameCard(game) {
-      const isGdGame = String(game.category || '').toLowerCase() === 'geometry-dash' || String(game.slug || '').toLowerCase().includes('geometry-dash') || String(game.slug || '').toLowerCase().includes('geodash');
-      const useNewTab = Boolean(game.openInNewTab) || isGdGame || openInNewWindow;
+      const useNewTab = Boolean(game.openInNewTab) || isGeometryDashGame(game) || openInNewWindow;
       const a = document.createElement('a');
       a.href = game.targetUrl;
       if (useNewTab) {

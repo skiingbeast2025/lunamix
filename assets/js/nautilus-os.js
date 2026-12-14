@@ -227,6 +227,33 @@
       minHeight: 380,
       render: renderEaglercraftApp
     },
+    'geometry-dash': {
+      id: 'geometry-dash',
+      name: 'Geometry Dash',
+      icon: 'fa-bolt',
+      iconImg: './assets/logos/geometry-dash.png',
+      color: '#f59e0b',
+      openInNewTab: true,
+      width: 1060,
+      height: 700,
+      minWidth: 460,
+      minHeight: 380,
+      render: (container, winObj) => {
+        container.innerHTML = `
+          <iframe src="./geometry-dash-wasm-main/index.html" style="width: 100%; height: 100%; border: none; background: #000; display: block;"
+            allow="autoplay; fullscreen; gamepad; focus-without-user-activation *"
+            sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals allow-pointer-lock">
+          </iframe>
+        `;
+        if (winObj && typeof winObj.addHeaderButton === 'function') {
+          winObj.addHeaderButton({
+            icon: 'fa-arrow-up-right-from-square',
+            title: 'Open Geometry Dash in New Tab',
+            href: './geometry-dash-wasm-main/index.html'
+          });
+        }
+      }
+    },
     emulator: {
       id: 'emulator',
       name: 'Retro Emulator',
@@ -363,12 +390,11 @@
       if (isDashboardMode() && window.LunamixDashboard && typeof window.LunamixDashboard.launchApp === 'function') {
         return window.LunamixDashboard.launchApp(appId, customOpts);
       }
-      SoundFX.open();
       if (!Object.prototype.hasOwnProperty.call(APPS, appId)) return;
       const app = APPS[appId];
       if (!app) return;
 
-      if (!customOpts.forceWindow && localStorage.getItem('lunamix_open_new_tab') === 'true') {
+      if (!customOpts.forceWindow && (app.openInNewTab || localStorage.getItem('lunamix_open_new_tab') === 'true')) {
         const directUrls = {
           games: './games.html',
           chat: CINNY_CHAT_URL,
@@ -377,14 +403,15 @@
           eaglercraft: (localStorage.getItem('eagler_theme_choice') || 'nautilus') === 'nautilus'
             ? './eaglercraft-test.html'
             : './eaglercraft.html',
+          'geometry-dash': './geometry-dash-wasm-main/index.html',
           emulator: WEBRETRO_EMULATOR_URL
         };
         const rawTargetUrl = customOpts.url || directUrls[appId] || `./?app=${encodeURIComponent(appId)}`;
-        const targetUrl = sanitizeUrl(rawTargetUrl);
-        if (targetUrl) {
-          window.open(targetUrl, '_blank', 'noopener,noreferrer');
-        }
-        return null;
+        const opened = openInNewTabSafe(rawTargetUrl);
+        SoundFX.open();
+        if (opened) return null;
+      } else {
+        SoundFX.open();
       }
 
       if (!this.container) {
@@ -1346,7 +1373,7 @@
     container.innerHTML = `
       <iframe src="./games.html?embed=1" id="gamesHubIframe" style="width: 100%; height: 100%; border: none; background: #050714; display: block;"
         allow="autoplay; fullscreen; gamepad; focus-without-user-activation *"
-        sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals">
+        sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals">
       </iframe>
     `;
   }
@@ -4763,6 +4790,28 @@
       }
     } catch (e) {}
     return '';
+  }
+
+  function openInNewTabSafe(rawUrl) {
+    const targetUrl = sanitizeUrl(rawUrl);
+    if (!targetUrl) return false;
+    let opened = null;
+    try {
+      opened = window.open(targetUrl, '_blank', 'noopener,noreferrer');
+    } catch (e) {}
+    if (opened) return true;
+    try {
+      const link = document.createElement('a');
+      link.href = targetUrl;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.style.display = 'none';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      return true;
+    } catch (e) {}
+    return false;
   }
 
   // ==========================================================================
