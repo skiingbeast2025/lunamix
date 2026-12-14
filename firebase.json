@@ -39,6 +39,33 @@
             "value": "public, max-age=3600"
           }
         ]
+      },
+      {
+        "source": "/geometry-dash-wasm-main/**",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=604800"
+          }
+        ]
+      },
+      {
+        "source": "/geometry-dash-wasm-main/payload/**",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=2592000, immutable"
+          }
+        ]
+      },
+      {
+        "source": "/geometry-dash-web-full-main/**",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=604800"
+          }
+        ]
       }
     ]
   }
