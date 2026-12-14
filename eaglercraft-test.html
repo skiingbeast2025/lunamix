@@ -1510,6 +1510,8 @@
               </div>
             </div>
 
+            <button type="button" class="launch-mode-badge" id="download-untitled-btn" onclick="downloadSelectedClient()" title="Download selected version as untitled.html">DOWNLOAD HTML</button>
+
             <!-- Mode badge -->
             <div class="launch-mode-badge" id="mode-badge" onclick="cycleLaunchMode()" title="Click to toggle Launch Mode">
               MODE: <span id="mode-label-text">IN-APP THEATER</span>
@@ -3150,6 +3152,33 @@
   // Launching
   function getClientUrl() {
     return DOWNLOAD_PREFIX + currentClient.file;
+  }
+
+  async function downloadSelectedClient() {
+    const url = getClientUrl();
+    const name = currentClient.name || 'Minecraft';
+    const btn = document.getElementById('download-untitled-btn');
+    if (btn) btn.disabled = true;
+    showToast('Downloading ' + name + ' as untitled.html...');
+    try {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const html = await res.text();
+      const blob = new Blob([html], { type: 'text/html' });
+      const blobUrl = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = blobUrl;
+      a.download = 'untitled.html';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 30000);
+      showToast('Downloaded untitled.html (' + name + ')!');
+    } catch (e) {
+      showToast('Download failed. Please try again.');
+    } finally {
+      if (btn) btn.disabled = false;
+    }
   }
 
   function launchAsBlob(url, name, features) {
