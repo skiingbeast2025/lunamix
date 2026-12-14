@@ -770,8 +770,8 @@
         logo: './assets/logos/geometry-dash.png',
         isLocal: true,
         isFeatured: true,
-        openInNewTab: false,
-        targetUrl: './play.html?game=geometry-dash'
+        openInNewTab: true,
+        targetUrl: './geometry-dash-wasm-main/index.html'
       },
       {
         id: 'geometry-dash-web-full',
@@ -781,8 +781,8 @@
         logo: './assets/logos/geometry-dash.png',
         isLocal: true,
         isFeatured: true,
-        openInNewTab: false,
-        targetUrl: './play.html?game=geometry-dash-web-full'
+        openInNewTab: true,
+        targetUrl: './geometry-dash-web-full-main/index.html'
       },
       {
         id: 'geometry-dash-scratch',
@@ -793,7 +793,7 @@
         isLocal: true,
         isFeatured: true,
         aspectRatio: '4:3',
-        openInNewTab: false,
+        openInNewTab: true,
         targetUrl: './play.html?game=geometry-dash-scratch'
       },
       {
@@ -805,7 +805,7 @@
         isLocal: true,
         isFeatured: true,
         aspectRatio: '16:9',
-        openInNewTab: false,
+        openInNewTab: true,
         targetUrl: './play.html?game=geodash'
       },
       {
@@ -817,7 +817,7 @@
         isLocal: true,
         isFeatured: true,
         aspectRatio: '16:9',
-        openInNewTab: false,
+        openInNewTab: true,
         targetUrl: './play.html?game=geodash-online'
       },
       {
@@ -1282,7 +1282,8 @@
      * Create individual game card element
      */
     function createGameCard(game) {
-      const useNewTab = openInNewWindow;
+      const isGdGame = String(game.category || '').toLowerCase() === 'geometry-dash' || String(game.slug || '').toLowerCase().includes('geometry-dash') || String(game.slug || '').toLowerCase().includes('geodash');
+      const useNewTab = Boolean(game.openInNewTab) || isGdGame || openInNewWindow;
       const a = document.createElement('a');
       a.href = game.targetUrl;
       if (useNewTab) {

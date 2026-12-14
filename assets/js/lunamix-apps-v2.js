@@ -202,11 +202,18 @@
       icon: 'fa-globe',
       xp: 20
     },
+    minecraft_crafter: {
+      id: 'minecraft_crafter',
+      title: 'Block Builder',
+      desc: 'Launch Minecraft from the desktop, dock, or Games Hub.',
+      icon: 'fa-cubes',
+      xp: 25
+    },
     retro_gamer: {
       id: 'retro_gamer',
       title: 'Retro Legend',
-      desc: 'Launch Minecraft or the Retro Emulator.',
-      icon: 'fa-cubes',
+      desc: 'Launch the Retro Emulator.',
+      icon: 'fa-ghost',
       xp: 25
     },
     power_explorer: {
@@ -380,7 +387,10 @@
       if (appId === 'browser' || appId === 'proxy' || appId === 'fern' || appId === 'gust') {
         this.unlock('proxy_voyager');
       }
-      if (appId === 'eaglercraft' || appId === 'emulator') {
+      if (appId === 'eaglercraft') {
+        this.unlock('minecraft_crafter');
+      }
+      if (appId === 'emulator') {
         this.unlock('retro_gamer');
       }
       if (sessionOpenedApps.size >= 3) this.unlock('explorer');
