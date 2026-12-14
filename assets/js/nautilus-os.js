@@ -1373,7 +1373,7 @@
     container.innerHTML = `
       <iframe src="./games.html?embed=1" id="gamesHubIframe" style="width: 100%; height: 100%; border: none; background: #050714; display: block;"
         allow="autoplay; fullscreen; gamepad; focus-without-user-activation *"
-        sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals">
+        sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-downloads allow-modals">
       </iframe>
     `;
   }
@@ -3548,7 +3548,7 @@
     container.innerHTML = `
       <iframe id="eaglerIframe" src="${currentSrc}" style="width: 100%; height: 100%; border: none; background: #000; display: block;"
         allow="autoplay; fullscreen; gamepad; pointer-lock; focus-without-user-activation *"
-        sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-pointer-lock">
+        sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-downloads allow-pointer-lock">
       </iframe>
     `;
 
