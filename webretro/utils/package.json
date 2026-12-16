@@ -23,7 +23,7 @@
   },
   "homepage": "https://binbashbanana.github.io/webretro/",
   "dependencies": {
-    "express": "^4.17.2",
+    "express": "^5.3.0",
     "fs": "^0.0.1-security",
     "http": "^0.0.1-security"
   }
