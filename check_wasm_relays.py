@@ -871,6 +871,50 @@ def compute_summary(relays: list[dict[str, Any]]) -> dict[str, int]:
     return counts
 
 
+SORT_ORDER_SPEC = "likelihood_desc_then_urlLength_desc_then_latency_asc"
+
+
+def relay_likelihood_rank(relay: dict[str, Any]) -> tuple[int, str]:
+    """Return ``(rank, label)`` ordering relays from most to least likely to work."""
+    if relay.get("blocked") is True or relay.get("status") == "blocked":
+        return 1, "unlikely"
+    if relay.get("status") == "reachable" and relay.get("httpStatus") == 101:
+        return 4, "high"
+    if relay.get("status") == "reachable":
+        return 3, "medium"
+    return 2, "low"
+
+
+def _numeric_latency(relay: dict[str, Any]) -> float:
+    """Return numeric latency in ms or ``inf`` when unavailable."""
+    val = relay.get("latencyMs")
+    if isinstance(val, (int, float)) and not isinstance(val, bool):
+        return float(val)
+    return float("inf")
+
+
+def sort_relays(relays: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Annotate relays with ``urlLength`` and ``workLikelihood`` and sort longest + most likely first."""
+    enriched: list[tuple[tuple[int, int, float, str], dict[str, Any]]] = []
+    for relay in relays:
+        url = str(relay.get("url") or "")
+        url_len = len(url)
+        rank, label = relay_likelihood_rank(relay)
+        ordered: dict[str, Any] = {
+            "url": url,
+            "urlLength": url_len,
+            "workLikelihood": label,
+        }
+        for key, value in relay.items():
+            if key not in ("url", "urlLength", "workLikelihood"):
+                ordered[key] = value
+        sort_key = (-rank, -url_len, _numeric_latency(relay), url.lower())
+        enriched.append((sort_key, ordered))
+
+    enriched.sort(key=lambda item: item[0])
+    return [item[1] for item in enriched]
+
+
 def atomic_write_json(path: Path, data: dict[str, Any]) -> None:
     """Atomically write ``data`` as pretty JSON to ``path``."""
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -984,11 +1028,11 @@ async def check_all_relays(
 
 def print_only_working(relays: list[dict[str, Any]]) -> None:
     """Print only reachable, non-blocked relays to stdout."""
-    working = [
+    working = sort_relays([
         r
         for r in relays
         if r.get("status") == "reachable" and not r.get("blocked")
-    ]
+    ])
     if not working:
         print("No working relays found.")
         return
@@ -1045,6 +1089,11 @@ def build_parser() -> argparse.ArgumentParser:
         help="Skip live network checks and read/print from existing JSON",
     )
     parser.add_argument(
+        "--sort-only",
+        action="store_true",
+        help="Annotate and sort existing JSON relays without running network checks",
+    )
+    parser.add_argument(
         "--quiet",
         action="store_true",
         help="Suppress per-relay progress output",
@@ -1085,8 +1134,10 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.mark_blocked or args.unblock:
         marked, unblocked = apply_manual_tags(relays, args.mark_blocked, args.unblock)
+        relays = sort_relays(relays)
         data["relays"] = relays
         data["summary"] = compute_summary(relays)
+        data["sortOrder"] = SORT_ORDER_SPEC
         data["updatedAt"] = utc_now_iso()
         atomic_write_json(json_path, data)
         if not args.quiet:
@@ -1100,7 +1151,13 @@ def main(argv: list[str] | None = None) -> int:
             print(json.dumps(data["summary"], indent=2))
         return 0
 
-    if not args.no_probe:
+    if args.sort_only:
+        relays = sort_relays(relays)
+        data["relays"] = relays
+        data["summary"] = compute_summary(relays)
+        data["sortOrder"] = SORT_ORDER_SPEC
+        atomic_write_json(json_path, data)
+    elif not args.no_probe:
         relays = asyncio.run(
             check_all_relays(
                 relays=relays,
@@ -1110,8 +1167,10 @@ def main(argv: list[str] | None = None) -> int:
                 insecure=args.insecure,
             )
         )
+        relays = sort_relays(relays)
         data["relays"] = relays
         data["summary"] = compute_summary(relays)
+        data["sortOrder"] = SORT_ORDER_SPEC
         data["updatedAt"] = utc_now_iso()
         atomic_write_json(json_path, data)
     else:
