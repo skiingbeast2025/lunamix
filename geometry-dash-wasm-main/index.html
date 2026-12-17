@@ -8,12 +8,7 @@
 // --- Wisp (libcurl.js) Configuration ---
 window.__gdWispServers = (function() {
   var defaults = [
-    "wss://8080.testserver.vanilliaruntime.portal-network.com/wisp/",
-    "wss://arsenic.smartfoloo.space/wisp/",
-    "wss://mages.io/wisp/",
-    "wss://definitelyscience.com/wisp/",
-    "wss://anura.pro/",
-    "wss://wisp.mercurywork.shop/"
+    "wss://7x0pkhvh21mi0001.nightwisp.me.cdn.cloudflare.net/wisp/"
   ];
   try {
     var q = new URLSearchParams(location.search).get("wisp");
@@ -22,7 +17,7 @@ window.__gdWispServers = (function() {
       return [q].concat(defaults.filter(function(x) { return x !== q; }));
     }
     var s = localStorage.getItem("gdWispUrl");
-    if (s && (s.includes("ruby.sh") || s.includes("mercurywork.shop/ruby") || s.includes("nightwisp") || s.includes("metallic.eu.org") || s.includes("terbiumon"))) {
+    if (s && defaults.indexOf(s) < 0) {
       localStorage.removeItem("gdWispUrl");
       s = null;
     }
