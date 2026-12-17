@@ -27,6 +27,7 @@ ROOT_FILES = [
     "eaglercraft-test.html",
     "gust.html",
     "proxy-tester.html",
+    "relay-tester.html",
     "github-hub.html",
     "robots.txt",
     "wasm-relays.json",

@@ -1,0 +1,1588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>Wisp &amp; WASM Relay Tester</title>
+  <link rel="shortcut icon" href="./assets/logos/favicon.svg" type="image/svg+xml">
+  <style>
+    :root {
+      --bg-light: #f3f6fb;
+      --bg-dark: #090e1a;
+      --surface-light: #ffffff;
+      --surface-dark: #111829;
+      --surface-2-light: #ecf1f8;
+      --surface-2-dark: #172036;
+      --border-light: #d3dde9;
+      --border-dark: #263350;
+      --text-light: #0f172a;
+      --text-dark: #edf3ff;
+      --muted-light: #475569;
+      --muted-dark: #9fb0cf;
+      --accent-light: #0e7490;
+      --accent-dark: #7dd3c0;
+      --accent-text-light: #ffffff;
+      --accent-text-dark: #05161a;
+      --pass-light: #067647;
+      --pass-dark: #4ade80;
+      --pass-bg-light: #ecfdf3;
+      --pass-bg-dark: #0f2c1f;
+      --wisp-light: #0f766e;
+      --wisp-dark: #5eead4;
+      --wisp-bg-light: #f0fdfa;
+      --wisp-bg-dark: #0d2c2b;
+      --warn-light: #b54708;
+      --warn-dark: #fbbf24;
+      --warn-bg-light: #fffaeb;
+      --warn-bg-dark: #2f2309;
+      --fail-light: #b42318;
+      --fail-dark: #f87171;
+      --fail-bg-light: #fef3f2;
+      --fail-bg-dark: #331316;
+      --neutral-light: #475569;
+      --neutral-dark: #94a3b8;
+      --neutral-bg-light: #f1f5f9;
+      --neutral-bg-dark: #1e293b;
+      --scrollbar-thumb-light: #64748b;
+      --scrollbar-thumb-dark: #5b6e8c;
+      --scrollbar-track-light: #e2e8f0;
+      --scrollbar-track-dark: #111829;
+
+      --bg: var(--bg-light);
+      --surface: var(--surface-light);
+      --surface-2: var(--surface-2-light);
+      --border: var(--border-light);
+      --text: var(--text-light);
+      --muted: var(--muted-light);
+      --accent: var(--accent-light);
+      --accent-text: var(--accent-text-light);
+      --pass: var(--pass-light);
+      --pass-bg: var(--pass-bg-light);
+      --wisp: var(--wisp-light);
+      --wisp-bg: var(--wisp-bg-light);
+      --warn: var(--warn-light);
+      --warn-bg: var(--warn-bg-light);
+      --fail: var(--fail-light);
+      --fail-bg: var(--fail-bg-light);
+      --neutral: var(--neutral-light);
+      --neutral-bg: var(--neutral-bg-light);
+      --scrollbar-thumb: var(--scrollbar-thumb-light);
+      --scrollbar-track: var(--scrollbar-track-light);
+
+      color-scheme: light dark;
+      accent-color: var(--accent);
+      scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: var(--bg-dark);
+        --surface: var(--surface-dark);
+        --surface-2: var(--surface-2-dark);
+        --border: var(--border-dark);
+        --text: var(--text-dark);
+        --muted: var(--muted-dark);
+        --accent: var(--accent-dark);
+        --accent-text: var(--accent-text-dark);
+        --pass: var(--pass-dark);
+        --pass-bg: var(--pass-bg-dark);
+        --wisp: var(--wisp-dark);
+        --wisp-bg: var(--wisp-bg-dark);
+        --warn: var(--warn-dark);
+        --warn-bg: var(--warn-bg-dark);
+        --fail: var(--fail-dark);
+        --fail-bg: var(--fail-bg-dark);
+        --neutral: var(--neutral-dark);
+        --neutral-bg: var(--neutral-bg-dark);
+        --scrollbar-thumb: var(--scrollbar-thumb-dark);
+        --scrollbar-track: var(--scrollbar-track-dark);
+      }
+    }
+
+    @supports (color: light-dark(white, black)) {
+      :root {
+        --bg: light-dark(var(--bg-light), var(--bg-dark));
+        --surface: light-dark(var(--surface-light), var(--surface-dark));
+        --surface-2: light-dark(var(--surface-2-light), var(--surface-2-dark));
+        --border: light-dark(var(--border-light), var(--border-dark));
+        --text: light-dark(var(--text-light), var(--text-dark));
+        --muted: light-dark(var(--muted-light), var(--muted-dark));
+        --accent: light-dark(var(--accent-light), var(--accent-dark));
+        --accent-text: light-dark(var(--accent-text-light), var(--accent-text-dark));
+        --pass: light-dark(var(--pass-light), var(--pass-dark));
+        --pass-bg: light-dark(var(--pass-bg-light), var(--pass-bg-dark));
+        --wisp: light-dark(var(--wisp-light), var(--wisp-dark));
+        --wisp-bg: light-dark(var(--wisp-bg-light), var(--wisp-bg-dark));
+        --warn: light-dark(var(--warn-light), var(--warn-dark));
+        --warn-bg: light-dark(var(--warn-bg-light), var(--warn-bg-dark));
+        --fail: light-dark(var(--fail-light), var(--fail-dark));
+        --fail-bg: light-dark(var(--fail-bg-light), var(--fail-bg-dark));
+        --neutral: light-dark(var(--neutral-light), var(--neutral-dark));
+        --neutral-bg: light-dark(var(--neutral-bg-light), var(--neutral-bg-dark));
+        --scrollbar-thumb: light-dark(var(--scrollbar-thumb-light), var(--scrollbar-thumb-dark));
+        --scrollbar-track: light-dark(var(--scrollbar-track-light), var(--scrollbar-track-dark));
+      }
+    }
+
+    @supports not (scrollbar-color: auto) {
+      .table-wrapper::-webkit-scrollbar {
+        width: 10px;
+        height: 10px;
+      }
+      .table-wrapper::-webkit-scrollbar-thumb {
+        background: var(--scrollbar-thumb);
+        border-radius: 999px;
+      }
+      .table-wrapper::-webkit-scrollbar-track {
+        background: var(--scrollbar-track);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .page {
+      max-inline-size: 1440px;
+      margin-inline: auto;
+      padding: clamp(1rem, 2.5vw, 1.75rem);
+      display: grid;
+      gap: 1rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1rem 1.25rem;
+    }
+
+    header.card {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .brand-row img {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      flex-shrink: 0;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.25rem, 2vw, 1.65rem);
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+      max-inline-size: 76ch;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    button,
+    .btn {
+      font: inherit;
+      font-size: 0.875rem;
+      font-weight: 600;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 0.5rem 0.9rem;
+      min-block-size: 36px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: transparent;
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    a:focus-visible,
+    .table-wrapper:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 0.75rem;
+    }
+
+    .stat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.8rem 1rem;
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .stat-value {
+      font-size: 1.45rem;
+      font-weight: 700;
+      margin-top: 0.15rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-value.pass { color: var(--pass); }
+    .stat-value.wisp { color: var(--wisp); }
+    .stat-value.warn { color: var(--warn); }
+    .stat-value.fail { color: var(--fail); }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 0.85rem;
+      align-items: end;
+    }
+
+    .field {
+      display: grid;
+      gap: 0.3rem;
+    }
+
+    .field label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select {
+      font: inherit;
+      font-size: 0.9rem;
+      padding: 0.45rem 0.7rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      min-block-size: 36px;
+      inline-size: 100%;
+    }
+
+    .controls-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-top: 0.85rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    .controls-footer-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .progress-wrap {
+      display: grid;
+      gap: 0.4rem;
+    }
+
+    progress {
+      inline-size: 100%;
+      block-size: 10px;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .table-card {
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .table-wrapper {
+      overflow: auto;
+      max-inline-size: 100%;
+      max-block-size: min(68vh, 760px);
+      container-type: inline-size;
+    }
+
+    table {
+      inline-size: 100%;
+      min-inline-size: 920px;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 0.875rem;
+      --label-1: "#";
+      --label-2: "Relay URL";
+      --label-3: "Len";
+      --label-4: "Type";
+      --label-5: "Prior";
+      --label-6: "Live Result";
+      --label-7: "Latency";
+      --label-8: "Details";
+    }
+
+    thead th {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 2;
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+      padding: 0;
+    }
+
+    thead th:not(:has(> button)) {
+      padding: 0.65rem 0.75rem;
+    }
+
+    thead th > button {
+      inline-size: 100%;
+      min-block-size: 36px;
+      padding: 0.65rem 0.75rem;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      color: inherit;
+      font-size: inherit;
+      font-weight: 700;
+      text-transform: inherit;
+      letter-spacing: inherit;
+      justify-content: space-between;
+      gap: 0.35rem;
+    }
+
+    thead th > button:hover {
+      color: var(--text);
+      background: color-mix(in srgb, var(--accent) 8%, transparent);
+    }
+
+    .sort-indicator::after {
+      content: "↕";
+      opacity: 0.4;
+      font-size: 0.78rem;
+    }
+
+    th[aria-sort="ascending"] .sort-indicator::after {
+      content: "↑";
+      opacity: 1;
+      color: var(--accent);
+    }
+
+    th[aria-sort="descending"] .sort-indicator::after {
+      content: "↓";
+      opacity: 1;
+      color: var(--accent);
+    }
+
+    tbody td,
+    tbody th {
+      padding: 0.6rem 0.75rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+      font-weight: 400;
+    }
+
+    tbody tr:hover {
+      background: color-mix(in srgb, var(--accent) 5%, transparent);
+    }
+
+    tbody tr.is-hidden {
+      display: none;
+    }
+
+    .num {
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .url-cell {
+      max-inline-size: 420px;
+    }
+
+    .url-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .relay-url {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.81rem;
+      color: var(--accent);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      min-inline-size: 0;
+      flex: 1;
+    }
+
+    .row-actions {
+      display: inline-flex;
+      gap: 0.3rem;
+      flex-shrink: 0;
+    }
+
+    .mini-btn {
+      font-size: 0.74rem;
+      padding: 0.22rem 0.55rem;
+      min-block-size: 26px;
+      border-radius: 7px;
+    }
+
+    .source-sub {
+      font-size: 0.74rem;
+      color: var(--muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      margin-top: 0.12rem;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.18rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.73rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      background: var(--neutral-bg);
+      color: var(--neutral);
+    }
+
+    .badge.pass {
+      background: var(--pass-bg);
+      color: var(--pass);
+    }
+
+    .badge.wisp {
+      background: var(--wisp-bg);
+      color: var(--wisp);
+    }
+
+    .badge.warn {
+      background: var(--warn-bg);
+      color: var(--warn);
+    }
+
+    .badge.fail {
+      background: var(--fail-bg);
+      color: var(--fail);
+    }
+
+    .badge.testing {
+      background: color-mix(in srgb, var(--accent) 18%, var(--surface-2));
+      color: var(--accent);
+    }
+
+    .detail-text {
+      font-size: 0.8rem;
+      color: var(--muted);
+      max-inline-size: 300px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    @container (width < 720px) {
+      .table-wrapper {
+        max-block-size: none;
+      }
+
+      table {
+        min-inline-size: 0;
+      }
+
+      table,
+      thead,
+      tbody,
+      tr,
+      th,
+      td {
+        display: block;
+      }
+
+      thead {
+        display: none;
+      }
+
+      tbody {
+        padding: 0.75rem;
+        display: grid;
+        gap: 0.75rem;
+      }
+
+      tbody tr {
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        background: var(--surface-2);
+        padding: 0.65rem 0.8rem;
+      }
+
+      tbody td,
+      tbody th {
+        border-bottom: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+        padding: 0.35rem 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.65rem;
+      }
+
+      tbody td:last-child {
+        border-bottom: none;
+      }
+
+      tbody th::before,
+      tbody td::before {
+        font-size: 0.72rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--muted);
+        flex-shrink: 0;
+      }
+
+      tbody td:nth-child(1)::before { content: var(--label-1) ":"; }
+      tbody th:nth-child(2)::before { content: var(--label-2) ":"; }
+      tbody td:nth-child(3)::before { content: var(--label-3) ":"; }
+      tbody td:nth-child(4)::before { content: var(--label-4) ":"; }
+      tbody td:nth-child(5)::before { content: var(--label-5) ":"; }
+      tbody td:nth-child(6)::before { content: var(--label-6) ":"; }
+      tbody td:nth-child(7)::before { content: var(--label-7) ":"; }
+      tbody td:nth-child(8)::before { content: var(--label-8) ":"; }
+
+      tbody th:nth-child(2) {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .url-cell {
+        max-inline-size: none;
+      }
+
+      .detail-text {
+        max-inline-size: 62%;
+        text-align: right;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="card">
+      <div>
+        <div class="brand-row">
+          <img src="./assets/logos/favicon.svg" alt="Lunamix OS">
+          <h1>Wisp &amp; WASM Relay Tester</h1>
+        </div>
+        <p class="subtitle">
+          Loads all <code>302</code> relays from <code>wasm-relays.json</code> (sorted highest work likelihood and longest URL first) and opens live browser <code>wss://</code> WebSocket handshakes directly from your current network.
+        </p>
+      </div>
+      <div class="header-actions">
+        <a class="btn" href="./proxy-tester.html">Proxy Tester</a>
+        <label class="btn" for="jsonFileInput">Load JSON</label>
+        <input id="jsonFileInput" type="file" accept=".json,application/json" hidden>
+        <button type="button" id="copyWorkingBtn" disabled>Copy Working</button>
+        <button type="button" id="exportBtn" disabled>Export JSON</button>
+        <button type="button" id="stopBtn" disabled>Stop</button>
+        <button type="button" id="runLikelyBtn">Test Likely (0)</button>
+        <button type="button" id="runAllBtn" class="primary">Test All Relays</button>
+      </div>
+    </header>
+
+    <section class="stats-grid" aria-label="Live relay test summary">
+      <div class="stat">
+        <div class="stat-label">Total Relays</div>
+        <div class="stat-value" id="statTotal">0</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Live Working</div>
+        <div class="stat-value pass" id="statWorking">0</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Wisp Confirmed</div>
+        <div class="stat-value wisp" id="statWisp">0</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Timed Out</div>
+        <div class="stat-value warn" id="statTimeout">0</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Failed / Blocked</div>
+        <div class="stat-value fail" id="statFail">0</div>
+      </div>
+    </section>
+
+    <section class="card" aria-label="Filter and probe settings">
+      <div class="controls-grid">
+        <div class="field">
+          <label for="searchInput">Search URL, source, or reason</label>
+          <input id="searchInput" type="text" placeholder="Filter relays...">
+        </div>
+        <div class="field">
+          <label for="typeFilter">Relay type</label>
+          <select id="typeFilter">
+            <option value="all">All types</option>
+            <option value="wisp">Wisp only</option>
+            <option value="eaglercraft-relay">Eaglercraft relays</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="liveStatusFilter">Live result filter</label>
+          <select id="liveStatusFilter">
+            <option value="all">All live results</option>
+            <option value="pass">Live working only</option>
+            <option value="wisp">Wisp frame confirmed</option>
+            <option value="timeout">Timed out</option>
+            <option value="fail">Failed / blocked</option>
+            <option value="idle">Not tested yet</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="likelihoodFilter">Prior likelihood</label>
+          <select id="likelihoodFilter">
+            <option value="all">All priors</option>
+            <option value="high">High</option>
+            <option value="medium">Medium</option>
+            <option value="low">Low</option>
+            <option value="unlikely">Unlikely</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="concurrencyInput">Concurrency</label>
+          <input id="concurrencyInput" type="number" min="1" max="30" value="12">
+        </div>
+        <div class="field">
+          <label for="timeoutInput">Timeout (ms)</label>
+          <input id="timeoutInput" type="number" min="1500" max="15000" step="500" value="5000">
+        </div>
+      </div>
+      <div class="controls-footer">
+        <span id="visibleSummary">Showing 0 of 0 relays</span>
+        <div class="controls-footer-actions">
+          <button type="button" id="runFilteredBtn">Test Filtered</button>
+          <button type="button" id="resetBtn">Reset Results</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card progress-wrap" aria-label="Probe progress">
+      <progress id="progressBar" max="100" value="0"></progress>
+      <div class="progress-meta">
+        <span id="progressText">Loading wasm-relays.json...</span>
+        <span id="sortSummaryText">Order: Prior likelihood + Longest URL</span>
+      </div>
+    </section>
+
+    <section class="card table-card">
+      <div id="sortStatus" class="sr-only" role="status"></div>
+      <div tabindex="0" role="region" aria-labelledby="relayTableCaption" class="table-wrapper">
+        <table id="relayTable">
+          <caption id="relayTableCaption" class="sr-only">Wisp and WASM WebSocket relay test results</caption>
+          <thead>
+            <tr>
+              <th scope="col" data-type="number" aria-sort="ascending">
+                <button type="button" commandfor="relayTable" command="--sort" aria-description="Sortable">
+                  <span>#</span>
+                  <span class="sort-indicator" aria-hidden="true"></span>
+                </button>
+              </th>
+              <th scope="col" data-type="text">
+                <button type="button" commandfor="relayTable" command="--sort" aria-description="Sortable">
+                  <span>Relay URL</span>
+                  <span class="sort-indicator" aria-hidden="true"></span>
+                </button>
+              </th>
+              <th scope="col" data-type="number">
+                <button type="button" commandfor="relayTable" command="--sort" aria-description="Sortable">
+                  <span>Len</span>
+                  <span class="sort-indicator" aria-hidden="true"></span>
+                </button>
+              </th>
+              <th scope="col" data-type="text">
+                <button type="button" commandfor="relayTable" command="--sort" aria-description="Sortable">
+                  <span>Type</span>
+                  <span class="sort-indicator" aria-hidden="true"></span>
+                </button>
+              </th>
+              <th scope="col" data-type="number">
+                <button type="button" commandfor="relayTable" command="--sort" aria-description="Sortable">
+                  <span>Prior</span>
+                  <span class="sort-indicator" aria-hidden="true"></span>
+                </button>
+              </th>
+              <th scope="col" data-type="number">
+                <button type="button" commandfor="relayTable" command="--sort" aria-description="Sortable">
+                  <span>Live Result</span>
+                  <span class="sort-indicator" aria-hidden="true"></span>
+                </button>
+              </th>
+              <th scope="col" data-type="number">
+                <button type="button" commandfor="relayTable" command="--sort" aria-description="Sortable">
+                  <span>Latency</span>
+                  <span class="sort-indicator" aria-hidden="true"></span>
+                </button>
+              </th>
+              <th scope="col" data-type="text">
+                <button type="button" commandfor="relayTable" command="--sort" aria-description="Sortable">
+                  <span>Details</span>
+                  <span class="sort-indicator" aria-hidden="true"></span>
+                </button>
+              </th>
+            </tr>
+          </thead>
+          <tbody id="relayTbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const LIKELIHOOD_RANK = { high: 4, medium: 3, low: 2, unlikely: 1 };
+      const LIVE_RANK = { wisp: 5, pass: 4, testing: 3, idle: 2, timeout: 1, fail: 0 };
+      const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
+
+      const table = document.getElementById('relayTable');
+      const tbody = document.getElementById('relayTbody');
+      const sortStatus = document.getElementById('sortStatus');
+      const sortSummaryText = document.getElementById('sortSummaryText');
+      const progressBar = document.getElementById('progressBar');
+      const progressText = document.getElementById('progressText');
+      const visibleSummary = document.getElementById('visibleSummary');
+
+      const statTotal = document.getElementById('statTotal');
+      const statWorking = document.getElementById('statWorking');
+      const statWisp = document.getElementById('statWisp');
+      const statTimeout = document.getElementById('statTimeout');
+      const statFail = document.getElementById('statFail');
+
+      const searchInput = document.getElementById('searchInput');
+      const typeFilter = document.getElementById('typeFilter');
+      const liveStatusFilter = document.getElementById('liveStatusFilter');
+      const likelihoodFilter = document.getElementById('likelihoodFilter');
+      const concurrencyInput = document.getElementById('concurrencyInput');
+      const timeoutInput = document.getElementById('timeoutInput');
+
+      const jsonFileInput = document.getElementById('jsonFileInput');
+      const copyWorkingBtn = document.getElementById('copyWorkingBtn');
+      const exportBtn = document.getElementById('exportBtn');
+      const stopBtn = document.getElementById('stopBtn');
+      const runLikelyBtn = document.getElementById('runLikelyBtn');
+      const runAllBtn = document.getElementById('runAllBtn');
+      const runFilteredBtn = document.getElementById('runFilteredBtn');
+      const resetBtn = document.getElementById('resetBtn');
+
+      let relayEntries = [];
+      let activeAbort = null;
+      let running = false;
+
+      function inferLikelihood(raw) {
+        const declared = String(raw.workLikelihood || '').toLowerCase();
+        if (declared && Object.prototype.hasOwnProperty.call(LIKELIHOOD_RANK, declared)) {
+          return declared;
+        }
+        if (raw.blocked === true || raw.status === 'blocked') return 'unlikely';
+        if (raw.status === 'reachable' && raw.httpStatus === 101) return 'high';
+        if (raw.status === 'reachable') return 'medium';
+        return 'low';
+      }
+
+      function badgeClassForPrior(prior) {
+        if (prior === 'high') return 'pass';
+        if (prior === 'medium') return 'wisp';
+        if (prior === 'low') return 'warn';
+        return 'fail';
+      }
+
+      function badgeInfoForLive(entry) {
+        if (entry.liveState === 'wisp') return { cls: 'wisp', text: 'WISP OK' };
+        if (entry.liveState === 'pass') return { cls: 'pass', text: 'PASS' };
+        if (entry.liveState === 'timeout') return { cls: 'warn', text: 'TIMEOUT' };
+        if (entry.liveState === 'fail') return { cls: 'fail', text: 'FAIL' };
+        if (entry.liveState === 'testing') return { cls: 'testing', text: 'TESTING' };
+        return { cls: '', text: 'IDLE' };
+      }
+
+      function updateRowCells(entry) {
+        const tr = entry.tr;
+        if (!tr) return;
+
+        const liveBadgeInfo = badgeInfoForLive(entry);
+        const liveCell = tr.cells[5];
+        liveCell.dataset.value = String(LIVE_RANK[entry.liveState] ?? 0);
+        entry.liveBadge.className = liveBadgeInfo.cls ? `badge ${liveBadgeInfo.cls}` : 'badge';
+        entry.liveBadge.textContent = liveBadgeInfo.text;
+
+        const latCell = tr.cells[6];
+        const hasLat = typeof entry.liveLatencyMs === 'number' && Number.isFinite(entry.liveLatencyMs);
+        latCell.dataset.value = hasLat ? String(entry.liveLatencyMs) : '9999999';
+        latCell.textContent = hasLat ? `${entry.liveLatencyMs} ms` : 'N/A';
+
+        const detailText = entry.liveDetail || entry.raw.reason || 'Ready to test';
+        tr.cells[7].dataset.value = detailText;
+        entry.detailEl.textContent = detailText;
+        entry.detailEl.title = detailText;
+
+        entry.testBtn.disabled = running || entry.liveState === 'testing';
+      }
+
+      function buildRowElement(entry) {
+        const tr = document.createElement('tr');
+
+        const tdIdx = document.createElement('td');
+        tdIdx.className = 'num';
+        tdIdx.dataset.value = String(entry.index);
+        tdIdx.textContent = String(entry.index);
+
+        const thUrl = document.createElement('th');
+        thUrl.scope = 'row';
+        thUrl.className = 'url-cell';
+        thUrl.dataset.value = entry.url;
+
+        const urlRow = document.createElement('div');
+        urlRow.className = 'url-row';
+
+        const urlSpan = document.createElement('span');
+        urlSpan.className = 'relay-url';
+        urlSpan.textContent = entry.url;
+        urlSpan.title = entry.url;
+
+        const rowActions = document.createElement('span');
+        rowActions.className = 'row-actions';
+
+        const copyBtn = document.createElement('button');
+        copyBtn.type = 'button';
+        copyBtn.className = 'mini-btn';
+        copyBtn.textContent = 'Copy';
+        copyBtn.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(entry.url);
+            copyBtn.textContent = 'Copied';
+            setTimeout(() => { copyBtn.textContent = 'Copy'; }, 1200);
+          } catch (_) {
+            copyBtn.textContent = 'Failed';
+            setTimeout(() => { copyBtn.textContent = 'Copy'; }, 1200);
+          }
+        });
+
+        const testBtn = document.createElement('button');
+        testBtn.type = 'button';
+        testBtn.className = 'mini-btn';
+        testBtn.textContent = 'Test';
+        testBtn.addEventListener('click', () => {
+          if (!running) {
+            runBatch([entry], 'Single relay probe');
+          }
+        });
+
+        rowActions.append(copyBtn, testBtn);
+        urlRow.append(urlSpan, rowActions);
+
+        const sourceSub = document.createElement('div');
+        sourceSub.className = 'source-sub';
+        sourceSub.textContent = entry.source || 'Unknown source';
+        sourceSub.title = entry.source || '';
+
+        thUrl.append(urlRow, sourceSub);
+
+        const tdLen = document.createElement('td');
+        tdLen.className = 'num';
+        tdLen.dataset.value = String(entry.urlLength);
+        tdLen.textContent = String(entry.urlLength);
+
+        const tdType = document.createElement('td');
+        tdType.dataset.value = entry.type;
+        const typeBadge = document.createElement('span');
+        typeBadge.className = 'badge';
+        typeBadge.textContent = entry.type;
+        tdType.appendChild(typeBadge);
+
+        const tdPrior = document.createElement('td');
+        tdPrior.dataset.value = String(LIKELIHOOD_RANK[entry.prior] || 0);
+        const priorBadge = document.createElement('span');
+        priorBadge.className = `badge ${badgeClassForPrior(entry.prior)}`;
+        priorBadge.textContent = entry.prior.toUpperCase();
+        tdPrior.appendChild(priorBadge);
+
+        const tdLive = document.createElement('td');
+        const liveBadge = document.createElement('span');
+        tdLive.appendChild(liveBadge);
+
+        const tdLatency = document.createElement('td');
+        tdLatency.className = 'num';
+
+        const tdDetails = document.createElement('td');
+        const detailEl = document.createElement('div');
+        detailEl.className = 'detail-text';
+        tdDetails.appendChild(detailEl);
+
+        tr.append(tdIdx, thUrl, tdLen, tdType, tdPrior, tdLive, tdLatency, tdDetails);
+
+        entry.tr = tr;
+        entry.liveBadge = liveBadge;
+        entry.detailEl = detailEl;
+        entry.testBtn = testBtn;
+
+        updateRowCells(entry);
+        return tr;
+      }
+
+      function getFilteredEntries() {
+        const q = searchInput.value.trim().toLowerCase();
+        const typeVal = typeFilter.value;
+        const liveVal = liveStatusFilter.value;
+        const priorVal = likelihoodFilter.value;
+
+        return relayEntries.filter((entry) => {
+          if (typeVal !== 'all' && entry.type !== typeVal) return false;
+          if (priorVal !== 'all' && entry.prior !== priorVal) return false;
+
+          if (liveVal === 'pass') {
+            if (entry.liveState !== 'pass' && entry.liveState !== 'wisp') return false;
+          } else if (liveVal !== 'all' && entry.liveState !== liveVal) {
+            return false;
+          }
+
+          if (q) {
+            const detail = (entry.liveDetail || entry.raw.reason || '').toLowerCase();
+            if (
+              !entry.url.toLowerCase().includes(q) &&
+              !entry.source.toLowerCase().includes(q) &&
+              !detail.includes(q)
+            ) {
+              return false;
+            }
+          }
+          return true;
+        });
+      }
+
+      function applyFilters() {
+        const visibleSet = new Set(getFilteredEntries());
+        for (const entry of relayEntries) {
+          if (!entry.tr) continue;
+          entry.tr.classList.toggle('is-hidden', !visibleSet.has(entry));
+        }
+        visibleSummary.textContent = `Showing ${visibleSet.size} of ${relayEntries.length} relays`;
+      }
+
+      function updateStats() {
+        let working = 0;
+        let wisp = 0;
+        let timeout = 0;
+        let fail = 0;
+        let tested = 0;
+
+        for (const entry of relayEntries) {
+          if (entry.liveState === 'wisp') {
+            working += 1;
+            wisp += 1;
+            tested += 1;
+          } else if (entry.liveState === 'pass') {
+            working += 1;
+            tested += 1;
+          } else if (entry.liveState === 'timeout') {
+            timeout += 1;
+            tested += 1;
+          } else if (entry.liveState === 'fail') {
+            fail += 1;
+            tested += 1;
+          }
+        }
+
+        const likelyCount = relayEntries.filter(
+          (e) => e.prior === 'high' || e.prior === 'medium'
+        ).length;
+
+        statTotal.textContent = String(relayEntries.length);
+        statWorking.textContent = String(working);
+        statWisp.textContent = String(wisp);
+        statTimeout.textContent = String(timeout);
+        statFail.textContent = String(fail);
+
+        runLikelyBtn.textContent = `Test Likely (${likelyCount})`;
+        copyWorkingBtn.disabled = working === 0;
+        exportBtn.disabled = tested === 0;
+      }
+
+      function setControlsDisabled(isRunning) {
+        running = isRunning;
+        runAllBtn.disabled = isRunning || relayEntries.length === 0;
+        runLikelyBtn.disabled = isRunning || relayEntries.length === 0;
+        runFilteredBtn.disabled = isRunning || relayEntries.length === 0;
+        resetBtn.disabled = isRunning || relayEntries.length === 0;
+        stopBtn.disabled = !isRunning;
+        for (const entry of relayEntries) {
+          if (entry.testBtn) {
+            entry.testBtn.disabled = isRunning;
+          }
+        }
+      }
+
+      function closeSocketSafe(ws) {
+        try {
+          ws.close(1000);
+        } catch (_) {
+          try {
+            ws.close();
+          } catch (_) {}
+        }
+      }
+
+      function probeRelay(entry, timeoutMs, signal) {
+        return new Promise((resolve) => {
+          if (signal && signal.aborted) {
+            resolve({ aborted: true });
+            return;
+          }
+          if (!/^wss:\/\//i.test(entry.url)) {
+            resolve({
+              state: 'fail',
+              latencyMs: null,
+              wispConfirmed: false,
+              detail: 'Unsupported WebSocket scheme'
+            });
+            return;
+          }
+
+          let settled = false;
+          let opened = false;
+          let wispTimer = null;
+          let mainTimer = null;
+          let ws = null;
+          const startedAt = performance.now();
+
+          const finish = (result) => {
+            if (settled) return;
+            settled = true;
+            if (mainTimer) clearTimeout(mainTimer);
+            if (wispTimer) clearTimeout(wispTimer);
+            if (signal) signal.removeEventListener('abort', onAbort);
+            if (ws && ws.readyState !== WebSocket.CLOSED && ws.readyState !== WebSocket.CLOSING) {
+              closeSocketSafe(ws);
+            }
+            resolve(result);
+          };
+
+          const onAbort = () => {
+            finish({ aborted: true });
+          };
+
+          if (signal) {
+            signal.addEventListener('abort', onAbort, { once: true });
+          }
+
+          try {
+            ws = new WebSocket(entry.url);
+            ws.binaryType = 'arraybuffer';
+          } catch (err) {
+            finish({
+              state: 'fail',
+              latencyMs: null,
+              wispConfirmed: false,
+              detail: err && err.message ? err.message : 'WebSocket constructor error'
+            });
+            return;
+          }
+
+          mainTimer = setTimeout(() => {
+            if (!opened) {
+              finish({
+                state: 'timeout',
+                latencyMs: Math.round(performance.now() - startedAt),
+                wispConfirmed: false,
+                detail: `Timed out after ${timeoutMs}ms`
+              });
+            }
+          }, timeoutMs);
+
+          ws.addEventListener('open', () => {
+            opened = true;
+            if (mainTimer) {
+              clearTimeout(mainTimer);
+              mainTimer = null;
+            }
+            const latencyMs = Math.round(performance.now() - startedAt);
+            if (entry.type === 'wisp') {
+              wispTimer = setTimeout(() => {
+                finish({
+                  state: 'pass',
+                  latencyMs,
+                  wispConfirmed: false,
+                  detail: 'WebSocket 101 open'
+                });
+              }, 300);
+            } else {
+              finish({
+                state: 'pass',
+                latencyMs,
+                wispConfirmed: false,
+                detail: 'WebSocket 101 open'
+              });
+            }
+          });
+
+          ws.addEventListener('message', (event) => {
+            if (!opened || settled) return;
+            if (event.data instanceof ArrayBuffer && event.data.byteLength >= 5) {
+              const bytes = new Uint8Array(event.data);
+              if (bytes[0] === 0x05) {
+                const latencyMs = Math.round(performance.now() - startedAt);
+                finish({
+                  state: 'wisp',
+                  latencyMs,
+                  wispConfirmed: true,
+                  detail: 'Wisp CONTINUE frame confirmed'
+                });
+              }
+            }
+          });
+
+          ws.addEventListener('error', () => {
+            if (!opened) {
+              finish({
+                state: 'fail',
+                latencyMs: Math.round(performance.now() - startedAt),
+                wispConfirmed: false,
+                detail: 'Connection blocked or offline'
+              });
+            }
+          });
+
+          ws.addEventListener('close', (event) => {
+            if (!opened) {
+              const codeText = event && event.code ? ` (code ${event.code})` : '';
+              finish({
+                state: 'fail',
+                latencyMs: Math.round(performance.now() - startedAt),
+                wispConfirmed: false,
+                detail: `Closed before open${codeText}`
+              });
+            } else {
+              finish({
+                state: 'pass',
+                latencyMs: Math.round(performance.now() - startedAt),
+                wispConfirmed: false,
+                detail: 'WebSocket 101 open'
+              });
+            }
+          });
+        });
+      }
+
+      async function runBatch(targets, label) {
+        if (running || targets.length === 0) return;
+
+        const concurrency = Math.max(1, Math.min(30, parseInt(concurrencyInput.value, 10) || 12));
+        const timeoutMs = Math.max(1500, Math.min(15000, parseInt(timeoutInput.value, 10) || 5000));
+        concurrencyInput.value = String(concurrency);
+        timeoutInput.value = String(timeoutMs);
+
+        activeAbort = new AbortController();
+        const signal = activeAbort.signal;
+        setControlsDisabled(true);
+
+        const total = targets.length;
+        let completed = 0;
+        let cursor = 0;
+        const batchStart = performance.now();
+
+        progressBar.max = total;
+        progressBar.value = 0;
+        progressText.textContent = `${label}: 0 / ${total} tested...`;
+
+        const worker = async () => {
+          while (!signal.aborted) {
+            const idx = cursor;
+            cursor += 1;
+            if (idx >= total) break;
+
+            const entry = targets[idx];
+            entry.liveState = 'testing';
+            entry.liveDetail = 'Connecting via WebSocket...';
+            updateRowCells(entry);
+
+            const outcome = await probeRelay(entry, timeoutMs, signal);
+            if (outcome.aborted) {
+              entry.liveState = 'idle';
+              entry.liveDetail = 'Stopped by user';
+              updateRowCells(entry);
+              break;
+            }
+
+            entry.liveState = outcome.state;
+            entry.liveLatencyMs = outcome.latencyMs;
+            entry.wispConfirmed = outcome.wispConfirmed;
+            entry.liveDetail = outcome.detail;
+            updateRowCells(entry);
+
+            completed += 1;
+            progressBar.value = completed;
+            const elapsedSec = ((performance.now() - batchStart) / 1000).toFixed(1);
+            progressText.textContent = `${label}: ${completed} / ${total} tested (${elapsedSec}s)`;
+            updateStats();
+            if (liveStatusFilter.value !== 'all') {
+              applyFilters();
+            }
+          }
+        };
+
+        const workers = [];
+        for (let i = 0; i < Math.min(concurrency, total); i++) {
+          workers.push(worker());
+        }
+        await Promise.all(workers);
+
+        const totalSec = ((performance.now() - batchStart) / 1000).toFixed(1);
+        const workingCount = relayEntries.filter(
+          (e) => e.liveState === 'pass' || e.liveState === 'wisp'
+        ).length;
+
+        if (signal.aborted) {
+          progressText.textContent = `Stopped after ${completed} / ${total} relays (${totalSec}s). Live working: ${workingCount}.`;
+        } else {
+          progressText.textContent = `Completed ${completed} / ${total} relays in ${totalSec}s. Live working: ${workingCount}.`;
+        }
+
+        activeAbort = null;
+        setControlsDisabled(false);
+        updateStats();
+        applyFilters();
+      }
+
+      function sortRows(rows, colIndex, type, direction) {
+        const factor = direction === 'ascending' ? 1 : -1;
+        const keyed = rows.map((row) => {
+          const cell = row.cells[colIndex];
+          const raw = cell ? (cell.dataset.value ?? cell.textContent.trim()) : '';
+          return {
+            row,
+            val: type === 'number' ? Number(raw) : String(raw)
+          };
+        });
+        keyed.sort((a, b) => {
+          if (type === 'number') {
+            return factor * ((Number.isFinite(a.val) ? a.val : 0) - (Number.isFinite(b.val) ? b.val : 0));
+          }
+          return factor * collator.compare(a.val, b.val);
+        });
+        return keyed.map((item) => item.row);
+      }
+
+      function reorderRows(orderedRows) {
+        const canMoveBefore = typeof tbody.moveBefore === 'function';
+        for (const row of orderedRows) {
+          if (canMoveBefore) {
+            tbody.moveBefore(row, null);
+          } else {
+            tbody.appendChild(row);
+          }
+        }
+      }
+
+      function sortByButton(button) {
+        const th = button.closest('th');
+        if (!th || !table.tHead || !table.tHead.rows[0]) return;
+
+        const current = th.getAttribute('aria-sort');
+        const direction = current === 'ascending' ? 'descending' : 'ascending';
+
+        for (const header of table.tHead.rows[0].cells) {
+          header.removeAttribute('aria-sort');
+        }
+        th.setAttribute('aria-sort', direction);
+
+        const colType = th.dataset.type || 'text';
+        const ordered = sortRows([...tbody.rows], th.cellIndex, colType, direction);
+        reorderRows(ordered);
+
+        const colLabel = button.textContent.trim();
+        sortStatus.textContent = `Sorted by ${colLabel}, ${direction}, ${ordered.length} rows`;
+        sortSummaryText.textContent = `Sorted by ${colLabel} (${direction})`;
+      }
+
+      table.addEventListener('command', (event) => {
+        if (event.command === '--sort' && event.source) {
+          sortByButton(event.source);
+        }
+      });
+
+      if (!('commandForElement' in HTMLButtonElement.prototype)) {
+        for (const button of table.tHead.querySelectorAll('button[command="--sort"]')) {
+          button.addEventListener('click', () => sortByButton(button));
+        }
+      }
+
+      function loadDataset(data, sourceLabel) {
+        const list = Array.isArray(data) ? data : (data && Array.isArray(data.relays) ? data.relays : []);
+        relayEntries = list
+          .filter((item) => item && typeof item.url === 'string' && item.url.trim())
+          .map((item, idx) => {
+            const url = item.url.trim();
+            return {
+              index: idx + 1,
+              url,
+              urlLength: Number.isFinite(item.urlLength) ? item.urlLength : url.length,
+              type: String(item.type || 'wisp'),
+              prior: inferLikelihood(item),
+              source: String(item.source || ''),
+              raw: item,
+              liveState: 'idle',
+              liveLatencyMs: null,
+              wispConfirmed: false,
+              liveDetail: '',
+              tr: null,
+              liveBadge: null,
+              detailEl: null,
+              testBtn: null
+            };
+          });
+
+        tbody.textContent = '';
+        const fragment = document.createDocumentFragment();
+        for (const entry of relayEntries) {
+          fragment.appendChild(buildRowElement(entry));
+        }
+        tbody.appendChild(fragment);
+
+        for (const header of table.tHead.rows[0].cells) {
+          header.removeAttribute('aria-sort');
+        }
+        table.tHead.rows[0].cells[0].setAttribute('aria-sort', 'ascending');
+        sortSummaryText.textContent = 'Order: Prior likelihood + Longest URL';
+
+        progressBar.max = Math.max(1, relayEntries.length);
+        progressBar.value = 0;
+        progressText.textContent = `Loaded ${relayEntries.length} relays from ${sourceLabel}. Ready to test.`;
+
+        updateStats();
+        applyFilters();
+        setControlsDisabled(false);
+      }
+
+      async function loadDefaultJson() {
+        try {
+          const res = await fetch('./wasm-relays.json', { cache: 'no-store' });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          loadDataset(data, 'wasm-relays.json');
+          const params = new URLSearchParams(window.location.search);
+          if (params.get('autorun') === '1' && relayEntries.length > 0) {
+            runBatch(relayEntries, 'All relays');
+          }
+        } catch (err) {
+          progressText.textContent = `Could not load wasm-relays.json (${err && err.message ? err.message : 'fetch failed'}). Use Load JSON.`;
+          setControlsDisabled(false);
+        }
+      }
+
+      jsonFileInput.addEventListener('change', async () => {
+        const file = jsonFileInput.files && jsonFileInput.files[0];
+        if (!file) return;
+        try {
+          const text = await file.text();
+          const data = JSON.parse(text);
+          loadDataset(data, file.name);
+        } catch (_) {
+          progressText.textContent = `Invalid JSON file: ${file.name}`;
+        } finally {
+          jsonFileInput.value = '';
+        }
+      });
+
+      runAllBtn.addEventListener('click', () => runBatch(relayEntries, 'All relays'));
+      runLikelyBtn.addEventListener('click', () => {
+        const likely = relayEntries.filter((e) => e.prior === 'high' || e.prior === 'medium');
+        runBatch(likely, 'Likely relays');
+      });
+      runFilteredBtn.addEventListener('click', () => runBatch(getFilteredEntries(), 'Filtered relays'));
+
+      stopBtn.addEventListener('click', () => {
+        if (activeAbort) activeAbort.abort();
+      });
+
+      resetBtn.addEventListener('click', () => {
+        if (running) return;
+        for (const entry of relayEntries) {
+          entry.liveState = 'idle';
+          entry.liveLatencyMs = null;
+          entry.wispConfirmed = false;
+          entry.liveDetail = '';
+          updateRowCells(entry);
+        }
+        progressBar.value = 0;
+        progressText.textContent = `Reset ${relayEntries.length} relays. Ready to test.`;
+        updateStats();
+        applyFilters();
+      });
+
+      copyWorkingBtn.addEventListener('click', async () => {
+        const working = relayEntries
+          .filter((e) => e.liveState === 'pass' || e.liveState === 'wisp')
+          .sort((a, b) => {
+            const rankDiff = (LIVE_RANK[b.liveState] || 0) - (LIVE_RANK[a.liveState] || 0);
+            if (rankDiff !== 0) return rankDiff;
+            if (b.urlLength !== a.urlLength) return b.urlLength - a.urlLength;
+            return (a.liveLatencyMs ?? 999999) - (b.liveLatencyMs ?? 999999);
+          })
+          .map((e) => e.url);
+
+        if (working.length === 0) return;
+        try {
+          await navigator.clipboard.writeText(working.join('\n'));
+          copyWorkingBtn.textContent = `Copied (${working.length})`;
+          setTimeout(() => { copyWorkingBtn.textContent = 'Copy Working'; }, 1600);
+        } catch (_) {
+          copyWorkingBtn.textContent = 'Copy Failed';
+          setTimeout(() => { copyWorkingBtn.textContent = 'Copy Working'; }, 1600);
+        }
+      });
+
+      exportBtn.addEventListener('click', () => {
+        const sortedRelays = [...relayEntries]
+          .sort((a, b) => {
+            const rankDiff = (LIVE_RANK[b.liveState] || 0) - (LIVE_RANK[a.liveState] || 0);
+            if (rankDiff !== 0) return rankDiff;
+            if (b.urlLength !== a.urlLength) return b.urlLength - a.urlLength;
+            return (a.liveLatencyMs ?? 999999) - (b.liveLatencyMs ?? 999999);
+          })
+          .map((e) => {
+            const isWorking = e.liveState === 'pass' || e.liveState === 'wisp';
+            const mappedStatus = isWorking
+              ? 'reachable'
+              : (e.liveState === 'fail' ? 'blocked' : (e.liveState === 'timeout' ? 'unreachable' : e.raw.status || 'unchecked'));
+            return {
+              url: e.url,
+              urlLength: e.urlLength,
+              workLikelihood: e.liveState === 'wisp' || e.liveState === 'pass' ? 'high' : (e.liveState === 'timeout' ? 'low' : (e.liveState === 'fail' ? 'unlikely' : e.prior)),
+              type: e.type,
+              source: e.source,
+              status: mappedStatus,
+              blocked: e.liveState === 'fail',
+              wispConfirmed: e.wispConfirmed,
+              latencyMs: e.liveLatencyMs,
+              reason: e.liveDetail || e.raw.reason || '',
+              checkedAt: new Date().toISOString().replace(/\.\d{3}Z$/, 'Z')
+            };
+          });
+
+        const payload = {
+          schemaVersion: 1,
+          updatedAt: new Date().toISOString().replace(/\.\d{3}Z$/, 'Z'),
+          sortOrder: 'liveResult_desc_then_urlLength_desc_then_latency_asc',
+          summary: {
+            total: sortedRelays.length,
+            reachable: sortedRelays.filter((r) => r.status === 'reachable').length,
+            blocked: sortedRelays.filter((r) => r.status === 'blocked').length,
+            unreachable: sortedRelays.filter((r) => r.status === 'unreachable').length,
+            unchecked: sortedRelays.filter((r) => r.status === 'unchecked').length
+          },
+          relays: sortedRelays
+        };
+
+        const blob = new Blob([JSON.stringify(payload, null, 2) + '\n'], { type: 'application/json' });
+        const blobUrl = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = blobUrl;
+        a.download = 'wasm-relays-live-results.json';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 30000);
+      });
+
+      searchInput.addEventListener('input', applyFilters);
+      typeFilter.addEventListener('change', applyFilters);
+      liveStatusFilter.addEventListener('change', applyFilters);
+      likelihoodFilter.addEventListener('change', applyFilters);
+
+      loadDefaultJson();
+    })();
+  </script>
+</body>
+</html>
